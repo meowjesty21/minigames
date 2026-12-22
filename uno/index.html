@@ -374,19 +374,111 @@
     .opp.turn .avatar,.uno-btn.show,.count-badge.danger,.draw-pile.ready{ animation:none; }
     .fly{ transition:none; }
   }
+
+  /* ===== KACAU plek-ketiplek skin (Pais screenshots 22 Dec) ===== */
+  body{background:
+    radial-gradient(circle at 88% 16%, #ffe45c 0 34px, rgba(255,228,92,.45) 35px 52px, transparent 53px),
+    repeating-conic-gradient(from -90deg at 50% 42%, rgba(255,255,255,.13) 0 6deg, transparent 6deg 15deg),
+    linear-gradient(180deg,#35a7f5 0%,#63c3f7 42%,#bfe9fb 72%,#fdf3d8 100%);}
+  body[data-weather="sunset"]{background:radial-gradient(circle at 88% 16%,#ffb347 0 34px,rgba(255,150,80,.4) 35px 54px,transparent 55px),repeating-conic-gradient(from -90deg at 50% 42%,rgba(255,255,255,.12) 0 6deg,transparent 6deg 15deg),linear-gradient(180deg,#5b7fd6,#f2a65a 55%,#fde8c8);}
+  body[data-weather="night"]{background:radial-gradient(circle at 88% 16%,#f4f6ff 0 28px,rgba(220,230,255,.35) 29px 46px,transparent 47px),repeating-conic-gradient(from -90deg at 50% 42%,rgba(255,255,255,.06) 0 6deg,transparent 6deg 15deg),linear-gradient(180deg,#172c5e,#2c4a8a 55%,#7d94c4);}
+  body::before{width:110px;height:38px;left:3%;top:15%;background:#fff;box-shadow:38px 6px 0 -4px #fff,76px 12px 0 -14px rgba(255,255,255,.9);}
+  body::after{width:92px;height:32px;right:16%;top:31%;background:#fff;opacity:1;box-shadow:34px 6px 0 -5px #fff,64px 12px 0 -13px rgba(255,255,255,.9);}
+  .cloud2{position:fixed;left:8%;bottom:17%;width:96px;height:34px;background:#fff;border-radius:999px;z-index:0;pointer-events:none;box-shadow:36px 5px 0 -4px #fff,70px 11px 0 -13px rgba(255,255,255,.92);}
+  .cloud3{position:fixed;right:5%;bottom:8%;width:84px;height:30px;background:#fff;border-radius:999px;z-index:0;pointer-events:none;box-shadow:32px 5px 0 -5px #fff,60px 10px 0 -12px rgba(255,255,255,.9);}
+  .mini-isle{position:fixed;width:34px;height:14px;background:#43a832;border-radius:50%;z-index:0;pointer-events:none;box-shadow:0 10px 0 -4px #6b4a2f;}
+  .mini-isle.a{left:4%;top:39%;}.mini-isle.b{right:4%;top:58%;transform:scale(.75);}
+  .island{top:37%;width:min(940px,99vw);height:min(300px,34dvh);overflow:visible;
+    background:radial-gradient(ellipse at 50% 45%,#6fbf3f 0%,#4da52e 58%,#3a8a24 82%,#2f7020 100%);
+    box-shadow:inset 0 0 0 3px rgba(255,255,255,.22),0 18px 34px rgba(20,70,110,.28);}
+  .island::before{content:"";position:absolute;left:6%;right:6%;top:72%;height:150px;background:linear-gradient(180deg,#7a5636,#4a3826);clip-path:polygon(0 0,100% 0,50% 100%);z-index:-1;}
+  .island::after{inset:16px 26px;border:3px dotted rgba(255,255,255,.55);}
+  .waterfall{position:absolute;left:23%;top:58%;width:16px;height:110px;border-radius:999px;background:linear-gradient(180deg,rgba(140,220,255,.95),rgba(140,220,255,.15));transform:rotate(7deg);}
+  .wrap{max-width:780px;padding:8px 10px 8px;}
+  .topbar{gap:5px;flex-wrap:nowrap;}
+  .logo{background:none;border:0;box-shadow:none;color:#fff;font-size:25px;letter-spacing:.5px;padding:0 2px;text-shadow:2px 2px 0 #16303f,-1px -1px 0 #16303f,1px -1px 0 #16303f,-1px 1px 0 #16303f;}
+  .logo small{display:none;}
+  .room-chip{display:none!important;}
+  .icon-btn{min-width:0;min-height:34px;border-radius:9px;border:0;background:#eaf6ff;color:#16303f;font-size:12.5px;font-weight:900;padding:0 10px;box-shadow:0 2px 0 rgba(22,48,63,.25);white-space:nowrap;}
+  .scores{display:none;margin-top:8px;}
+  body.show-scores .scores{display:grid;}
+  .round-tag{display:none;}
+  .opps{margin-top:14px;}
+  .opp{background:#fff;color:#16303f;border:0;border-radius:26px;padding:8px 18px 12px;box-shadow:0 8px 22px rgba(20,70,110,.22);}
+  .opp.turn{border:0;box-shadow:0 0 0 3px #ff5f8f,0 8px 22px rgba(20,70,110,.25);}
+  .opp-head{flex-direction:column;gap:0;text-align:center;}
+  .opp .avatar{width:46px;height:46px;font-size:26px;margin-top:-24px;border:3px solid #ff8fb3;background:#fff3d6;}
+  .opp-name{font-size:15px;}
+  .opp-sub{color:#5b7488;font-size:11.5px;}
+  .count-badge{display:none;}
+  .fan{justify-content:center;min-height:42px;margin-top:5px;}
+  .mini-back{width:30px;height:42px;margin-left:-11px;border-width:1.5px;}
+  .table{flex:none;margin-top:7dvh;padding:0;min-height:190px;justify-content:flex-start;}
+  .table::before{display:none;}
+  .piles{gap:16px;align-items:flex-start;}
+  .mascot{width:72px;height:96px;background:linear-gradient(160deg,#ffd94d,#f5a623);border:3px solid #fff;border-radius:14px;position:relative;box-shadow:0 6px 14px rgba(0,0,0,.3);display:grid;place-items:center;font-size:34px;transform:rotate(-3deg);}
+  .mascot::before{content:"UNO!";position:absolute;top:5px;font-family:"Fredoka";font-weight:700;font-size:12px;color:#16303f;}
+  .mascot::after{content:"";position:absolute;bottom:-16px;left:16px;width:12px;height:16px;background:#16303f;border-radius:0 0 6px 6px;box-shadow:28px 0 0 #16303f;}
+  .pile-label{color:#16303f;font-size:11px;margin-top:5px;text-transform:none;letter-spacing:0;}
+  .draw-count{display:none;}
+  .dir-arrow{display:none;}
+  .color-now{display:none;}
+  .hand-zone{margin-top:auto;}
+  .hand-head{gap:8px;justify-content:center;margin-bottom:0;}
+  .hand-head .me{background:#fff;color:#16303f;border-radius:18px;padding:5px 14px 5px 6px;display:flex;align-items:center;gap:8px;box-shadow:0 5px 14px rgba(20,70,110,.22);font-size:14px;}
+  .hand-head .me .avatar{width:38px;height:38px;font-size:20px;vertical-align:0;margin:0;}
+  .me-meta{display:flex;flex-direction:column;line-height:1.05;text-align:left;}
+  .me-meta small{font-family:"Nunito";font-weight:900;color:#5b7488;font-size:11px;}
+  .status{background:#fff;color:#16303f;border:0;box-shadow:0 5px 14px rgba(20,70,110,.2);font-size:13.5px;min-height:0;padding:8px 14px;margin:0;text-shadow:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:44vw;}
+  .tarik-btn{border:0;background:linear-gradient(180deg,#ffc93c,#f5a623);color:#3a2a00;font-family:"Fredoka";font-weight:700;font-size:15px;padding:9px 18px;border-radius:12px;box-shadow:0 4px 0 #b97a00;flex:none;}
+  .tarik-btn:disabled{opacity:.45;box-shadow:none;}
+  .pass-btn{margin-left:0;}
+  .uno-btn{margin-left:0;}
+  .hand{padding:26px 2px 4px;min-height:calc(var(--card-h) + 30px);}
+  .hint{display:none;}
+  .emotes{margin-top:2px;overflow-x:auto;justify-content:flex-start;padding:2px 2px 6px;scrollbar-width:none;}
+  .emotes::-webkit-scrollbar{display:none;}
+  .emote-btn{width:auto;min-width:42px;height:36px;border-radius:10px;border:0;background:#fff;color:#16303f;font-family:"Fredoka";font-weight:700;font-size:12.5px;padding:0 10px;box-shadow:0 3px 8px rgba(20,70,110,.18);flex:none;}
+  .overlay{background:rgba(35,90,140,.38);}
+  .sheet{width:min(410px,100%);border-radius:24px;padding:18px 20px 20px;text-align:left;}
+  .game-title{text-align:center;font-size:38px;color:#fff;}
+  .profile-row{background:#eef5fb;}
+  .vis-grid{background:#eef5fb;border-radius:14px;padding:4px;gap:4px;}
+  .vis-grid .mode-card{border:0;background:transparent;text-align:center;min-height:44px;padding:9px;border-radius:11px;}
+  .vis-grid .mode-card b{font-size:15px;}
+  .vis-grid .mode-card span{display:none;}
+  .vis-grid .mode-card.sel{background:#fff;box-shadow:0 3px 8px rgba(20,70,110,.18);}
+  .vis-note{font-size:12px;font-weight:800;color:#5b7488;margin:6px 2px 0;}
+  .code-input{text-align:left;letter-spacing:3px;font-size:19px;}
+  #endSheet h2{font-size:25px;}
+  #endSheet .tally-row{background:#eef5fb;}
+  .lobby-link{display:block;margin-top:10px;color:#1f7ae0;font-weight:900;font-size:13.5px;text-decoration:underline;background:none;border:0;padding:4px 0;text-align:left;}
+  @media (max-width:520px){
+    :root{--card-w:86px;--card-h:124px;}
+    .card.big{--card-w:88px;--card-h:127px;}
+    .icon-btn{font-size:11px;padding:0 7px;}
+    .logo{font-size:20px;}
+    .mascot{width:60px;height:82px;font-size:28px;}
+    .status{max-width:36vw;font-size:12px;padding:7px 10px;}
+    .hand-head .me{font-size:12.5px;padding-right:10px;}
+    .tarik-btn{padding:8px 13px;font-size:14px;}
+  }
 </style>
 </head>
 <body>
-<div class="island" aria-hidden="true"></div>
+<div class="cloud2" aria-hidden="true"></div><div class="cloud3" aria-hidden="true"></div><div class="mini-isle a" aria-hidden="true"></div><div class="mini-isle b" aria-hidden="true"></div><div class="island" aria-hidden="true"><div class="waterfall"></div></div>
 <div class="reconnect-bar" id="reconnectBar" role="status"></div>
 <div class="wrap">
   <div class="topbar">
-    <div class="logo">UNO<small>EXPRESS</small></div>
+    <div class="logo">KACAU!</div>
     <button class="room-chip" id="roomChip" aria-label="Salin kode room">ROOM ------</button>
     <div class="spacer"></div>
-    <button class="icon-btn" id="soundBtn" aria-label="Suara on/off">🔊</button>
-    <button class="icon-btn" id="rulesBtn" aria-label="Aturan main">?</button>
-    <button class="icon-btn" id="leaveBtn" aria-label="Keluar room" style="display:none">🚪</button>
+    <button class="icon-btn" id="cuacaBtn">Cuaca</button>
+    <button class="icon-btn" id="profilBtn">Profil</button>
+    <button class="icon-btn" id="soundBtn" aria-label="Suara on/off">Suara: on</button>
+    <button class="icon-btn" id="rulesBtn" aria-label="Aturan main">Aturan</button>
+    <button class="icon-btn" id="pemainBtn">Pemain</button>
+    <button class="icon-btn" id="leaveBtn" aria-label="Keluar room" style="display:none">Keluar</button>
   </div>
 
   <div class="scores" id="scores"></div>
@@ -397,35 +489,47 @@
   <div class="table">
     <div class="dir-arrow" id="dirArrow" aria-hidden="true">↻</div>
     <div class="piles">
+      <div class="mascot" aria-hidden="true">😊</div>
       <div>
-        <button class="draw-pile" id="drawPile" aria-label="Ambil kartu dari tumpukan"></button>
-        <div class="pile-label">AMBIL</div>
+        <button class="draw-pile" id="drawPile" aria-label="Tarik kartu dari tumpukan"></button>
+        <div class="pile-label" id="drawLabel">0 sisa</div>
       </div>
       <div>
         <div class="discard-wrap" id="discardWrap"></div>
-        <div class="pile-label">BUANGAN</div>
+        <div class="pile-label">&nbsp;</div>
       </div>
     </div>
     <div class="color-now"><span class="color-dot" id="colorDot"></span><span id="colorName">Warna: —</span></div>
-    <div class="status" id="status" aria-live="polite"></div>
   </div>
 
   <div class="hand-zone">
     <div class="hand-head">
       <div class="bubble my-bubble" id="myBubble"></div>
       <span class="me" id="meLabel"></span>
+      <div class="status" id="status" aria-live="polite"></div>
+      <button class="tarik-btn" id="tarikBtn">Tarik</button>
       <button class="pass-btn" id="passBtn">Lewat aja →</button>
       <button class="uno-btn" id="unoBtn">UNO!</button>
     </div>
-    <div class="emotes" id="emotes">
-      <button class="emote-btn" data-emote="😂" aria-label="Emote ketawa">😂</button>
-      <button class="emote-btn" data-emote="😤" aria-label="Emote kesal">😤</button>
-      <button class="emote-btn" data-emote="🔥" aria-label="Emote api">🔥</button>
-      <button class="emote-btn" data-emote="👀" aria-label="Emote ngintip">👀</button>
-      <button class="emote-btn" data-emote="🫡" aria-label="Emote hormat">🫡</button>
-      <button class="emote-btn" data-emote="😱" aria-label="Emote kaget">😱</button>
-    </div>
     <div class="hand" id="hand"></div>
+    <div class="emotes" id="emotes">
+      <button class="emote-btn" data-emote="😂">😂</button>
+      <button class="emote-btn" data-emote="🔥">🔥</button>
+      <button class="emote-btn" data-emote="💀">💀</button>
+      <button class="emote-btn" data-emote="😭">😭</button>
+      <button class="emote-btn" data-emote="🤡">🤡</button>
+      <button class="emote-btn" data-emote="👏">👏</button>
+      <button class="emote-btn" data-emote="😤">😤</button>
+      <button class="emote-btn" data-emote="🙂">🙂</button>
+      <button class="emote-btn" data-emote="🙏">🙏</button>
+      <button class="emote-btn" data-emote="😈">😈</button>
+      <button class="emote-btn" data-emote="GG">GG</button>
+      <button class="emote-btn" data-emote="AMPUN!">AMPUN!</button>
+      <button class="emote-btn" data-emote="SABAR">SABAR</button>
+      <button class="emote-btn" data-emote="LAGI?">LAGI?</button>
+      <button class="emote-btn" data-emote="RIP">RIP</button>
+      <button class="emote-btn" data-emote="JOSJIS">JOSJIS</button>
+    </div>
     <div class="hint" id="hint"></div>
   </div>
 </div>
@@ -434,7 +538,7 @@
 <div class="overlay show" id="homeOverlay">
   <div class="sheet">
     <div id="homeView">
-      <div class="game-title"><span class="uno-word">UNO!</span> Express</div>
+      <div class="game-title">KACAU!</div>
 
       <div class="profile-row">
         <span class="avatar" id="profileAvatar">😎</span>
@@ -458,24 +562,24 @@
 
       <div class="resume-box" id="resumeBox"></div>
 
-      <div class="field-label">Mode permainan (host yang pilih)</div>
-      <div class="mode-grid" id="modeGrid"></div>
-
-      <div class="field-label">Room Private atau Public? (host yang pilih)</div>
       <div class="vis-grid" id="visGrid"></div>
+      <p class="vis-note" id="visNote"></p>
 
       <button class="big-btn" id="createBtn">Buat room baru</button>
       <button class="guide-btn guide-open">📖 Panduan / Cara main</button>
 
-      <div class="field-label">🌐 Public Lobby — join langsung</div>
-      <div class="public-list" id="publicList"><div class="public-empty">Nyari room public…</div></div>
-      <button class="ghost-btn" id="refreshPublicBtn">↻ Refresh public lobby</button>
-
       <div class="field-label">Punya kode room?</div>
       <div class="join-row">
-        <input class="text-input code-input" id="codeInput" maxlength="6" placeholder="ABC123" autocomplete="off" autocapitalize="characters" />
+        <input class="text-input code-input" id="codeInput" maxlength="6" placeholder="ABCD" autocomplete="off" autocapitalize="characters" />
         <button class="join-btn" id="joinBtn">Gabung</button>
       </div>
+
+      <div class="field-label">Room terbuka</div>
+      <div class="public-list" id="publicList"><div class="public-empty">Belum ada room publik. Buat satu!</div></div>
+      <button class="ghost-btn" id="refreshPublicBtn">↻ Refresh room terbuka</button>
+      <div class="field-label">Mode permainan (host yang pilih)</div>
+      <div class="mode-grid" id="modeGrid"></div>
+
 
       <div class="busy-note" id="busyNote"></div>
       <div class="err-box" id="errBox"></div>
@@ -625,7 +729,7 @@ var SEAT_BG = [
 ];
 var SEAT_BAR = ["#1f7ae0","#f7b500","#2ea84f","#e5342b"];
 var EMOJI_CHOICES = ["😎","🐱","🤖","🦊","🐼","🔥","👑","🍜"];
-var EMOTES = ["😂","😤","🔥","👀","🫡","😱"];
+var EMOTES = ["😂","🔥","💀","😭","🤡","👏","😤","🙂","🙏","😈","GG","AMPUN!","SABAR","LAGI?","RIP","JOSJIS"];
 var PEER_PREFIX = "uno-express-";
 var LOBBY_PEER_ID = "uno-express-public-lobby-v1";
 
@@ -873,7 +977,7 @@ function cardEl(card, big){
 function backEl(big){
   var d = document.createElement("div");
   d.className = "card back" + (big ? " big" : "");
-  d.innerHTML = '<span class="oval"></span><span class="face">UNO</span>';
+  d.innerHTML = '<span class="oval"></span><span class="face">UNO!</span>';
   return d;
 }
 function isPlayable(card, top, currentColor){
@@ -1326,6 +1430,15 @@ function hostApplyAction(idx, action){
     H.event.emoji = action.emoji;
     broadcast();
     return;
+  }
+  if(action.type==="backLobby"){
+    if(H.phase!=="roundEnd" && H.phase!=="matchEnd") return;
+    H.phase = "lobby"; H.roundEnd = null; H.discard = []; H.currentColor = null;
+    H.pendingDraw = 0; H.drawn = null; H.pendingUno = null;
+    H.hands = H.players.map(function(){ return []; });
+    H.eliminated = H.players.map(function(){ return false; });
+    H.status = "Balik ke lobby — atur pemain, bot & mode, lalu mulai lagi.";
+    broadcast(); return;
   }
   if(action.type==="uno"){
     if(H.phase!=="playing" || !H.pendingUno) return;
@@ -2346,6 +2459,7 @@ function renderAll(){
     $("meLabel").innerHTML = "";
     $("hand").innerHTML = "";
     $("hint").textContent = "";
+    $("tarikBtn").disabled = true;
     $("unoBtn").classList.remove("show","catch");
     $("passBtn").classList.remove("show");
     return;
@@ -2394,10 +2508,20 @@ function renderAll(){
 
   renderOpponents();
   renderPiles(view);
-  $("status").textContent = view.status || "";
+  var statusEl = $("status");
+  statusEl.title = view.status || "";
+  if(view.phase==="playing"){
+    var curP = view.players[view.turn];
+    statusEl.textContent = view.turn===view.myIndex
+      ? "Giliranmu · warna " + (COLOR_ID[view.currentColor] || "—")
+      : curP.name + " sedang mikir…";
+  } else if(view.phase==="roundEnd" || view.phase==="matchEnd"){
+    statusEl.textContent = view.players[view.roundEnd ? view.roundEnd.winner : 0].name + " menang!";
+  } else statusEl.textContent = view.status || "";
 
   var me = view.players[view.myIndex];
-  $("meLabel").innerHTML = '<span class="avatar" style="background:'+SEAT_BG[view.myIndex]+'">'+esc(me.emoji)+"</span>"+esc(me.name);
+  $("meLabel").innerHTML = '<span class="avatar" style="background:'+SEAT_BG[view.myIndex]+'">'+esc(me.emoji)+
+    '</span><span class="me-meta"><span>'+esc(me.name)+'</span><small>'+me.count+' kartu</small></span>';
   renderHand();
   renderUnoButton();
 }
@@ -2471,10 +2595,9 @@ function renderOpponents(){
     var fan = "";
     var shown = Math.min(p.count, 9);
     for(var k=0;k<shown;k++) fan += '<span class="mini-back" style="--tilt:'+((k-(shown-1)/2)*4)+'deg"></span>';
-    var sub = p.eliminated ? "tereliminasi 💀"
-      : !p.connected ? "offline 📴 reconnect…"
-      : (view.phase==="playing" && view.turn===i ? "lagi jalan…"
-      : (p.isBot ? "bot 🤖" : (p.isHost ? "host" : "nunggu giliran")));
+    var sub = p.eliminated ? "tersingkir"
+      : !p.connected ? "offline · " + p.count + " kartu"
+      : ((p.isBot ? "bot · " : "") + p.count + " kartu");
     var em = localEmotes[i];
     var bub = (em && em.until > Date.now()) ? em.emoji : "";
     return '<div class="opp'+(view.phase==="playing" && view.turn===i ? " turn":"")+(p.connected ? "" : " off")+'" id="opp'+i+'">'+
@@ -2491,6 +2614,7 @@ function renderPiles(v){
   var count = document.createElement("span");
   count.className = "draw-count";
   count.textContent = v ? v.deckCount : 0;
+  $("drawLabel").textContent = (v ? v.deckCount : 0) + " sisa";
   dp.appendChild(count);
   var s2 = backEl(true); s2.classList.add("stack","stack2"); dp.appendChild(s2);
   var s1 = backEl(true); s1.classList.add("stack"); dp.appendChild(s1);
@@ -2570,6 +2694,7 @@ function renderHand(){
   hand.style.setProperty("--overlap", overlap + "px");
 
   $("passBtn").classList.toggle("show", !!(myTurn() && view.drawnCardId!==null && !pendingAction && !isPacing()));
+  $("tarikBtn").disabled = !(myTurn() && !pendingAction && !isPacing() && (view.drawnCardId===null || view.pendingDraw>0));
   var hint = "";
   if(view.phase==="lobby") hint = "";
   else if(view.phase!=="playing") hint = "";
@@ -2612,14 +2737,9 @@ function renderEnd(){
   var winner = view.players[re.winner];
   var iWon = re.winner===view.myIndex;
   var title, sub;
-  if(re.matchOver){
-    title = iWon ? "🏆 KAMU JUARA!" : "🏆 " + esc(winner.name) + " juara!";
-    sub = esc(winner.name) + " tembus " + winner.score + " poin. Skor akhir — " +
-          view.players.map(function(p){ return esc(p.name) + " " + p.score; }).join(" · ");
-  } else {
-    title = iWon ? "🎉 Ronde ini milikmu!" : esc(winner.emoji) + " " + esc(winner.name) + " menang ronde";
-    sub = esc(winner.name) + " dapat +" + re.gained + " poin dari kartu sisa lawan.";
-  }
+  title = esc(winner.name) + " menang!";
+  sub = "Skor ronde: " + re.gained + " poin (angka = nilainya, aksi berwarna 20, kartu liar 50" +
+        (re.matchOver ? ", juara match " + winner.score + " poin" : "") + ").";
   var rows = re.leftovers.map(function(l){
     var p = view.players[l.player];
     var minis = l.cards.map(function(c){
@@ -2636,8 +2756,8 @@ function renderEnd(){
   }).join("");
   var actionBtn = view.isHost
     ? (re.matchOver
-        ? '<button class="big-btn" id="nextRoundBtn">↻&nbsp; MAIN LAGI</button>'
-        : '<button class="big-btn" id="nextRoundBtn">RONDE '+(view.round+1)+' →</button>')
+        ? '<button class="big-btn" id="nextRoundBtn">Main lagi</button>'
+        : '<button class="big-btn" id="nextRoundBtn">Main lagi</button>')
     : '<p>Nunggu ' + esc(view.players[0].name) + ' (host) ' +
       (re.matchOver ? "mulai match baru…" : "mulai ronde berikutnya…") + '</p>';
   $("endSheet").innerHTML =
@@ -2652,14 +2772,14 @@ function renderEnd(){
       ? "Tap mode lain — semua pemain langsung lihat update-nya sebelum lanjut."
       : "Host bisa ganti mode sekarang; kamu langsung lihat update-nya di sini.") + '</p>'+
     actionBtn+
-    '<button class="ghost-btn" id="leaveEndBtn">Keluar room</button>';
+    '<button class="lobby-link" id="leaveEndBtn">Ke lobby (atur pemain &amp; bot)</button>';
   renderModeSwitch($("endModeGrid"));
   var next = $("nextRoundBtn");
   if(next) next.addEventListener("click", function(){
     $("endOverlay").classList.remove("show");
     if(re.matchOver) hostStartMatch(); else hostStartRound();
   });
-  $("leaveEndBtn").addEventListener("click", leaveRoom);
+  $("leaveEndBtn").addEventListener("click", function(){ $("endOverlay").classList.remove("show"); sendAction({type:"backLobby"}); });
 }
 
 /* ---------- events: animation, sfx, emotes ---------- */
@@ -2802,11 +2922,12 @@ function renderModeSwitch(grid){
 function renderVisGrid(){
   var grid = $("visGrid");
   grid.innerHTML = "";
-  [["private","🔒 Private","Cuma yang punya kode / link invite yang bisa masuk."],
-   ["public","🌐 Public","Muncul di Public Lobby, orang bisa join langsung."]].forEach(function(o){
+  [["public","Publik","Room publik tampil di daftar, semua yang buka situs ini bisa ikut."],
+   ["private","Privat","Room privat nggak tampil di daftar. Cuma yang punya kode / link invite yang bisa ikut."]].forEach(function(o){
     var b = document.createElement("button");
     b.className = "mode-card" + (o[0]===selectedVisibility ? " sel" : "");
-    b.innerHTML = "<b>" + o[1] + "</b><span>" + o[2] + "</span>";
+    b.innerHTML = "<b>" + o[1] + "</b>";
+    if(o[0]===selectedVisibility) $("visNote").textContent = o[2];
     b.setAttribute("aria-pressed", o[0]===selectedVisibility ? "true" : "false");
     b.addEventListener("click", function(){
       selectedVisibility = o[0];
@@ -2912,10 +3033,21 @@ document.querySelectorAll(".guide-open").forEach(function(b){ b.addEventListener
 $("closeRulesBtn").addEventListener("click", function(){ $("rulesOverlay").classList.remove("show"); });
 function toggleSound(){
   soundOn = !soundOn;
-  $("soundBtn").textContent = soundOn ? "🔊" : "🔇";
+  $("soundBtn").textContent = soundOn ? "Suara: on" : "Suara: off";
   if(soundOn) sfx("play");
 }
 $("soundBtn").addEventListener("click", toggleSound);
+$("tarikBtn").addEventListener("click", function(){ $("drawPile").click(); });
+$("pemainBtn").addEventListener("click", function(){ document.body.classList.toggle("show-scores"); });
+$("cuacaBtn").addEventListener("click", function(){
+  var order = ["","sunset","night"], cur = document.body.dataset.weather || "";
+  document.body.dataset.weather = order[(order.indexOf(cur)+1)%order.length];
+  sfx("emote");
+});
+$("profilBtn").addEventListener("click", function(){
+  if(!view || view.phase==="lobby"){ $("homeOverlay").classList.add("show"); $("profileForm").style.display=""; }
+  else { document.body.classList.toggle("show-scores"); }
+});
 $("soundLink").addEventListener("click", toggleSound);
 $("editProfileLink").addEventListener("click", function(){
   var form = $("profileForm");
