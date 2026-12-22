@@ -262,6 +262,15 @@
   .seat .tag{ margin-left:auto; font-size:11px; font-weight:900; letter-spacing:.8px; color:#8a5c00;
     border:1.5px solid #f5a623; padding:2px 9px; border-radius:999px; }
   .seat .tag.you{ color:#155fae; border-color:#7db8ec; }
+  .seat .tag.bot{ color:#5c34ad; border-color:#a678f0; margin-left:auto; }
+  .seat .tag.bot + .bot-remove{ margin-left:8px; }
+  .bot-remove{ flex:none; width:40px; height:40px; border-radius:50%; border:2px solid #f3b3ae;
+    background:#fdecea; color:#a02c22; font-family:"Fredoka"; font-weight:700; font-size:17px; padding:0; }
+  .bot-remove:active{ transform:scale(.92); }
+  .bot-controls{ margin:10px 0 2px; }
+  .bot-controls .guide-btn{ margin-top:0; }
+  .bot-controls .guide-btn:disabled{ opacity:.45; }
+  .bot-note{ font-size:12.5px; font-weight:800; color:#5b7488; margin:6px 0 0; line-height:1.5; }
 
   .tally{ text-align:left; margin:14px 0 4px; }
   .tally-row{ display:flex; align-items:center; gap:10px; background:#eef5fb; border:1.5px solid #d7e6f2; color:#1c2b36;
@@ -381,7 +390,7 @@
   </div>
 
   <div class="scores" id="scores"></div>
-  <div class="round-tag" id="roundTag">MAIN BARENG TEMAN · 2–4 ORANG</div>
+  <div class="round-tag" id="roundTag">MAIN BARENG TEMAN / BOT · 2–4 PEMAIN</div>
 
   <div class="opps" id="opps"></div>
 
@@ -472,7 +481,7 @@
       <div class="err-box" id="errBox"></div>
 
       <div class="rules">
-        👥 Temanmu buka <b>halaman ini juga</b> (link yang sama), login nama+PIN, lalu gabung pakai kode room kamu. 2–4 orang.<br>
+        👥 Temanmu buka <b>halaman ini juga</b> (link yang sama), login nama+PIN, lalu gabung pakai kode room kamu. 2–4 pemain — teman beneran, bot (opsional, host yang tambah di lobby), atau campur.<br>
         🃏 Tiap orang cuma lihat <b>kartunya sendiri</b> di HP-nya.<br>
         🔄 Putus di tengah jalan? Game <b>nyambung lagi otomatis</b>. Host ketutup pun bisa buka lagi dan room-nya lanjut dari posisi terakhir.
       </div>
@@ -486,6 +495,10 @@
       <button class="copy-btn" id="copyCodeBtn">📋 Salin kode</button>
       <button class="copy-btn" id="copyInviteBtn">🔗 Salin link invite</button>
       <div class="seat-list" id="seatList"></div>
+      <div class="bot-controls" id="botControls" style="display:none">
+        <button class="guide-btn" id="addBotBtn">🤖 Tambah bot</button>
+        <p class="bot-note" id="botNote">Opsional ya — host yang pilih. Tambah bot kalau mau main sendiri / ngisi kursi kosong, atau nggak usah kalau mau nunggu teman beneran. Bot bisa dihapus lagi pakai tombol ✕ di kursinya.</p>
+      </div>
       <div class="field-label" id="lobbyModeLabel">Ganti mode permainan (host)</div>
       <div class="mode-grid" id="lobbyModeGrid"></div>
       <p class="mode-switch-note" id="lobbyModeNote"></p>
@@ -501,7 +514,7 @@
 <div class="overlay" id="rulesOverlay">
   <div class="sheet">
     <h2>📖 Panduan Uno</h2>
-    <p>Main bareng teman beneran, 2–4 orang, tiap HP cuma lihat kartunya sendiri. Scroll ke bawah ya.</p>
+    <p>Main bareng teman beneran dan/atau bot (opsional), 2–4 pemain, tiap HP cuma lihat kartunya sendiri. Scroll ke bawah ya.</p>
     <div class="guide">
       <h3>🚀 Mulai main (langkah demi langkah)</h3>
       <div class="rules"><ol>
@@ -512,6 +525,9 @@
         <li>Giliranmu: tap kartu yang menyala. Nggak ada yang bisa dimainkan? Tap tumpukan <b>AMBIL</b>.</li>
         <li>Tempo santai: habis ada yang main/ambil kartu, game <b>jeda sebentar</b> biar semua sempat lihat kartunya sebelum giliran lanjut.</li>
       </ol></div>
+
+      <h3>🤖 Main lawan bot (opsional)</h3>
+      <div class="rules">Di lobby, <b>host yang pilih</b> mau tambah bot atau nggak — nggak wajib. Tap <b>🤖 Tambah bot</b> buat ngisi kursi kosong (bisa main sendiri lawan bot, atau campur teman + bot sampai 4 pemain), tap <b>✕</b> di kursi bot buat menghapusnya sebelum game mulai. Bot main di semua mode (Express/Flip/Wild/No Mercy), ikut tempo santai, bisa teriak UNO dan nangkep yang lupa UNO. Tamu nggak bisa tambah/hapus bot.</div>
 
       <h3>🔒 Private vs 🌐 Public lobby</h3>
       <div class="rules">
@@ -698,7 +714,7 @@ function saveHostState(){
     var snap = JSON.parse(JSON.stringify(H, function(k,v){
       return (k==="unoTimer" || k==="skipTimer" || k==="paceTimer") ? null : (k==="busyUntil" ? 0 : v);
     }));
-    snap.players.forEach(function(pl){ pl.key = pl.isHost ? "host" : null; });
+    snap.players.forEach(function(pl){ pl.key = pl.isHost ? "host" : (pl.isBot ? pl.key : null); });
     lsSet(LS_HOST, { roomCode:roomCode, ts:Date.now(), state:snap });
   }catch(e){}
 }
@@ -878,7 +894,7 @@ function hostInit(mode){
     scores:[0], round:0, starter:0,
     deck:[], hands:[], discard:[], currentColor:null, dir:1, turn:0, turnSeq:0,
     side:"light", pendingDraw:0, eliminated:[],
-    drawn:null, pendingUno:null, unoTimer:null, skipTimer:null, busyUntil:0, paceTimer:null,
+    drawn:null, pendingUno:null, unoTimer:null, skipTimer:null, busyUntil:0, paceTimer:null, botTimer:null,
     status:"Room dibuat. Nunggu teman masuk…",
     eventSeq:0, event:null, roundEnd:null, lastEmoteAt:{}
   };
@@ -1112,6 +1128,191 @@ function hostDrawUntilColor(victim, color){
   }
   return count;
 }
+
+/* ================================================================
+   BOTS (opsional — host yang tambah/hapus di lobby, nggak wajib)
+   Host runs bots authoritatively, same action path as humans,
+   with a slower "thinking" delay on top of the pacing pause.
+   ================================================================ */
+var BOT_POOL = [
+  { name:"Bot Milo", emoji:"🤖" },
+  { name:"Bot Kiki", emoji:"🐱" },
+  { name:"Bot Rara", emoji:"🦊" }
+];
+function hostAddBot(){
+  if(mode!=="host" || !H || H.phase!=="lobby" || H.players.length>=4) return;
+  var spot = BOT_POOL.filter(function(b){
+    return !H.players.some(function(p){ return p.name.toLowerCase()===b.name.toLowerCase(); });
+  })[0] || { name:"Bot " + (H.players.length), emoji:"🤖" };
+  H.players.push({ key:"bot-" + Date.now().toString(36) + "-" + H.players.length,
+                   accountId:"", name:spot.name, emoji:spot.emoji,
+                   connected:true, isHost:false, isBot:true });
+  H.scores.push(0);
+  H.hands.push([]);
+  H.eliminated.push(false);
+  H.status = spot.emoji + " " + spot.name + " masuk room! (" + H.players.length + "/4) — bot pilihan host, bisa dihapus pakai ✕ sebelum mulai.";
+  hostEvent("join", H.players.length-1);
+  broadcast();
+}
+function hostRemoveBot(idx){
+  if(mode!=="host" || !H || H.phase!=="lobby") return;
+  var pl = H.players[idx];
+  if(!pl || !pl.isBot) return;
+  H.players.splice(idx,1);
+  H.scores.splice(idx,1);
+  H.hands.splice(idx,1);
+  H.eliminated.splice(idx,1);
+  H.status = pl.emoji + " " + pl.name + " dihapus dari room. (" + H.players.length + "/4)";
+  hostEvent("leave", 0);
+  broadcast();
+}
+function botColorChoice(idx, excludeId){
+  var palette = paletteFor(H.mode, H.side);
+  var counts = {};
+  palette.forEach(function(c){ counts[c]=0; });
+  H.hands[idx].forEach(function(card){
+    if(card.id===excludeId) return;
+    var f = faceOf(card, H.side);
+    if(f.color && counts[f.color]!==undefined) counts[f.color]++;
+  });
+  var best = palette[0], bestN = -1;
+  palette.forEach(function(c){ if(counts[c]>bestN){ bestN=counts[c]; best=c; } });
+  if(bestN<=0) return pick(palette); // e.g. Wild mode: semua kartu tanpa warna
+  return best;
+}
+/* Score a playable card; higher = bot lebih pengen mainin ini. */
+function botCardScore(idx, card){
+  var f = faceOf(card, H.side);
+  var hand = H.hands[idx];
+  var next = hostNext(idx,1);
+  var nextCount = H.hands[next] ? H.hands[next].length : 99;
+  var alive = hostAliveCount();
+  var minOpp = 99, sumOpp = 0, nOpp = 0;
+  H.players.forEach(function(pl,i){
+    if(i!==idx && hostAlive(i)){ minOpp=Math.min(minOpp,H.hands[i].length); sumOpp+=H.hands[i].length; nOpp++; }
+  });
+  var avgOpp = nOpp ? sumOpp/nOpp : 99;
+  var threat = nextCount<=2 || minOpp<=1;   // ada lawan hampir habis
+  var score = Math.random()*6;              // variasi, nggak kaku
+  if(hand.length===1) return 1000;          // kartu terakhir: main, menang!
+  if(H.pendingDraw>0){
+    /* Tumpuk balik pakai kartu + paling kecil, simpan yang gede. */
+    return 200 - (DRAW_KINDS[f.kind]||0)*4 + score;
+  }
+  switch(f.kind){
+    case "num": case "wildnum":
+      score += 40 + f.pts;                  // buang angka gede dulu
+      if(H.mode==="nomercy" && f.value==="7")
+        score += hand.length>minOpp ? 55 : -70;   // tukar cuma kalau tangan kita lebih gede
+      if(H.mode==="nomercy" && f.value==="0")
+        score += hand.length>avgOpp ? 45 : -60;   // oper cuma kalau tangan kita beban
+      break;
+    case "discardall": {
+      var same = hand.filter(function(c){ return faceOf(c,H.side).color===f.color; }).length;
+      score += 35 + same*22;                // makin banyak sewarna, makin untung
+      break;
+    }
+    case "skip": score += threat ? 85 : 45; break;
+    case "skipall": score += 80; break;     // main lagi, selalu enak
+    case "reverse": score += alive===2 ? 75 : (threat ? 60 : 38); break;
+    case "flip": score += 42; break;        // sisi sebelah nggak ketahuan, tengah-tengah
+    case "swap": score += hand.length>minOpp ? 70 : -70; break;
+    case "shuffle": score += (hand.length>avgOpp || minOpp<=2) ? 65 : -45; break;
+    case "target2": score += threat ? 90 : 55; break;
+    case "drawcolor": case "roulette": score += threat ? 95 : 60; break;
+    case "wild": score += threat ? 30 : 8; break;  // simpan wild kalau masih ada pilihan lain
+    default:
+      if(DRAW_KINDS[f.kind]) score += (threat ? 90 : 50) + DRAW_KINDS[f.kind]*2;
+      else score += 40;
+  }
+  if(!f.color && f.kind!=="wildnum") score -= 4;  // kartu warna dulu, wild belakangan
+  return score;
+}
+function botChooseAction(idx){
+  var playable = hostPlayableIds(idx);
+  if(H.drawn && H.drawn.player===idx){
+    /* Habis ambil kartu yang bisa dimainkan: mainin kecuali kartunya
+       ngerugiin diri sendiri (tukar/oper pas tangan lagi sedikit). */
+    if(playable.length){
+      var dc = H.hands[idx].filter(function(c){ return c.id===playable[0]; })[0];
+      if(dc && botCardScore(idx,dc) > -20)
+        return { type:"play", cardId:dc.id, color:botColorChoice(idx,dc.id) };
+    }
+    return { type:"pass" };
+  }
+  if(H.pendingDraw>0){
+    if(playable.length && Math.random()<0.88){
+      var stack = playable.map(function(id){
+        return H.hands[idx].filter(function(c){ return c.id===id; })[0];
+      }).filter(Boolean).sort(function(a,b){
+        return (DRAW_KINDS[faceOf(a,H.side).kind]||0) - (DRAW_KINDS[faceOf(b,H.side).kind]||0);
+      })[0];
+      if(stack) return { type:"play", cardId:stack.id, color:botColorChoice(idx,stack.id) };
+    }
+    return { type:"draw" }; // ambil tumpukannya
+  }
+  if(!playable.length) return { type:"draw" };
+  var best = null, bestScore = -Infinity;
+  playable.forEach(function(id){
+    var card = H.hands[idx].filter(function(c){ return c.id===id; })[0];
+    if(!card) return;
+    var sc = botCardScore(idx, card);
+    if(sc>bestScore){ bestScore=sc; best=card; }
+  });
+  if(!best) return { type:"draw" };
+  /* Satu-satunya pilihan ngerugiin diri (mis. tukar pas kartu sisa
+     sedikit)? Mending ambil kartu baru. */
+  if(bestScore < -25 && H.hands[idx].length>1) return { type:"draw" };
+  return { type:"play", cardId:best.id, color:botColorChoice(idx,best.id) };
+}
+function hostClearBotTimer(){
+  if(H && H.botTimer){ clearTimeout(H.botTimer); H.botTimer=null; }
+}
+/* Dipanggil tiap broadcast: kalau giliran bot / ada UNO yang harus
+   diteriaki/ditangkap bot, jadwalkan aksinya dengan jeda mikir
+   santai (di atas jeda pacing yang sudah ada). */
+function hostMaybeBot(){
+  if(mode!=="host" || !H || H.phase!=="playing") return;
+  if(H.botTimer) return;
+  var paceLeft = Math.max(0, (H.busyUntil||0) - Date.now());
+  var actor = -1, action = null, delay = 0;
+  if(H.pendingUno){
+    var target = H.pendingUno.player;
+    if(H.players[target] && H.players[target].isBot){
+      actor = target; action = { type:"uno" };
+      delay = 900 + Math.random()*900;             // teriak UNO sendiri
+    } else {
+      var catcher = H.players.findIndex(function(p,i){ return p.isBot && i!==target && hostAlive(i); });
+      if(catcher>=0 && Math.random()<0.75){
+        actor = catcher; action = { type:"uno" };
+        delay = 1900 + Math.random()*1400;         // kasih manusia kesempatan teriak dulu
+      }
+    }
+  }
+  if(actor<0){
+    var turn = H.turn;
+    if(!H.players[turn] || !H.players[turn].isBot || !hostAlive(turn)) return;
+    actor = turn;
+    delay = paceLeft + 950 + Math.random()*850;    // mikir santai, nggak buru-buru
+  }
+  var seq = H.turnSeq, unoTarget = H.pendingUno ? H.pendingUno.player : -1;
+  H.botTimer = setTimeout(function(){
+    if(!H) return;
+    H.botTimer = null;
+    if(mode!=="host" || H.phase!=="playing") return;
+    if(action && action.type==="uno"){
+      if(!H.pendingUno || H.pendingUno.player!==unoTarget) { hostMaybeBot(); return; }
+      hostApplyAction(actor, action);
+      hostMaybeBot();
+      return;
+    }
+    if(H.turn!==actor || H.turnSeq!==seq){ hostMaybeBot(); return; }
+    if(hostPacing()){ hostMaybeBot(); return; }
+    hostApplyAction(actor, botChooseAction(actor));
+    hostMaybeBot();
+  }, delay);
+}
+
 function hostApplyAction(idx, action){
   if(!H || !action || !H.players[idx]) return;
   var me = H.players[idx];
@@ -1299,7 +1500,7 @@ function viewFor(i){
     target:MODES[H.mode].target,
     playableIds:hostPlayableIds(i),
     players:H.players.map(function(p,idx){
-      return { name:p.name, emoji:p.emoji, connected:p.connected, isHost:!!p.isHost,
+      return { name:p.name, emoji:p.emoji, connected:p.connected, isHost:!!p.isHost, isBot:!!p.isBot,
                eliminated:!!H.eliminated[idx],
                count:H.hands[idx] ? H.hands[idx].length : 0,
                score:H.scores[idx] || 0 };
@@ -1317,6 +1518,7 @@ function viewFor(i){
 }
 function broadcast(){
   if(mode!=="host" || !H) return;
+  hostMaybeBot();
   announcePublicRoom();
   saveHostState();
   saveSession("host");
@@ -1533,7 +1735,7 @@ function attemptCreate(resume){
     mode = "host";
     if(resume){
       H = resume.state;
-      H.unoTimer = null; H.skipTimer = null; H.paceTimer = null; H.busyUntil = 0;
+      H.unoTimer = null; H.skipTimer = null; H.paceTimer = null; H.botTimer = null; H.busyUntil = 0;
       if(!MODES[H.mode]) H.mode = "express";
       if(H.visibility!=="public") H.visibility = "private";
       if(!Array.isArray(H.eliminated)) H.eliminated = H.players.map(function(){ return false; });
@@ -1541,8 +1743,9 @@ function attemptCreate(resume){
       if(H.side!=="dark") H.side = "light";
       H.pendingUno = null;
       H.players.forEach(function(pl,i){
-        pl.connected = i===0;
-        if(i>0) pl.key = null;
+        pl.connected = i===0 || !!pl.isBot;
+        if(i>0 && !pl.isBot) pl.key = null;
+        if(pl.isBot && !pl.key) pl.key = "bot-resumed-" + i;
       });
       H.status = "Room " + roomCode + " nyala lagi dari posisi terakhir! Nunggu teman reconnect (login nama+PIN yang sama)…";
       lastEventSeq = H.eventSeq || 0;
@@ -1782,7 +1985,7 @@ function resetToHome(msg){
   if(reconnectTimer){ clearTimeout(reconnectTimer); reconnectTimer = null; }
   if(heartbeatTimer){ clearInterval(heartbeatTimer); heartbeatTimer = null; }
   if(endOverlayTimer) clearTimeout(endOverlayTimer);
-  if(H){ hostClearUno(); if(H.skipTimer) clearTimeout(H.skipTimer); if(H.paceTimer) clearTimeout(H.paceTimer); }
+  if(H){ hostClearUno(); hostClearBotTimer(); if(H.skipTimer) clearTimeout(H.skipTimer); if(H.paceTimer) clearTimeout(H.paceTimer); }
   if(peer){ try{ peer.destroy(); }catch(e){} }
   peer = null; hostConn = null; conns = {};
   H = null; view = null; mode = "home"; roomCode = "";
@@ -2056,7 +2259,7 @@ function sanitizeView(v){
     return {
       name:String(p.name||"Pemain").slice(0,14),
       emoji:EMOJI_CHOICES.indexOf(p.emoji)>=0 ? p.emoji : "😎",
-      connected:!!p.connected, isHost:!!p.isHost, eliminated:!!p.eliminated,
+      connected:!!p.connected, isHost:!!p.isHost, isBot:!!p.isBot, eliminated:!!p.eliminated,
       count:cleanInt(p.count, 0, 80),
       score:cleanInt(p.score, 0, 100000)
     };
@@ -2135,7 +2338,7 @@ function renderAll(){
 
   if(!view){
     $("scores").innerHTML = "";
-    $("roundTag").textContent = "MAIN BARENG TEMAN · 2–4 ORANG";
+    $("roundTag").textContent = "MAIN BARENG TEMAN / BOT · 2–4 PEMAIN";
     $("opps").innerHTML = "";
     $("opps").className = "opps";
     renderPiles(null);
@@ -2216,13 +2419,27 @@ function renderLobby(){
       seats += '<div class="seat"><span class="avatar" style="background:'+SEAT_BG[i]+'">'+esc(p.emoji)+"</span>"+
         "<span>"+esc(p.name)+(p.connected ? "" : " (offline 📴)")+"</span>"+
         (p.isHost ? '<span class="tag">HOST</span>' : "")+
+        (p.isBot ? '<span class="tag bot">BOT</span>' : "")+
         (i===view.myIndex && !p.isHost ? '<span class="tag you">KAMU</span>' : "")+
+        (p.isBot && view.isHost ? '<button class="bot-remove" data-remove-bot="'+i+'" aria-label="Hapus '+esc(p.name)+'">✕</button>' : "")+
         "</div>";
     } else {
       seats += '<div class="seat empty"><span class="avatar" style="background:rgba(255,255,255,.12)">…</span><span>nunggu teman…</span></div>';
     }
   }
   $("seatList").innerHTML = seats;
+  $("seatList").querySelectorAll("[data-remove-bot]").forEach(function(b){
+    b.addEventListener("click", function(){ hostRemoveBot(Number(b.dataset.removeBot)); });
+  });
+  var botControls = $("botControls");
+  botControls.style.display = view.isHost ? "" : "none";
+  if(view.isHost){
+    var addBotBtn = $("addBotBtn");
+    addBotBtn.disabled = view.players.length>=4;
+    addBotBtn.textContent = view.players.length>=4
+      ? "🤖 Room penuh (4 pemain)"
+      : "🤖 Tambah bot (" + view.players.length + "/4)";
+  }
   $("lobbyModeLabel").textContent = view.isHost
     ? "Ganti mode permainan (host — bisa sebelum mulai)"
     : "Mode permainan (host yang bisa ganti)";
@@ -2236,8 +2453,8 @@ function renderLobby(){
     var online = view.players.filter(function(p){ return p.connected; }).length;
     startBtn.disabled = online < 2;
     startBtn.textContent = online < 2
-      ? "NUNGGU TEMAN MASUK DULU…"
-      : "▶  MULAI MAIN (" + online + " ORANG)";
+      ? "NUNGGU TEMAN / TAMBAH BOT DULU…"
+      : "▶  MULAI MAIN (" + online + " PEMAIN)";
     $("lobbyHint").textContent = "Putus/ketutup di tengah jalan? Login nama+PIN yang sama, kamu balik ke kursi yang sama. 🔐";
   } else {
     startBtn.style.display = "none";
@@ -2257,7 +2474,7 @@ function renderOpponents(){
     var sub = p.eliminated ? "tereliminasi 💀"
       : !p.connected ? "offline 📴 reconnect…"
       : (view.phase==="playing" && view.turn===i ? "lagi jalan…"
-      : (p.isHost ? "host" : "nunggu giliran"));
+      : (p.isBot ? "bot 🤖" : (p.isHost ? "host" : "nunggu giliran")));
     var em = localEmotes[i];
     var bub = (em && em.until > Date.now()) ? em.emoji : "";
     return '<div class="opp'+(view.phase==="playing" && view.turn===i ? " turn":"")+(p.connected ? "" : " off")+'" id="opp'+i+'">'+
@@ -2360,7 +2577,8 @@ function renderHand(){
   else if(isPacing()) hint = myTurn() ? "Sebentar… lihat kartu yang baru jalan dulu 👀" : "Sebentar… lihat kartu yang baru jalan 👀";
   else if(!myTurn()){
     var cur = view.players[view.turn];
-    hint = cur.connected ? "Giliran " + cur.name + "…" : cur.name + " offline, gilirannya bakal dilewati…";
+    hint = cur.isBot ? "Giliran " + cur.name + ", bot lagi mikir… 🤖"
+      : cur.connected ? "Giliran " + cur.name + "…" : cur.name + " offline, gilirannya bakal dilewati…";
   }
   else if(view.pendingDraw>0) hint = anyPlayable
       ? "Kena tumpukan +" + view.pendingDraw + "! Tumpuk balik kartu +, atau tap AMBIL buat ambil semuanya."
@@ -2686,6 +2904,7 @@ $("startGameBtn").addEventListener("click", function(){
     hostStartMatch();
   }
 });
+$("addBotBtn").addEventListener("click", function(){ hostAddBot(); });
 $("leaveLobbyBtn").addEventListener("click", leaveRoom);
 $("leaveBtn").addEventListener("click", leaveRoom);
 $("rulesBtn").addEventListener("click", function(){ $("rulesOverlay").classList.add("show"); });
