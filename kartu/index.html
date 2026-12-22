@@ -216,6 +216,7 @@ input.pin{text-align:center;font-size:28px;font-weight:800;letter-spacing:.55em;
       <div class="num" id="card-num"></div>
     </div></div>
     <div class="actions">
+      <button class="btn btn-ghost" id="btn-prev">← Sebelumnya</button>
       <button class="btn btn-ghost iconbtn" id="btn-fav" aria-label="Simpan sebagai favorit">☆</button>
       <button class="btn btn-ghost hidden" id="btn-skip" style="display:none">Lewati</button>
       <button class="btn btn-primary btn-next" id="btn-next">Kartu Berikutnya →</button>
@@ -595,7 +596,7 @@ var mode = null;            // 'host' | 'guest' | 'local'
 var names = ["", ""];
 var peer = null, conn = null;
 var guestConnected = false;
-function freshState(){ return {cat:"campur", current:null, turn:0, started:false, empty:false, rev:0, updatedAt:0, epoch:0, lastAction:"", actor:""}; }
+function freshState(){ return {cat:"campur", current:null, turn:0, started:false, empty:false, rev:0, updatedAt:0, epoch:0, lastAction:"", actor:"", hist:[], hi:-1, lastIntentId:""}; }
 var CAT_KEYS_VALID = {campur:1,ringan:1,lucu:1,dalam:1,romantis:1};
 function validSession(x){
   if (!x || typeof x !== "object" || !x.started) return null;
@@ -606,12 +607,17 @@ function validSession(x){
   out.started = true;
   out.empty = !out.current;
   ["rev","updatedAt","epoch"].forEach(function(k){ out[k] = Math.max(0, parseInt(x[k],10) || 0); });
+  out.hist = Array.isArray(x.hist) ? x.hist.filter(function(id){ return BY_ID[id]; }).slice(-500) : [];
+  if (!out.hist.length && out.current) out.hist = [out.current];
+  out.hi = Math.min(out.hist.length-1, Math.max(0, parseInt(x.hi,10) || 0));
+  if (out.hist.length){ out.current = out.hist[out.hi]; out.empty = false; }
+  out.lastIntentId = typeof x.lastIntentId === "string" ? x.lastIntentId.slice(0,120) : "";
   out.lastAction = typeof x.lastAction === "string" ? x.lastAction.slice(0,80) : "";
   out.actor = x.actor === "Fia" || x.actor === "Pais" ? x.actor : "";
   return out;
 }
 var S = validSession(loadJSON("kp_session_v1", null)) || freshState();
-if (S.started && S.current) seen.add(S.current);
+if (S.started){ S.hist.forEach(function(id){ seen.add(id); }); if (S.current) seen.add(S.current); }
 function persistSession(){
   try {
     if (S && S.started){ S.epoch = epoch; localStorage.setItem("kp_session_v1", JSON.stringify(S)); }
@@ -623,13 +629,12 @@ function sessionKey(x){ return [x.epoch||0, x.rev||0, x.updatedAt||0]; }
 function adoptRemoteSession(remote){
   var r = validSession(remote);
   if (!r) return false;
-  if (S.started){
-    var a = sessionKey(r), b = sessionKey(S);
-    if (r.lastAction && r.lastAction === S.lastAction && r.current === S.current) return false;
-    var newer = a[0]!==b[0] ? a[0]>b[0] : (a[1]!==b[1] ? a[1]>b[1] : a[2]>=b[2]);
-    if (!newer) return false;
-  }
+  /* Pais (host) is the single writer. Fia always adopts Pais state, even if
+     her old local rev was higher from the previous desync version. Pais only
+     adopts Fia state when Pais has no session (restore). */
+  if (mode === "host" && S.started) return false;
   S = r;
+  S.hist.forEach(function(id){ seen.add(id); });
   if (S.current) seen.add(S.current);
   persistSession(); save();
   return true;
@@ -657,6 +662,7 @@ function draw(){
   if (!p.length){ S.current = null; S.empty = true; return; }
   var card = p[Math.floor(Math.random() * p.length)];
   S.current = card.id; S.empty = false;
+  S.hist.push(card.id); S.hi = S.hist.length - 1;
   seen.add(card.id); save();
 }
 
@@ -743,7 +749,8 @@ function render(){
     lastRenderedCard = card.id;
     el.classList.remove("flip"); void el.offsetWidth; el.classList.add("flip");
   }
-  var nb = $("btn-next"); if (nb){ nb.disabled = false; nb.textContent = "Kartu Berikutnya →"; }
+  var nb = $("btn-next"); if (nb){ nb.disabled = !!pendingIntent; nb.textContent = pendingIntent ? "Menyambung…" : "Kartu Berikutnya →"; }
+  var pb = $("btn-prev"); if (pb){ pb.disabled = !!pendingIntent || S.hi <= 0; }
   show("screen-game");
 }
 function setPlayer(el, name, role, empty){
@@ -759,13 +766,32 @@ function setPlayer(el, name, role, empty){
    stale host connection), then syncs the full state; partner adopts
    the newer revision. Seen-history is merged before every draw. */
 var lastNextAt = 0;
+var pendingIntent = loadJSON("kp_pending_intent_v1", null);
+function savePending(){ try{ if(pendingIntent) localStorage.setItem("kp_pending_intent_v1", JSON.stringify(pendingIntent)); else localStorage.removeItem("kp_pending_intent_v1"); }catch(e){} }
+function trySendIntent(){
+  if (!pendingIntent) return;
+  if (conn && conn.open){ try{ conn.send({t:"intent", id:pendingIntent.id, a:pendingIntent.a, v:pendingIntent.v, baseRev:pendingIntent.baseRev, baseCurrent:pendingIntent.baseCurrent, name:me}); }catch(e){} }
+  else scheduleConnect();
+}
+setInterval(function(){ if (pendingIntent && mode === "guest") trySendIntent(); }, 2500);
+function checkPendingAck(){
+  if (pendingIntent && S.lastIntentId === pendingIntent.id){ pendingIntent = null; savePending(); showErr("game-err",""); }
+}
 function action(a, v){
-  if (a === "next"){
+  if (a === "next" || a === "back"){
     var now = Date.now();
-    if (now - lastNextAt < 700) return; // double-tap guard
+    if (now - lastNextAt < 700) return;
     lastNextAt = now;
+    if (a === "back" && S.hi <= 0) return;
   }
   if (a === "react"){ floaty(v); sendSync("react", v); return; }
+  if (mode === "guest" && (a === "next" || a === "back" || a === "reset")){
+    if (pendingIntent) return;
+    pendingIntent = {id: me + "-" + Date.now() + "-" + Math.floor(Math.random()*1e9), a:a, v:v, baseRev:S.rev, baseCurrent:S.current};
+    savePending(); render(); trySendIntent();
+    if (!conn || !conn.open) showErr("game-err", "Menyambung ke Pais… tombolmu tersimpan dan akan jalan otomatis, kartu tidak akan beda.");
+    return;
+  }
   if (a === "fav"){
     if (S.current){ if (favs.has(S.current)) favs.delete(S.current); else favs.add(S.current); save(); }
     render(); sendSync(); return;
@@ -789,18 +815,22 @@ function applyAction(a, v){
     else { S.started = true; S.turn = Math.random() < 0.5 ? 0 : 1; draw(); }
   } else if (a === "next"){
     S.turn = 1 - S.turn;
-    draw();
+    if (S.hi < S.hist.length - 1){ S.hi += 1; S.current = S.hist[S.hi]; S.empty = false; }
+    else draw();
+  } else if (a === "back"){
+    if (S.hi > 0){ S.hi -= 1; S.current = S.hist[S.hi]; S.empty = false; S.turn = 1 - S.turn; }
   } else if (a === "skip" || a === "cat"){
     /* disabled: cards are fully random, nobody picks/skips to choose */
   } else if (a === "reset"){
     seen.clear();
     epoch += 1;
+    S.hist = []; S.hi = -1;
     save();
     if (S.started) draw();
   } else if (a === "react"){
     floaty(v);
   }
-  if (a === "next" || a === "start" || a === "reset"){
+  if (a === "next" || a === "back" || a === "start" || a === "reset"){
     S.actor = me;
     S.lastAction = me + "-" + Date.now() + "-" + Math.floor(Math.random()*1e9);
   }
@@ -919,6 +949,7 @@ function handleConn(c, incoming){
   conn.on("open", function(){
     c._pending = false;
     try { conn.send({t:"hello", name:me, seen:Array.from(seen), favs:Array.from(favs), epoch:epoch, batches:batches, S:S}); } catch(e){}
+    setTimeout(trySendIntent, 300);
   });
   conn.on("data", function(msg){
     if (msg.t === "hello"){
@@ -929,7 +960,7 @@ function handleConn(c, incoming){
       }
       guestConnected = true;
       mergeRemote(msg.seen || [], msg.favs || [], msg.epoch || 0, msg.batches || 0);
-      adoptRemoteSession(msg.S);
+      adoptRemoteSession(msg.S); checkPendingAck();
       if (mode === "host" && !S.started) applyAction("start"); // auto-start random, host cannot pick
       showErr("game-err", "");
       render(); broadcast();
@@ -938,13 +969,20 @@ function handleConn(c, incoming){
     } else if (msg.t === "resume" || msg.t === "sync" || msg.t === "state"){
       names = ["Pais","Fia"];
       mergeRemote(msg.seen || [], msg.favs || [], msg.epoch || 0, msg.batches || 0);
-      var adopted = adoptRemoteSession(msg.S);
+      var adopted = adoptRemoteSession(msg.S); checkPendingAck(); if (pendingIntent) trySendIntent();
       if (msg.kind === "react" && msg.v) floaty(msg.v);
       showErr("game-err",""); render();
       if (msg.t === "sync") broadcast(); // ack newest state back, either direction
     } else if (msg.t === "intent"){
-      // legacy guest intent: host applies, then syncs back
-      if (mode === "host"){ applyAction(msg.a, msg.v); render(); broadcast(); }
+      if (mode === "host"){
+        if (msg.id && msg.id === S.lastIntentId){ broadcast(); return; }
+        if ((msg.a === "next" || msg.a === "back") && (msg.baseRev !== S.rev || msg.baseCurrent !== S.current)){
+          S.lastIntentId = msg.id || ""; persistSession(); render(); broadcast(); return;
+        }
+        applyAction(msg.a, msg.v);
+        S.lastIntentId = msg.id || ""; persistSession();
+        render(); broadcast();
+      }
     } else if (msg.t === "reject"){
       showErr("game-err", "Room ini khusus Pais & Fia. Pastikan kamu masuk sebagai " + me + " dan pasanganmu sebagai " + otherName() + ".");
     }
@@ -997,6 +1035,7 @@ $("btn-local-start").onclick = function(){
 var _ll=$("btn-local-lobby"); if(_ll) _ll.onclick=function(){ $("btn-local").click(); };
 $("btn-start").onclick = function(){ action("start"); };
 $("btn-next").onclick = function(){ action("next"); };
+$("btn-prev").onclick = function(){ action("back"); };
 $("btn-skip").onclick = function(){ action("skip"); };
 $("btn-fav").onclick = function(){ action("fav"); };
 $("btn-favs").onclick = openFavs;

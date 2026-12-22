@@ -211,6 +211,7 @@ input.pin{text-align:center;font-size:28px;font-weight:800;letter-spacing:.55em;
       <p class="status" id="status-label"></p>
       <div class="banner" id="banner"></div>
       <div class="actions">
+        <button class="btn btn-ghost" id="btn-prev">← Sebelumnya</button>
         <button class="btn btn-ghost hidden" id="btn-skip" style="display:none">Lewati</button>
         <button class="btn btn-primary btn-next hidden" id="btn-next">Pertanyaan Berikutnya →</button>
       </div>
@@ -458,7 +459,7 @@ var handover = false; // local pass-and-play: waiting for second player to hold 
 
 function freshState(){
   return {cat:"campur", current:null, started:false, phase:"answer",
-          answers:[null,null], matches:0, played:0, streak:0, bestStreak:0, rev:0, updatedAt:0, epoch:0};
+          answers:[null,null], matches:0, played:0, streak:0, bestStreak:0, rev:0, updatedAt:0, epoch:0, hist:[], hi:-1, lastIntentId:""};
 }
 var S = freshState();
 function validSession(x){
@@ -476,11 +477,31 @@ function validSession(x){
   ["matches","played","streak","bestStreak","rev","updatedAt","epoch"].forEach(function(k){
     out[k] = Math.max(0, parseInt(x[k],10) || 0);
   });
+  out.lastIntentId = typeof x.lastIntentId === "string" ? x.lastIntentId.slice(0,120) : "";
+  out.hist = [];
+  if (Array.isArray(x.hist)) x.hist.slice(-500).forEach(function(h){
+    if (!h || !BY_ID[h.id]) return;
+    var snap = {id:h.id, answers:[null,null], phase:(h.phase==="reveal"?"reveal":"answer"),
+      matches:Math.max(0,parseInt(h.matches,10)||0), played:Math.max(0,parseInt(h.played,10)||0),
+      streak:Math.max(0,parseInt(h.streak,10)||0), bestStreak:Math.max(0,parseInt(h.bestStreak,10)||0)};
+    if (Array.isArray(h.answers)) [0,1].forEach(function(i){
+      if (h.answers[i]==="a"||h.answers[i]==="b"||h.answers[i]==="hidden") snap.answers[i]=h.answers[i];
+    });
+    out.hist.push(snap);
+  });
+  if (!out.hist.length && out.current) out.hist = [{id:out.current, answers:out.answers.slice(), phase:out.phase==="empty"?"answer":out.phase,
+    matches:out.matches, played:out.played, streak:out.streak, bestStreak:out.bestStreak}];
+  out.hi = Math.min(out.hist.length-1, Math.max(0, parseInt(x.hi,10) || 0));
+  if (out.hist.length){
+    var cur = out.hist[out.hi];
+    out.current = cur.id; out.answers = cur.answers.slice(); out.phase = cur.phase;
+    out.matches = cur.matches; out.played = cur.played; out.streak = cur.streak; out.bestStreak = cur.bestStreak;
+  }
   return out;
 }
 var CAT_KEYS_VALID = {campur:1,lucu:1,dalam:1,romantis:1,absurd:1};
 S = validSession(loadJSON("wyr_session_v1", null)) || freshState();
-if (S.started && S.current) seen.add(S.current);
+if (S.started){ S.hist.forEach(function(h){ seen.add(h.id); }); if (S.current) seen.add(S.current); }
 function persistSession(){
   try {
     if (S && S.started){
@@ -496,40 +517,35 @@ function sessionKey(x){ return [x.epoch||0, x.rev||0, x.updatedAt||0]; }
 function adoptRemoteSession(remote){
   var r = validSession(remote);
   if (!r) return false;
-  if (S.started){
-    var a = sessionKey(r), b = sessionKey(S);
-    var newer = a[0]!==b[0] ? a[0]>b[0] : (a[1]!==b[1] ? a[1]>b[1] : a[2]>b[2]);
-    if (!newer){
-      // same session: fill in an answer the other phone saved before disconnecting
-      if (r.current === S.current && (r.epoch||0) === (S.epoch||0)){
-        var filled = false;
-        [0,1].forEach(function(i){
-          if (S.answers[i] === null && (r.answers[i] === "a" || r.answers[i] === "b")){
-            S.answers[i] = r.answers[i]; filled = true;
-          }
-        });
-        if (filled){
-          if (S.answers[0] !== null && S.answers[1] !== null && S.phase === "answer" && mode === "host"){
-            S.phase = "reveal"; S.played += 1;
-            if (S.answers[0] === S.answers[1]){ S.matches += 1; S.streak += 1;
-              if (S.streak > S.bestStreak) S.bestStreak = S.streak; } else S.streak = 0;
-            touchSession();
-          } else persistSession();
-          return true;
-        }
-      }
-      return false;
-    }
-    // never lose host's real secret answer to a masked copy of same question
-    if (r.current === S.current && r.answers[0] === "hidden" &&
-        (S.answers[0] === "a" || S.answers[0] === "b")) r.answers[0] = S.answers[0];
+  /* Pais host is single writer; Fia always adopts Pais state. Pais only
+     adopts Fia state when Pais has no session (restore). */
+  if (mode === "host" && S.started) return false;
+  if (mode === "host" && r.answers[0] === "hidden" && r.phase === "answer"){
+    r.answers[0] = null;
+    if (r.hist[r.hi]) r.hist[r.hi].answers[0] = null;
   }
-  // host adopting a masked copy (own storage was cleared): re-answer rather than reveal "hidden"
-  if (mode === "host" && r.answers[0] === "hidden" && r.phase === "answer") r.answers[0] = null;
+  if (typeof pendingIntent !== "undefined" && pendingIntent && pendingIntent.a === "answer" &&
+      r.current === pendingIntent.baseCurrent && r.phase === "answer"){
+    r.answers[1] = pendingIntent.v;
+    if (r.hist[r.hi]) r.hist[r.hi].answers[1] = pendingIntent.v;
+  }
   S = r;
+  S.hist.forEach(function(h){ seen.add(h.id); });
   if (S.current) seen.add(S.current);
   persistSession(); save();
   return true;
+}
+function syncSnap(){
+  if (S.hi >= 0 && S.hist[S.hi]){
+    S.hist[S.hi] = {id:S.current, answers:S.answers.slice(), phase:S.phase==="empty"?"answer":S.phase,
+      matches:S.matches, played:S.played, streak:S.streak, bestStreak:S.bestStreak};
+  }
+}
+function restoreSnap(){
+  var h = S.hist[S.hi]; if (!h) return;
+  S.current = h.id; S.answers = h.answers.slice(); S.phase = h.phase;
+  S.matches = h.matches; S.played = h.played; S.streak = h.streak; S.bestStreak = h.bestStreak;
+  handover = false;
 }
 
 function pool(cat){
@@ -555,6 +571,8 @@ function draw(){
   if (!p.length){ S.current = null; S.phase = "empty"; return; }
   var q = p[Math.floor(Math.random() * p.length)];
   S.current = q.id; S.phase = "answer";
+  S.hist.push({id:q.id, answers:[null,null], phase:"answer", matches:S.matches, played:S.played, streak:S.streak, bestStreak:S.bestStreak});
+  S.hi = S.hist.length - 1;
   seen.add(q.id); save();
 }
 
@@ -711,17 +729,34 @@ function render(){
         status.innerHTML = "Membuka jawaban berdua…";
     }
   }
-  $("btn-next").classList.toggle("hidden", !reveal);
+  $("btn-next").classList.toggle("hidden", !(reveal || S.hi < S.hist.length - 1));
+  $("btn-next").disabled = !!pendingIntent;
+  $("btn-prev").disabled = !!pendingIntent || S.hi <= 0;
   $("btn-skip").textContent = reveal ? "Lewati" : "Lewati pertanyaan ini";
 }
 
 /* ---------- actions (host / local authoritative) ---------- */
+var pendingIntent = loadJSON("wyr_pending_intent_v1", null);
+function savePending(){ try{ if(pendingIntent) localStorage.setItem("wyr_pending_intent_v1", JSON.stringify(pendingIntent)); else localStorage.removeItem("wyr_pending_intent_v1"); }catch(e){} }
+function trySendIntent(){
+  if (!pendingIntent) return;
+  if (conn && conn.open){ try{ conn.send({t:"intent", id:pendingIntent.id, a:pendingIntent.a, v:pendingIntent.v, baseRev:pendingIntent.baseRev, baseCurrent:pendingIntent.baseCurrent, name:me}); }catch(e){} }
+  else scheduleConnect();
+}
+setInterval(function(){ if (pendingIntent && mode === "guest") trySendIntent(); }, 2500);
+function checkPendingAck(){
+  if (pendingIntent && S.lastIntentId === pendingIntent.id){ pendingIntent = null; savePending(); showErr("game-err",""); }
+}
 function action(a, v){
   if (mode === "guest"){
+    if (a === "back" && S.hi <= 0) return;
+    if (pendingIntent) return;
     if (a === "answer" && S.phase === "answer" && S.answers[1] === null && (v === "a" || v === "b")){
-      S.answers[1] = v; persistSession(); render(); // survive reload before host confirms
+      S.answers[1] = v; syncSnap(); persistSession(); render();
     }
-    if (conn && conn.open) conn.send({t:"intent", a:a, v:v});
+    pendingIntent = {id: me + "-" + Date.now() + "-" + Math.floor(Math.random()*1e9), a:a, v:v, baseRev:S.rev, baseCurrent:S.current};
+    savePending(); render(); trySendIntent();
+    if (!conn || !conn.open) showErr("game-err", "Menyambung ke Pais… pilihanmu tersimpan dan akan jalan otomatis, pertanyaan tidak akan beda.");
     return;
   }
   applyAction(a, v, myIndex());
@@ -755,8 +790,14 @@ function applyAction(a, v, fromIndex){
         names[0] + " jangan ngintip ya 🙈";
       $("modal-handover").classList.add("open");
     }
+    syncSnap();
   } else if (a === "next"){
-    if (S.phase === "reveal") draw();
+    syncSnap();
+    if (S.hi < S.hist.length - 1){ S.hi += 1; restoreSnap(); }
+    else if (S.phase === "reveal") draw();
+  } else if (a === "back"){
+    syncSnap();
+    if (S.hi > 0){ S.hi -= 1; restoreSnap(); }
   } else if (a === "skip" || a === "cat"){
     /* disabled: cards are fully random, nobody picks/skips to choose */
   } else if (a === "reset"){
@@ -764,6 +805,7 @@ function applyAction(a, v, fromIndex){
     epoch += 1;
     save();
     S.matches = 0; S.played = 0; S.streak = 0; S.bestStreak = 0;
+    S.hist = []; S.hi = -1;
     if (S.started) draw();
   }
   if (a !== "start" || S.started) touchSession();
@@ -773,9 +815,8 @@ function applyAction(a, v, fromIndex){
 function broadcast(){
   if (mode === "host" && conn && conn.open){
     var copy = JSON.parse(JSON.stringify(S));
-    if (copy.phase === "answer" && copy.answers[0] !== null){
-      copy.answers[0] = "hidden"; // guest only learns host answered, not what
-    }
+    if (copy.phase === "answer" && copy.answers[0] !== null) copy.answers[0] = "hidden";
+    (copy.hist || []).forEach(function(h){ if (h.phase === "answer" && h.answers[0] !== null) h.answers[0] = "hidden"; });
     conn.send({t:"state", S:copy, names:names, seen:Array.from(seen), epoch:epoch, batches:batches});
   }
 }
@@ -829,11 +870,8 @@ function enterRoom(){
   show(S.started ? "screen-game" : "screen-lobby"); render();
   $("lobby-status").innerHTML = '<span class="pulse"></span>Menyambung ke room berdua…';
   peer = new Peer(fixedId(me));
-  peer.on("open", function(){
-    if (me === "Pais") connectPartner();
-    else $("lobby-status").innerHTML = '<span class="pulse"></span>Menunggu Pais masuk… (otomatis tersambung, tanpa kode)';
-  });
-  peer.on("connection", function(c){ handleConn(c); });
+  peer.on("open", function(){ connectPartner(); });
+  peer.on("connection", function(c){ handleConn(c, true); });
   peer.on("disconnected", function(){ try { peer.reconnect(); } catch(e){} });
   peer.on("error", function(err){
     if (err.type === "peer-unavailable"){ scheduleConnect(); return; }
@@ -849,21 +887,30 @@ function enterRoom(){
   });
 }
 function scheduleConnect(){
-  if (me !== "Pais" || guestConnected) return;
+  if (guestConnected && conn && conn.open) return;
   clearTimeout(connectTimer);
-  connectTimer = setTimeout(connectPartner, 2500);
+  connectTimer = setTimeout(connectPartner, 2000);
 }
 function connectPartner(){
-  if (!peer || peer.destroyed || guestConnected || (conn && conn.open)) return;
-  var c = peer.connect(fixedId("Fia"), {reliable:true});
-  handleConn(c);
-  scheduleConnect();
+  if (!peer || peer.destroyed || (conn && (conn.open || conn._pending))) return;
+  var c = peer.connect(fixedId(otherName()), {reliable:true});
+  c._pending = true;
+  handleConn(c, false);
+  setTimeout(function(){ if (conn === c && !c.open){ conn = null; try{c.close();}catch(e){} scheduleConnect(); } }, 6000);
 }
-function handleConn(c){
-  if (conn && conn.open && conn !== c){ try { c.close(); } catch(e){} return; }
+function handleConn(c, incoming){
+  if (conn && conn !== c){
+    if (conn.open){ try { c.close(); } catch(e){} return; }
+    var keepExisting = (me === "Pais") ? !conn._incoming : !!conn._incoming;
+    if (keepExisting){ try { c.close(); } catch(e){} return; }
+    var old = conn; conn = null; try { old.close(); } catch(e){}
+  }
+  c._incoming = !!incoming;
   conn = c;
   conn.on("open", function(){
+    c._pending = false;
     try { conn.send({t:"hello", name:me, seen:Array.from(seen), epoch:epoch, batches:batches, S:S}); } catch(e){}
+    setTimeout(trySendIntent, 300);
   });
   conn.on("data", function(msg){
     if (msg.t === "hello"){
@@ -874,7 +921,7 @@ function handleConn(c){
       }
       guestConnected = true;
       mergeRemote(msg.seen || [], msg.epoch || 0, msg.batches || 0);
-      adoptRemoteSession(msg.S);
+      adoptRemoteSession(msg.S); checkPendingAck();
       if (mode === "host" && !S.started) applyAction("start"); // auto-start random, host cannot pick
       showErr("game-err", "");
       render(); broadcast();
@@ -883,15 +930,24 @@ function handleConn(c){
     } else if (msg.t === "resume"){
       if (mode === "host"){ adoptRemoteSession(msg.S); render(); broadcast(); }
     } else if (msg.t === "intent"){
-      if (mode === "host"){ applyAction(msg.a, msg.v, 1); render(); broadcast(); }
+      if (mode === "host"){
+        if (msg.id && msg.id === S.lastIntentId){ broadcast(); return; }
+        var stale = (msg.a === "answer" && msg.baseCurrent !== S.current) ||
+                    ((msg.a === "next" || msg.a === "back") && (msg.baseRev !== S.rev || msg.baseCurrent !== S.current));
+        if (stale){ S.lastIntentId = msg.id || ""; persistSession(); render(); broadcast(); return; }
+        applyAction(msg.a, msg.v, 1);
+        S.lastIntentId = msg.id || ""; persistSession();
+        render(); broadcast();
+      }
     } else if (msg.t === "state"){
-      if (mode === "guest"){ names = ["Pais","Fia"]; mergeRemote(msg.seen || [], msg.epoch || 0, msg.batches || 0); adoptRemoteSession(msg.S); showErr("game-err",""); render(); }
+      if (mode === "guest"){ names = ["Pais","Fia"]; mergeRemote(msg.seen || [], msg.epoch || 0, msg.batches || 0); adoptRemoteSession(msg.S); checkPendingAck(); if (pendingIntent) trySendIntent(); showErr("game-err",""); render(); }
     } else if (msg.t === "reject"){
       showErr("game-err", "Room ini khusus Pais & Fia. Pastikan kamu masuk sebagai " + me + " dan pasanganmu sebagai " + otherName() + ".");
     }
   });
   conn.on("close", function(){
-    if (conn === c) conn = null;
+    if (conn !== c) return;
+    conn = null;
     guestConnected = false;
     if (S.started) showErr("game-err", "Pasanganmu terputus. Buka lagi game ini dan masuk PIN — otomatis tersambung lagi ke room berdua, lanjut dari yang sama.");
     render(); scheduleConnect();
@@ -912,6 +968,7 @@ $("btn-start").onclick = function(){ action("start"); };
 $("opt-a").onclick = function(){ action("answer", "a"); };
 $("opt-b").onclick = function(){ action("answer", "b"); };
 $("btn-next").onclick = function(){ action("next"); };
+$("btn-prev").onclick = function(){ action("back"); };
 $("btn-skip").onclick = function(){ action("skip"); };
 $("btn-leave").onclick = leaveToHome;
 document.querySelectorAll("[data-back]").forEach(function(b){ b.onclick = leaveToHome; });
