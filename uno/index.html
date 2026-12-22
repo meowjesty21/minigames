@@ -298,6 +298,9 @@
   .mode-card b{ font-family:"Fredoka"; font-size:16px; display:block; }
   .mode-card span{ font-size:11.5px; font-weight:800; color:#5b7488; line-height:1.35; display:block; margin-top:2px; }
   .mode-card.sel{ border-color:#16303f; background:#fff3d6; box-shadow:0 4px 0 #f5a623; }
+  .mode-card:disabled{ opacity:.55; cursor:default; }
+  .mode-card.sel:disabled{ opacity:1; }
+  .mode-switch-note{ font-size:12.5px; font-weight:800; color:#5b7488; margin:6px 0 0; }
   .resume-box{ display:none; background:#e9f7ee; border:2px solid #8fd6a8; border-radius:16px;
     padding:12px 14px; margin-top:14px; text-align:left; color:#1e4630; font-weight:800; font-size:13.5px; line-height:1.5; }
   .resume-box.show{ display:block; }
@@ -471,6 +474,9 @@
       <button class="copy-btn" id="copyCodeBtn">📋 Salin kode</button>
       <button class="copy-btn" id="copyInviteBtn">🔗 Salin link invite</button>
       <div class="seat-list" id="seatList"></div>
+      <div class="field-label" id="lobbyModeLabel">Ganti mode permainan (host)</div>
+      <div class="mode-grid" id="lobbyModeGrid"></div>
+      <p class="mode-switch-note" id="lobbyModeNote"></p>
       <button class="big-btn" id="startGameBtn">▶&nbsp; MULAI MAIN</button>
       <p id="lobbyHint" style="margin-bottom:0"></p>
       <button class="ghost-btn" id="leaveLobbyBtn">Keluar room</button>
@@ -489,6 +495,7 @@
       💀 <b>No Mercy</b> — +2/+4/+6/+10 bisa <b>ditumpuk</b> (stacking), Skip Semua, Buang Semua Warna, Roulette Warna, kartu 7 tukar tangan, 0 oper tangan. Pegang <b>25 kartu = tereliminasi!</b> Tangan 7, target 1000.<br>
       🙌 Nggak bisa main? Tap tumpukan <b>AMBIL</b>. Kartu barunya bisa langsung dimainkan, atau lewat aja. Kena tumpukan +? Tap AMBIL buat ambil semuanya, atau tumpuk balik.<br>
       📣 Sisa 1 kartu? Cepat tap <b>UNO!</b> sebelum ditangkap lawan — ketangkap/telat = ambil 2.<br>
+      🔀 <b>Host bisa ganti mode</b> setelah room dibuat — di lobby sebelum mulai, atau antar ronde. Semua pemain langsung lihat update-nya.<br>
       🔐 <b>Login nama+PIN</b> yang sama buat balik ke kursi yang sama kalau ketutup / internet putus.
     </div>
     <button class="big-btn" id="closeRulesBtn">SIAP, GAS!</button>
@@ -915,6 +922,35 @@ function hostStartMatch(){
   H.scores = H.players.map(function(){ return 0; });
   H.round = 0; H.starter = 0;
   hostStartRound();
+}
+/* Host may switch mode after the room exists: in the lobby before
+   start, or between rounds (roundEnd/matchEnd). Never mid-round,
+   so hands/deck in play are never invalidated. Broadcast syncs
+   every guest's view (mode, hand size, target) live. */
+function hostChangeMode(newMode){
+  if(mode!=="host" || !H || !MODES[newMode] || newMode===H.mode) return;
+  if(H.phase!=="lobby" && H.phase!=="roundEnd" && H.phase!=="matchEnd") return;
+  var oldLabel = MODES[H.mode].label;
+  H.mode = newMode;
+  selectedMode = newMode;
+  H.side = "light";
+  H.pendingDraw = 0;
+  hostClearUno();
+  /* Between rounds scores carry over; if someone already reached
+     the new (lower) target, the match is decided. */
+  if(H.phase==="roundEnd" && H.roundEnd &&
+     Math.max.apply(null, H.scores) >= MODES[H.mode].target){
+    H.phase = "matchEnd";
+    H.roundEnd.matchOver = true;
+  }
+  H.status = "🔀 Host ganti mode: " + oldLabel + " → " + MODES[H.mode].icon + " " +
+             MODES[H.mode].label + " (tangan " + MODES[H.mode].hand +
+             ", target " + MODES[H.mode].target + " poin)" +
+             (H.phase==="lobby" ? ". Berlaku pas game dimulai!" :
+              H.phase==="matchEnd" ? ". Match berikutnya pakai mode ini!" :
+              ". Ronde berikutnya pakai mode ini, skor lanjut!");
+  hostEvent("mode", 0);
+  broadcast();
 }
 function hostStartRound(){
   if(H.round > 0){
@@ -1957,7 +1993,7 @@ function sanitizeView(v){
     ? { player:cleanInt(v.pendingUno.player, 0, 3) } : null;
   v.status = String(v.status||"").slice(0,300);
   if(v.event && typeof v.event==="object"){
-    var types = ["play","hit","draw","pass","uno","catch","penalty","emote","join","leave","deal","win","skip"];
+    var types = ["play","hit","draw","pass","uno","catch","penalty","emote","join","leave","deal","win","skip","mode"];
     v.event = {
       seq:cleanInt(v.event.seq, 0, 1000000000),
       type:types.indexOf(v.event.type)>=0 ? v.event.type : "noop",
@@ -2096,6 +2132,13 @@ function renderLobby(){
     }
   }
   $("seatList").innerHTML = seats;
+  $("lobbyModeLabel").textContent = view.isHost
+    ? "Ganti mode permainan (host — bisa sebelum mulai)"
+    : "Mode permainan (host yang bisa ganti)";
+  $("lobbyModeNote").textContent = view.isHost
+    ? "Tap mode lain buat ganti sekarang — semua pemain langsung lihat update-nya."
+    : "Host bisa ganti mode di lobby / antar ronde. Kamu langsung lihat update-nya di sini.";
+  renderModeSwitch($("lobbyModeGrid"));
   var startBtn = $("startGameBtn");
   if(view.isHost){
     startBtn.style.display = "";
@@ -2284,8 +2327,16 @@ function renderEnd(){
     "<h2>"+title+"</h2><p>"+sub+"</p>"+
     '<div class="tally">'+rows+'</div>'+
     '<div class="tally">'+totals+'</div>'+
+    '<div class="field-label">' + (view.isHost
+      ? "Ganti mode buat " + (re.matchOver ? "match" : "ronde") + " berikutnya (host)"
+      : "Mode " + (re.matchOver ? "match" : "ronde") + " berikutnya (host yang bisa ganti)") + '</div>'+
+    '<div class="mode-grid" id="endModeGrid"></div>'+
+    '<p class="mode-switch-note">' + (view.isHost
+      ? "Tap mode lain — semua pemain langsung lihat update-nya sebelum lanjut."
+      : "Host bisa ganti mode sekarang; kamu langsung lihat update-nya di sini.") + '</p>'+
     actionBtn+
     '<button class="ghost-btn" id="leaveEndBtn">Keluar room</button>';
+  renderModeSwitch($("endModeGrid"));
   var next = $("nextRoundBtn");
   if(next) next.addEventListener("click", function(){
     $("endOverlay").classList.remove("show");
@@ -2357,7 +2408,7 @@ function handleEvent(ev){
   } else if(ev.type==="emote"){
     sfx("emote");
     showEmote(ev.player, ev.emoji);
-  } else if(ev.type==="join"){
+  } else if(ev.type==="join" || ev.type==="mode"){
     sfx("join");
   } else if(ev.type==="deal"){
     sfx("play");
@@ -2404,7 +2455,34 @@ function renderModeGrid(){
     b.setAttribute("aria-pressed", key===selectedMode ? "true" : "false");
     b.addEventListener("click", function(){
       selectedMode = key;
-      function renderVisGrid(){
+      renderModeGrid();
+      sfx("emote");
+    });
+    grid.appendChild(b);
+  });
+}
+/* Mode switch inside an existing room (lobby / between rounds).
+   Host taps to change; guests see the same grid read-only, and
+   broadcast() re-renders it live on every phone. */
+function renderModeSwitch(grid){
+  if(!grid || !view) return;
+  grid.innerHTML = "";
+  var canChange = view.isHost &&
+    (view.phase==="lobby" || view.phase==="roundEnd" || view.phase==="matchEnd");
+  Object.keys(MODES).forEach(function(key){
+    var m = MODES[key];
+    var b = document.createElement("button");
+    b.className = "mode-card" + (key===view.mode ? " sel" : "");
+    b.innerHTML = "<b>" + m.icon + " " + esc(m.label) + "</b><span>" + esc(m.desc) + "</span>";
+    b.setAttribute("aria-pressed", key===view.mode ? "true" : "false");
+    b.disabled = !canChange || key===view.mode;
+    if(canChange && key!==view.mode){
+      b.addEventListener("click", function(){ hostChangeMode(key); });
+    }
+    grid.appendChild(b);
+  });
+}
+function renderVisGrid(){
   var grid = $("visGrid");
   grid.innerHTML = "";
   [["private","🔒 Private","Cuma yang punya kode / link invite yang bisa masuk."],
@@ -2439,11 +2517,6 @@ lobbyTimer = setInterval(function(){
   announcePublicRoom();
   if(mode==="home") refreshPublicLobby();
 }, 10000);
-      sfx("emote");
-    });
-    grid.appendChild(b);
-  });
-}
 function refreshResumeBox(){
   var box = $("resumeBox");
   var ses = freshSession();
