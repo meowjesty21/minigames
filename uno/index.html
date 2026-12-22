@@ -305,6 +305,15 @@
   .resume-box button{ flex:1; min-height:46px; border-radius:12px; font-family:"Fredoka"; font-weight:700; font-size:15px; }
   .resume-go{ border:2.5px solid #16303f; background:linear-gradient(180deg,#ffc93c,#f5a623); color:#3a2a00; box-shadow:0 4px 0 #b97a00; }
   .resume-drop{ border:2px solid #c4d6e4; background:#fff; color:#5b7488; }
+  .vis-grid{ display:grid; grid-template-columns:1fr 1fr; gap:9px; margin-top:6px; }
+  .public-list{ display:flex; flex-direction:column; gap:8px; margin-top:6px; }
+  .public-room{ display:flex; align-items:center; gap:10px; border:2px solid #d7e6f2; background:#f2f7fc;
+    border-radius:16px; padding:10px 11px; text-align:left; }
+  .public-room .meta{ flex:1; min-width:0; }
+  .public-room b{ font-family:"Fredoka"; display:block; }
+  .public-room span{ font-size:12px; font-weight:800; color:#5b7488; }
+  .public-empty{ font-size:12.5px; font-weight:800; color:#5b7488; border:2px dashed #c4d6e4;
+    border-radius:16px; padding:10px 11px; }
   .reconnect-bar{ position:fixed; left:50%; transform:translateX(-50%) translateY(-140%); top:12px; z-index:95;
     width:min(440px,calc(100vw - 24px)); background:#16303f; color:#fff; border:2.5px solid #ffc93c;
     border-radius:16px; padding:12px 16px; font-weight:900; font-size:14px; text-align:center;
@@ -429,7 +438,14 @@
       <div class="field-label">Mode permainan (host yang pilih)</div>
       <div class="mode-grid" id="modeGrid"></div>
 
+      <div class="field-label">Room Private atau Public? (host yang pilih)</div>
+      <div class="vis-grid" id="visGrid"></div>
+
       <button class="big-btn" id="createBtn">Buat room baru</button>
+
+      <div class="field-label">🌐 Public Lobby — join langsung</div>
+      <div class="public-list" id="publicList"><div class="public-empty">Nyari room public…</div></div>
+      <button class="ghost-btn" id="refreshPublicBtn">↻ Refresh public lobby</button>
 
       <div class="field-label">Punya kode room?</div>
       <div class="join-row">
@@ -449,10 +465,11 @@
 
     <div id="lobbyView" style="display:none">
       <h2 id="lobbyTitle">Room kamu</h2>
-      <div><span class="mode-tag" id="lobbyMode">Mode: Express</span></div>
+      <div><span class="mode-tag" id="lobbyMode">Mode: Express</span> <span class="mode-tag" id="lobbyVis">🔒 Private</span></div>
       <p id="lobbySub">Kasih kode ini ke temanmu. Mereka buka halaman ini, isi nama, lalu masuk pakai kode:</p>
       <div class="room-code-big" id="roomCodeBig">------</div>
       <button class="copy-btn" id="copyCodeBtn">📋 Salin kode</button>
+      <button class="copy-btn" id="copyInviteBtn">🔗 Salin link invite</button>
       <div class="seat-list" id="seatList"></div>
       <button class="big-btn" id="startGameBtn">▶&nbsp; MULAI MAIN</button>
       <p id="lobbyHint" style="margin-bottom:0"></p>
@@ -516,6 +533,7 @@ var MODES = {
             desc:"+6/+10 ditumpuk, 25 kartu = tereliminasi." }
 };
 var selectedMode = "express";
+var selectedVisibility = "private"; // private | public
 var SEAT_BG = [
   "linear-gradient(150deg,#2f8ded,#155fae)",
   "linear-gradient(150deg,#f7b500,#dd9a00)",
@@ -526,6 +544,7 @@ var SEAT_BAR = ["#1f7ae0","#f7b500","#2ea84f","#e5342b"];
 var EMOJI_CHOICES = ["😎","🐱","🤖","🦊","🐼","🔥","👑","🍜"];
 var EMOTES = ["😂","😤","🔥","👀","🫡","😱"];
 var PEER_PREFIX = "uno-express-";
+var LOBBY_PEER_ID = "uno-express-public-lobby-v1";
 
 var mode = "home";            // home | host | guest
 var peer = null;
@@ -594,6 +613,7 @@ function saveSession(role){
   if(!roomCode || !myAccountId) return;
   lsSet(LS_SESSION, { role:role, roomCode:roomCode, name:myName, emoji:myEmoji,
                       accountId:myAccountId, mode:(H && H.mode) || (view && view.mode) || selectedMode,
+                      visibility:(H && H.visibility) || (view && view.visibility) || selectedVisibility,
                       ts:Date.now() });
 }
 function clearSession(){ lsDel(LS_SESSION); lsDel(LS_HOST); }
@@ -783,6 +803,7 @@ function isPlayable(card, top, currentColor){
 function hostInit(mode){
   H = {
     mode: MODES[mode] ? mode : "express",
+    visibility: selectedVisibility==="public" ? "public" : "private",
     phase:"lobby",
     players:[{ key:"host", accountId:roomToken(), name:myName, emoji:myEmoji, connected:true, isHost:true }],
     scores:[0], round:0, starter:0,
@@ -1157,7 +1178,7 @@ function hostApplyAction(idx, action){
 /* ---------- host: views & broadcast ---------- */
 function viewFor(i){
   return {
-    phase:H.phase, roomCode:roomCode, myIndex:i, isHost:i===0,
+    phase:H.phase, roomCode:roomCode, myIndex:i, isHost:i===0, visibility:H.visibility||"private",
     mode:H.mode, side:H.side, pendingDraw:H.pendingDraw,
     target:MODES[H.mode].target,
     playableIds:hostPlayableIds(i),
@@ -1179,6 +1200,7 @@ function viewFor(i){
 }
 function broadcast(){
   if(mode!=="host" || !H) return;
+  announcePublicRoom();
   saveHostState();
   saveSession("host");
   applyView(viewFor(0));
@@ -1359,6 +1381,7 @@ function resumeHostRoom(ses){
   }
   myName = ses.name; myEmoji = ses.emoji; myAccountId = ses.accountId;
   selectedMode = ses.mode || saved.state.mode || "express";
+  selectedVisibility = ses.visibility || saved.state.visibility || "private";
   intentionalLeave = false;
   connecting = true;
   createAttempts = 0;
@@ -1395,6 +1418,7 @@ function attemptCreate(resume){
       H = resume.state;
       H.unoTimer = null; H.skipTimer = null;
       if(!MODES[H.mode]) H.mode = "express";
+      if(H.visibility!=="public") H.visibility = "private";
       if(!Array.isArray(H.eliminated)) H.eliminated = H.players.map(function(){ return false; });
       if(typeof H.pendingDraw!=="number") H.pendingDraw = 0;
       if(H.side!=="dark") H.side = "light";
@@ -1622,6 +1646,7 @@ function failConnect(msg){
 }
 function leaveRoom(){
   intentionalLeave = true;
+  removePublicRoom();
   hideReconnect();
   if(reconnectTimer){ clearTimeout(reconnectTimer); reconnectTimer = null; }
   if(mode==="host" && H){
@@ -1655,6 +1680,202 @@ function resetToHome(msg){
   if(msg) showError(msg); else clearError();
   refreshResumeBox();
   renderAll();
+}
+
+
+/* ================================================================
+   Public lobby discovery without a backend.
+   A fixed PeerJS id acts as directory: whichever open tab claims
+   it holds the list; public hosts announce/heartbeat to it, home
+   tabs query it. If the directory tab closes, another tab claims
+   the id on its next refresh and hosts re-announce within seconds.
+   Private rooms never announce; they join by code/invite only.
+   ================================================================ */
+var lobbyPeer = null, lobbyIsDirectory = false, lobbyConn = null;
+var lobbyRooms = {};        // code -> {code,host,emoji,mode,players,phase,ts}
+var lobbyDirectoryConns = {}; // directory: peerId -> conn
+var lobbyTimer = null, lobbyClaiming = false;
+function publicRoomPayload(){
+  if(mode!=="host" || !H || H.visibility!=="public" || !roomCode) return null;
+  return { code:roomCode, host:myName, emoji:myEmoji, mode:H.mode,
+           players:H.players.filter(function(p){ return p.connected; }).length,
+           phase:H.phase, ts:Date.now() };
+}
+function lobbyListArray(){
+  var now = Date.now();
+  Object.keys(lobbyRooms).forEach(function(c){
+    if(now - (lobbyRooms[c].ts||0) > 30000) delete lobbyRooms[c];
+  });
+  return Object.keys(lobbyRooms).map(function(c){ return lobbyRooms[c]; })
+    .sort(function(a,b){ return (a.phase==="lobby"?0:1)-(b.phase==="lobby"?0:1) || b.ts-a.ts; })
+    .slice(0,20);
+}
+function lobbyBroadcastList(){
+  if(!lobbyIsDirectory) return;
+  var msg = { type:"lobbyList", rooms:lobbyListArray() };
+  Object.keys(lobbyDirectoryConns).forEach(function(k){
+    var c = lobbyDirectoryConns[k];
+    if(c && c.open){ try{ c.send(msg); }catch(e){} }
+  });
+  renderPublicList(msg.rooms);
+}
+function announcePublicRoom(){
+  var payload = publicRoomPayload();
+  if(!payload) return;
+  ensureLobby();
+  if(lobbyIsDirectory){
+    lobbyRooms[payload.code] = payload;
+    lobbyBroadcastList();
+  } else if(lobbyConn && lobbyConn.open){
+    try{ lobbyConn.send({ type:"announce", room:payload }); }catch(e){}
+  }
+}
+function removePublicRoom(){
+  if(!roomCode) return;
+  if(lobbyIsDirectory && lobbyRooms[roomCode]){
+    delete lobbyRooms[roomCode]; lobbyBroadcastList();
+  } else if(lobbyConn && lobbyConn.open){
+    try{ lobbyConn.send({ type:"remove", code:roomCode }); }catch(e){}
+  }
+}
+function ensureLobby(){
+  if(peerUnavailable() || lobbyPeer || lobbyClaiming) return;
+  lobbyClaiming = true;
+  var lp;
+  try{ lp = new Peer(LOBBY_PEER_ID); }catch(e){ lobbyClaiming=false; return; }
+  lobbyPeer = lp;
+  lp.on("open", function(){
+    lobbyClaiming = false;
+    lobbyIsDirectory = true;
+    announcePublicRoom();
+    lobbyBroadcastList();
+  });
+  lp.on("connection", function(conn){
+    lobbyDirectoryConns[conn.peer] = conn;
+    conn.on("data", function(data){
+      if(!data) return;
+      if(data.type==="announce" && data.room && /^[A-Z0-9]{6}$/.test(String(data.room.code||""))){
+        var r = data.room;
+        lobbyRooms[r.code] = { code:r.code,
+          host:String(r.host||"Host").slice(0,14),
+          emoji:EMOJI_CHOICES.indexOf(r.emoji)>=0 ? r.emoji : "😎",
+          mode:MODES[r.mode] ? r.mode : "express",
+          players:cleanInt(r.players,1,4),
+          phase:r.phase==="lobby" ? "lobby" : "playing",
+          ts:Date.now() };
+        lobbyBroadcastList();
+      } else if(data.type==="remove" && data.code){
+        delete lobbyRooms[String(data.code).toUpperCase()];
+        lobbyBroadcastList();
+      } else if(data.type==="query"){
+        try{ conn.send({ type:"lobbyList", rooms:lobbyListArray() }); }catch(e){}
+      }
+    });
+    conn.on("close", function(){ delete lobbyDirectoryConns[conn.peer]; });
+    conn.on("error", function(){ delete lobbyDirectoryConns[conn.peer]; });
+  });
+  lp.on("error", function(err){
+    lobbyClaiming = false;
+    if(err && err.type==="unavailable-id"){
+      /* Someone else is directory: connect to them as client. */
+      try{ lp.destroy(); }catch(e){}
+      if(lobbyPeer===lp) lobbyPeer = null;
+      lobbyIsDirectory = false;
+      connectLobbyClient();
+    }
+  });
+  lp.on("disconnected", function(){
+    if(lobbyIsDirectory){ try{ lp.reconnect(); }catch(e){} }
+  });
+}
+function connectLobbyClient(){
+  if(peerUnavailable() || lobbyConn) return;
+  var lp;
+  try{ lp = new Peer(); }catch(e){ return; }
+  lobbyPeer = lp;
+  lp.on("open", function(){
+    lobbyConn = lp.connect(LOBBY_PEER_ID, { reliable:true });
+    lobbyConn.on("open", function(){
+      try{ lobbyConn.send({ type:"query" }); }catch(e){}
+      announcePublicRoom();
+    });
+    lobbyConn.on("data", function(data){
+      if(data && data.type==="lobbyList" && Array.isArray(data.rooms)){
+        renderPublicList(data.rooms);
+      }
+    });
+    var drop = function(){
+      lobbyConn = null;
+      if(lobbyPeer===lp){ try{ lp.destroy(); }catch(e){} lobbyPeer = null; }
+      /* Directory may have closed: try to claim it ourselves. */
+      setTimeout(ensureLobby, 1500);
+    };
+    lobbyConn.on("close", drop);
+    lobbyConn.on("error", drop);
+  });
+  lp.on("error", function(){
+    if(lobbyPeer===lp){ lobbyPeer = null; }
+    lobbyConn = null;
+    setTimeout(ensureLobby, 3000);
+  });
+}
+function refreshPublicLobby(){
+  ensureLobby();
+  if(lobbyIsDirectory){ lobbyBroadcastList(); return; }
+  if(lobbyConn && lobbyConn.open){
+    try{ lobbyConn.send({ type:"query" }); }catch(e){}
+    announcePublicRoom();
+  }
+}
+function renderPublicList(rooms){
+  var box = $("publicList");
+  if(!box) return;
+  rooms = (rooms||[]).filter(function(r){ return r && r.code && r.code!==roomCode; });
+  if(!rooms.length){
+    box.innerHTML = '<div class="public-empty">Belum ada room public yang kebuka. Bikin room Public, nanti muncul di sini buat orang lain. 🌐</div>';
+    return;
+  }
+  box.innerHTML = "";
+  rooms.forEach(function(r){
+    var row = document.createElement("div");
+    row.className = "public-room";
+    var joinable = r.phase==="lobby" && r.players < 4;
+    row.innerHTML = '<span class="avatar">'+esc(r.emoji||"😎")+'</span>'+
+      '<div class="meta"><b>'+esc(r.host||"Host")+' · '+
+      esc(MODES[r.mode] ? MODES[r.mode].label : "Express")+'</b>'+
+      '<span>Room '+esc(r.code)+' · '+cleanInt(r.players,1,4)+'/4 pemain · '+
+      (r.phase==="lobby" ? "nunggu pemain" : "lagi main")+'</span></div>';
+    var b = document.createElement("button");
+    b.className = "join-btn";
+    b.textContent = joinable ? "Gabung" : (r.players>=4 ? "Penuh" : "Main");
+    b.disabled = !joinable;
+    b.addEventListener("click", function(){
+      $("codeInput").value = r.code;
+      joinRoom();
+    });
+    row.appendChild(b);
+    box.appendChild(row);
+  });
+}
+function inviteLink(){
+  var base = location.origin + location.pathname;
+  return base + "?room=" + encodeURIComponent(roomCode);
+}
+function copyText(text, btn){
+  var done = function(){
+    var old = btn.textContent;
+    btn.textContent = "✓ Kesalin!";
+    setTimeout(function(){ btn.textContent = old; }, 1600);
+  };
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done, done);
+  } else {
+    var ta = document.createElement("textarea");
+    ta.value = text; ta.style.position="fixed"; ta.style.opacity="0";
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand("copy"); }catch(e){}
+    ta.remove(); done();
+  }
 }
 
 /* ---------- sending actions ---------- */
@@ -1703,6 +1924,7 @@ function sanitizeView(v){
   var phases = ["lobby","playing","roundEnd","matchEnd"];
   v.phase = phases.indexOf(v.phase)>=0 ? v.phase : "lobby";
   v.mode = MODES[v.mode] ? v.mode : "express";
+  v.visibility = v.visibility==="public" ? "public" : "private";
   v.side = v.side==="dark" ? "dark" : "light";
   v.pendingDraw = cleanInt(v.pendingDraw, 0, 60);
   v.target = cleanInt(v.target, 50, 5000);
@@ -1853,9 +2075,12 @@ function renderLobby(){
   $("roomCodeBig").textContent = roomCode;
   $("lobbyMode").textContent = MODES[view.mode].icon + " Mode: " + MODES[view.mode].label +
     " · tangan " + MODES[view.mode].hand + " · target " + MODES[view.mode].target + " poin";
+  $("lobbyVis").textContent = view.visibility==="public" ? "🌐 Public — muncul di lobby" : "🔒 Private — kode/link saja";
   $("lobbyTitle").textContent = view.isHost ? "Room kamu 🏠" : "Room " + view.players[0].name;
   $("lobbySub").textContent = view.isHost
-    ? "Kasih kode ini ke temanmu. Mereka buka halaman ini, isi nama, lalu masuk pakai kode:"
+    ? (view.visibility==="public"
+        ? "Room Public: orang bisa join langsung dari Public Lobby, atau pakai kode/link invite ini:"
+        : "Room Private: kasih kode/link invite ini ke temanmu. Mereka login nama+PIN, lalu masuk:")
     : "Kamu sudah masuk! Kode room-nya:";
   var seats = "";
   for(var i=0;i<4;i++){
@@ -2179,7 +2404,41 @@ function renderModeGrid(){
     b.setAttribute("aria-pressed", key===selectedMode ? "true" : "false");
     b.addEventListener("click", function(){
       selectedMode = key;
-      renderModeGrid();
+      function renderVisGrid(){
+  var grid = $("visGrid");
+  grid.innerHTML = "";
+  [["private","🔒 Private","Cuma yang punya kode / link invite yang bisa masuk."],
+   ["public","🌐 Public","Muncul di Public Lobby, orang bisa join langsung."]].forEach(function(o){
+    var b = document.createElement("button");
+    b.className = "mode-card" + (o[0]===selectedVisibility ? " sel" : "");
+    b.innerHTML = "<b>" + o[1] + "</b><span>" + o[2] + "</span>";
+    b.setAttribute("aria-pressed", o[0]===selectedVisibility ? "true" : "false");
+    b.addEventListener("click", function(){
+      selectedVisibility = o[0];
+      renderVisGrid();
+      sfx("emote");
+    });
+    grid.appendChild(b);
+  });
+}
+renderModeGrid();
+renderVisGrid();
+$("refreshPublicBtn").addEventListener("click", refreshPublicLobby);
+$("copyInviteBtn").addEventListener("click", function(){ copyText(inviteLink(), this); });
+(function inviteAutofill(){
+  var m = /[?&#]room=([A-Za-z0-9]{6})/.exec(location.search + location.hash);
+  if(m){
+    $("codeInput").value = m[1].toUpperCase();
+    showError("Link invite room " + m[1].toUpperCase() + " — login nama+PIN, lalu tap Gabung. 🔗");
+  }
+})();
+ensureLobby();
+refreshPublicLobby();
+if(lobbyTimer) clearInterval(lobbyTimer);
+lobbyTimer = setInterval(function(){
+  announcePublicRoom();
+  if(mode==="home") refreshPublicLobby();
+}, 10000);
       sfx("emote");
     });
     grid.appendChild(b);
