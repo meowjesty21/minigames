@@ -151,13 +151,8 @@ input.pin{text-align:center;font-size:28px;font-weight:800;letter-spacing:.55em;
     <p class="sub">120 pilihan buat berdua. Kalian jawab diam-diam di HP masing-masing, lalu jawabannya dibuka bareng. Makin sering sama, makin cocok. Pertanyaan yang sudah muncul nggak akan ngulang.</p>
     <div class="panel">
       <p class="who-label" id="who-label">Masuk sebagai <b>Pais</b></p>
-      <button class="btn btn-primary" id="btn-create">Buat Room Berdua</button>
-      <p class="hint">Kamu dapat kode 6 huruf. Kirim kodenya ke <span data-other>Fia</span>, dia join dari HP-nya sendiri pakai PIN yang sama. HP yang membuat room harus tetap membuka halaman ini selama main.</p>
-      <div class="or">atau join room pasanganmu</div>
-      <label for="joincode">Kode room</label>
-      <input type="text" id="joincode" class="code" maxlength="6" placeholder="ABC123" autocomplete="off">
-      <div style="height:14px"></div>
-      <button class="btn btn-ghost" id="btn-join">Join Room</button>
+      <button class="btn btn-primary" id="btn-enter">Masuk Room Berdua</button>
+      <p class="hint">Tanpa kode room — room ini tetap khusus Pais &amp; Fia. Setelah PIN, kalian otomatis masuk room yang sama dari HP masing-masing.</p>
       <p class="err" id="home-err"></p>
     </div>
     <div class="panel">
@@ -171,17 +166,14 @@ input.pin{text-align:center;font-size:28px;font-weight:800;letter-spacing:.55em;
   <section id="screen-lobby" class="hidden">
     <h1>Room <em>berdua</em></h1>
     <div class="panel">
-      <label style="text-align:center">Kode room</label>
-      <div class="bigcode" id="lobby-code">------</div>
+      <label style="text-align:center">Room tetap berdua</label>
+      <div class="bigcode" id="lobby-code">Pais 💗 Fia</div>
       <p class="waiting" id="lobby-status"><span class="pulse"></span>Menunggu pasanganmu join…</p>
       <div class="players">
         <div class="player" id="player-host">—<small>pembuat room</small></div>
         <div class="player empty" id="player-guest">Menunggu…<small>pasangan</small></div>
       </div>
-      <div class="btn-row">
-        <button class="btn btn-ghost" id="btn-copy">Salin Kode</button>
-        <button class="btn btn-ghost" id="btn-copy-link">Salin Link Join</button>
-      </div>
+      
     </div>
     <div class="panel">
       <label>Kategori</label>
@@ -189,6 +181,7 @@ input.pin{text-align:center;font-size:28px;font-weight:800;letter-spacing:.55em;
       <p class="hint" id="lobby-cat-hint"></p>
       <div style="height:16px"></div>
       <button class="btn btn-primary" id="btn-start" disabled>Mulai Main</button>
+      <button class="btn btn-ghost" id="btn-local-lobby">Main Berdua Satu HP</button>
       <button class="linkbtn" data-back>← Keluar room</button>
     </div>
   </section>
@@ -425,7 +418,7 @@ var unlocked = false;
 function otherName(){ return me === "Pais" ? "Fia" : "Pais"; }
 var mode = null; // 'host' | 'guest' | 'local'
 var names = ["", ""];
-var peer = null, conn = null, roomCode = "";
+var peer = null, conn = null;
 var guestConnected = false;
 var handover = false; // local pass-and-play: waiting for second player to hold the phone
 
@@ -488,30 +481,32 @@ function myIndex(){ return mode === "guest" ? 1 : 0; }
 function render(){
   renderAllChips();
   // lobby
-  $("lobby-code").textContent = roomCode || "------";
+  $("lobby-code").textContent = "Pais 💗 Fia";
   var hostName = names[0] || (mode === "host" ? me : "…");
   $("player-host").innerHTML = "";
   $("player-host").appendChild(document.createTextNode(hostName));
-  var hs = document.createElement("small"); hs.textContent = "pembuat room";
+  var hs = document.createElement("small"); hs.textContent = "Pais";
   $("player-host").appendChild(hs);
   var guestEl = $("player-guest");
   guestEl.innerHTML = "";
-  guestEl.appendChild(document.createTextNode(names[1] || "Menunggu…"));
+  guestEl.appendChild(document.createTextNode(guestConnected ? "Fia" : "Menunggu Fia…"));
   var gs = document.createElement("small"); gs.textContent = "pasangan";
   guestEl.appendChild(gs);
-  guestEl.classList.toggle("empty", !names[1]);
+  guestEl.classList.toggle("empty", !guestConnected);
   if (mode === "host"){
     $("lobby-status").innerHTML = guestConnected
       ? "Pasanganmu sudah join 💗"
       : '<span class="pulse"></span>Menunggu pasanganmu join…';
     $("btn-start").disabled = !guestConnected;
+    $("btn-start").textContent = "Mulai Main";
     $("lobby-cat-hint").textContent = "Kamu yang memilih kategori. Pasanganmu bisa ganti kategori juga saat main.";
   } else if (mode === "guest"){
     $("lobby-status").innerHTML = guestConnected
-      ? "Sudah tersambung. Menunggu pembuat room memulai…"
+      ? "Sudah tersambung. Menunggu Pais memulai…"
       : '<span class="pulse"></span>Menyambung ke room…';
     $("btn-start").disabled = true;
-    $("lobby-cat-hint").textContent = "Pembuat room yang memulai. Kategori bisa diganti berdua saat main.";
+    $("btn-start").textContent = "Menunggu Pais memulai…";
+    $("lobby-cat-hint").textContent = "Pais yang memulai. Kategori bisa diganti berdua saat main.";
   }
 
   if (!S.started){
@@ -686,17 +681,14 @@ function mergeRemote(remoteSeen, remoteEpoch){
 
 /* ---------- peer setup ---------- */
 var PEER_PREFIX = "wyr-pais-fia-";
-function genCode(){
-  var chars = "ABCDEFGHJKMNPQRSTUVWXYZ23456789", out = "";
-  for (var i = 0; i < 6; i++) out += chars[Math.floor(Math.random() * chars.length)];
-  return out;
-}
 function cleanupPeer(){
+  clearTimeout(reconnectTimer); clearTimeout(connectTimer);
   if (conn){ try { conn.close(); } catch(e){} conn = null; }
   if (peer){ try { peer.destroy(); } catch(e){} peer = null; }
   guestConnected = false;
 }
 function leaveToHome(){
+  entering = false;
   cleanupPeer();
   mode = null;
   S = freshState();
@@ -712,108 +704,90 @@ function updateSeenNote(){
     : "Belum ada pertanyaan yang muncul di HP ini — " + TOTAL + " pertanyaan siap dimainkan.";
 }
 
-function createRoom(attempt){
-  attempt = attempt || 0;
-  mode = "host";
-  roomCode = genCode();
-  names = [me, ""];
-  S = freshState();
+var reconnectTimer = null, connectTimer = null, entering = false;
+function fixedId(who){ return PEER_PREFIX + "tetap-2088325483-" + who.toLowerCase(); }
+function enterRoom(){
+  if (entering && peer) return;
+  entering = true;
+  cleanupPeer();
+  mode = me === "Pais" ? "host" : "guest";
+  names = ["Pais", "Fia"];
+  if (!S.started) S = freshState();
   show("screen-lobby"); render();
-  peer = new Peer(PEER_PREFIX + roomCode.toLowerCase());
-  peer.on("error", function(err){
-    if (err.type === "unavailable-id" && attempt < 5){
-      cleanupPeer(); createRoom(attempt + 1); return;
-    }
-    leaveToHome();
-    showErr("home-err", "Gagal membuat room (" + err.type + "). Cek koneksi internet lalu coba lagi, atau main berdua satu HP.");
+  $("lobby-status").innerHTML = '<span class="pulse"></span>Menyambung ke room berdua…';
+  peer = new Peer(fixedId(me));
+  peer.on("open", function(){
+    if (me === "Pais") connectPartner();
+    else $("lobby-status").innerHTML = '<span class="pulse"></span>Menunggu Pais masuk… (otomatis tersambung, tanpa kode)';
   });
-  peer.on("connection", function(c){
-    if (conn && conn.open){ c.close(); return; } // room is for two
-    conn = c;
-    conn.on("data", function(msg){
-      if (msg.t === "hello"){
-        if ((msg.name !== "Pais" && msg.name !== "Fia") || msg.name === me){
-          try { conn.send({t:"reject"}); } catch(e){}
-          setTimeout(function(){ try { conn.close(); } catch(e){} }, 300);
-          return;
-        }
-        names[1] = msg.name;
-        guestConnected = true;
-        mergeRemote(msg.seen || [], msg.epoch || 0);
-        showErr("game-err", "");
-        render(); broadcast();
-      } else if (msg.t === "intent"){
-        applyAction(msg.a, msg.v, 1);
-        render(); broadcast();
-      }
-    });
-    conn.on("close", function(){
-      guestConnected = false; conn = null;
-      if (S.started) showErr("game-err", "Pasanganmu terputus. Dia bisa join lagi pakai kode " + roomCode + " dan lanjut dari pertanyaan yang sama.");
-      render();
-    });
-    conn.on("error", function(){});
+  peer.on("connection", function(c){ handleConn(c); });
+  peer.on("disconnected", function(){ try { peer.reconnect(); } catch(e){} });
+  peer.on("error", function(err){
+    if (err.type === "peer-unavailable"){ scheduleConnect(); return; }
+    if (err.type === "unavailable-id"){
+      $("lobby-status").textContent = "Room berdua lagi dipakai tab lain sebagai " + me + ". Tutup tab itu, halaman ini akan coba lagi otomatis…";
+      clearTimeout(reconnectTimer);
+      reconnectTimer = setTimeout(function(){ entering=false; if (unlocked && mode!=="local") enterRoom(); }, 4000);
+      return;
+    }
+    $("lobby-status").textContent = "Koneksi bermasalah (" + err.type + "). Mencoba lagi otomatis…";
+    clearTimeout(reconnectTimer);
+    reconnectTimer = setTimeout(function(){ entering=false; if (unlocked && mode!=="local") enterRoom(); }, 4000);
   });
 }
-
-function joinRoom(){
-  var code = $("joincode").value.trim().toUpperCase();
-  if (code.length !== 6){
-    showErr("home-err", "Kode room harus 6 karakter. Minta kodenya ke pasanganmu ya.");
-    return;
-  }
-  mode = "guest";
-  roomCode = code;
-  names = ["", me];
-  S = freshState();
-  show("screen-lobby"); render();
-  $("lobby-status").innerHTML = '<span class="pulse"></span>Menyambung ke room ' + code + '…';
-  var settled = false;
-  var timer = setTimeout(function(){
-    if (!settled){
-      leaveToHome();
-      showErr("home-err", "Room " + code + " nggak ketemu. Pastikan pasanganmu sudah membuat room dan halamannya masih terbuka, lalu coba lagi.");
-    }
-  }, 15000);
-  peer = new Peer();
-  peer.on("error", function(err){
-    if (!settled){
-      clearTimeout(timer);
-      leaveToHome();
-      showErr("home-err", "Gagal menyambung (" + err.type + "). Cek kode dan koneksi internet, lalu coba lagi.");
-    }
+function scheduleConnect(){
+  if (me !== "Pais" || guestConnected) return;
+  clearTimeout(connectTimer);
+  connectTimer = setTimeout(connectPartner, 2500);
+}
+function connectPartner(){
+  if (!peer || peer.destroyed || guestConnected || (conn && conn.open)) return;
+  var c = peer.connect(fixedId("Fia"), {reliable:true});
+  handleConn(c);
+  scheduleConnect();
+}
+function handleConn(c){
+  if (conn && conn.open && conn !== c){ try { c.close(); } catch(e){} return; }
+  conn = c;
+  conn.on("open", function(){
+    try { conn.send({t:"hello", name:me, seen:Array.from(seen), epoch:epoch, S:S}); } catch(e){}
   });
-  peer.on("open", function(){
-    conn = peer.connect(PEER_PREFIX + code.toLowerCase(), {reliable:true});
-    conn.on("open", function(){
-      settled = true; clearTimeout(timer);
-      guestConnected = true;
-      conn.send({t:"hello", name:me, seen:Array.from(seen), epoch:epoch});
-    });
-    conn.on("data", function(msg){
-      if (msg.t === "reject"){
-        leaveToHome();
-        showErr("home-err", "Room ini khusus Pais & Fia, dan yang di dalam sudah masuk sebagai " + me + ". Kalau kamu " + otherName() + ", kunci lagi lalu masuk sebagai " + otherName() + ".");
-      } else if (msg.t === "state"){
-        S = msg.S; names = msg.names;
-        mergeRemote(msg.seen || [], msg.epoch || 0);
-        showErr("game-err", "");
-        render();
+  conn.on("data", function(msg){
+    if (msg.t === "hello"){
+      if (msg.name !== otherName()){
+        try { conn.send({t:"reject"}); } catch(e){}
+        setTimeout(function(){ try { conn.close(); } catch(e){} }, 300);
+        return;
       }
-    });
-    conn.on("close", function(){
-      guestConnected = false;
-      if (S.started) showErr("game-err", "Koneksi ke pasanganmu terputus. Join lagi pakai kode " + roomCode + " buat lanjut.");
-      else { leaveToHome(); showErr("home-err", "Room ditutup oleh pembuatnya."); }
-    });
-    conn.on("error", function(){});
+      guestConnected = true;
+      mergeRemote(msg.seen || [], msg.epoch || 0);
+      if (msg.S && msg.S.started && !S.started) S = msg.S;
+      showErr("game-err", "");
+      render(); broadcast();
+      if (mode === "guest" && S.started && conn.open)
+        conn.send({t:"resume", S:S, seen:Array.from(seen), epoch:epoch});
+    } else if (msg.t === "resume"){
+      if (mode === "host" && msg.S && msg.S.started && !S.started){ S = msg.S; render(); broadcast(); }
+    } else if (msg.t === "intent"){
+      if (mode === "host"){ applyAction(msg.a, msg.v, 1); render(); broadcast(); }
+    } else if (msg.t === "state"){
+      if (mode === "guest"){ S = msg.S; names = ["Pais","Fia"]; mergeRemote(msg.seen || [], msg.epoch || 0); showErr("game-err",""); render(); }
+    } else if (msg.t === "reject"){
+      showErr("game-err", "Room ini khusus Pais & Fia. Pastikan kamu masuk sebagai " + me + " dan pasanganmu sebagai " + otherName() + ".");
+    }
   });
+  conn.on("close", function(){
+    if (conn === c) conn = null;
+    guestConnected = false;
+    if (S.started) showErr("game-err", "Pasanganmu terputus. Buka lagi game ini dan masuk PIN — otomatis tersambung lagi ke room berdua, lanjut dari yang sama.");
+    render(); scheduleConnect();
+  });
+  conn.on("error", function(){ scheduleConnect(); });
 }
 
 /* ---------- wiring ---------- */
-$("btn-create").onclick = function(){ showErr("home-err",""); createRoom(0); };
-$("btn-join").onclick = function(){ showErr("home-err",""); joinRoom(); };
-$("btn-local").onclick = function(){
+$("btn-enter").onclick = function(){ showErr("home-err",""); enterRoom(); };
+$("btn-local").onclick = function(){ entering=false; cleanupPeer();
   mode = "local";
   names = ["Pais", "Fia"];
   S = freshState();
@@ -821,6 +795,7 @@ $("btn-local").onclick = function(){
   draw();
   render();
 };
+var _ll=$("btn-local-lobby"); if(_ll) _ll.onclick=function(){ $("btn-local").click(); };
 $("btn-start").onclick = function(){ action("start"); };
 $("opt-a").onclick = function(){ action("answer", "a"); };
 $("opt-b").onclick = function(){ action("answer", "b"); };
@@ -843,10 +818,6 @@ function copyText(text, btn, doneLabel){
     navigator.clipboard.writeText(text).then(done, done);
   } else done();
 }
-$("btn-copy").onclick = function(){ copyText(roomCode, this, "Kode tersalin ✓"); };
-$("btn-copy-link").onclick = function(){
-  copyText(location.origin + location.pathname + "?room=" + roomCode, this, "Link tersalin ✓");
-};
 function askReset(){
   $("confirm-text").textContent =
     "Reset akan menghapus riwayat " + seen.size + " pertanyaan yang sudah muncul" +
@@ -861,9 +832,6 @@ $("btn-confirm-yes").onclick = function(){
   $("modal-confirm").classList.remove("open");
   action("reset");
 };
-$("joincode").addEventListener("input", function(){
-  this.value = this.value.toUpperCase().replace(/[^A-Z0-9]/g, "");
-});
 
 /* ---------- Pais & Fia gate (same PIN as Kartu Pertanyaan) ---------- */
 function pinHash(str){
@@ -897,10 +865,11 @@ function tryUnlock(){
   document.querySelectorAll("[data-other]").forEach(function(el){ el.textContent = otherName(); });
   updateSeenNote();
   show("screen-home");
+  enterRoom();
 }
 $("btn-unlock").onclick = tryUnlock;
 $("btn-lock-again").onclick = function(){
-  cleanupPeer(); mode = null; unlocked = false;
+  entering=false; cleanupPeer(); mode = null; unlocked = false;
   S = freshState();
   $("pin").value = "";
   show("screen-lock");
@@ -911,11 +880,6 @@ $("pin").addEventListener("input", function(){
   if (this.value.length === 4) tryUnlock();
 });
 
-/* invite link: ?room=ABC123 prefills the join code */
-try {
-  var roomParam = new URLSearchParams(location.search).get("room");
-  if (roomParam) $("joincode").value = roomParam.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
-} catch(e){}
 
 updateSeenNote();
 renderAllChips();
