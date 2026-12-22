@@ -410,6 +410,7 @@ function save(){
   try {
     localStorage.setItem("wyr_seen_v1", JSON.stringify(Array.from(seen)));
     localStorage.setItem("wyr_epoch_v1", JSON.stringify(epoch));
+    if (typeof S !== "undefined" && typeof persistSession === "function") persistSession();
   } catch(e){}
 }
 
@@ -424,9 +425,79 @@ var handover = false; // local pass-and-play: waiting for second player to hold 
 
 function freshState(){
   return {cat:"campur", current:null, started:false, phase:"answer",
-          answers:[null,null], matches:0, played:0, streak:0, bestStreak:0};
+          answers:[null,null], matches:0, played:0, streak:0, bestStreak:0, rev:0, updatedAt:0, epoch:0};
 }
 var S = freshState();
+function validSession(x){
+  if (!x || typeof x !== "object" || !x.started) return null;
+  var out = freshState();
+  out.cat = CAT_KEYS_VALID[x.cat] ? x.cat : "campur";
+  out.current = BY_ID[x.current] ? x.current : null;
+  out.started = true;
+  out.phase = (x.phase === "reveal" || x.phase === "empty") ? x.phase : "answer";
+  if (!out.current) out.phase = "empty";
+  out.answers = [null,null];
+  if (Array.isArray(x.answers)) [0,1].forEach(function(i){
+    if (x.answers[i] === "a" || x.answers[i] === "b" || x.answers[i] === "hidden") out.answers[i] = x.answers[i];
+  });
+  ["matches","played","streak","bestStreak","rev","updatedAt","epoch"].forEach(function(k){
+    out[k] = Math.max(0, parseInt(x[k],10) || 0);
+  });
+  return out;
+}
+var CAT_KEYS_VALID = {campur:1,lucu:1,dalam:1,romantis:1,absurd:1};
+S = validSession(loadJSON("wyr_session_v1", null)) || freshState();
+if (S.started && S.current) seen.add(S.current);
+function persistSession(){
+  try {
+    if (S && S.started){
+      S.epoch = epoch;
+      localStorage.setItem("wyr_session_v1", JSON.stringify(S));
+    } else {
+      localStorage.removeItem("wyr_session_v1");
+    }
+  } catch(e){}
+}
+function touchSession(){ S.rev = (S.rev||0) + 1; S.updatedAt = Date.now(); S.epoch = epoch; persistSession(); }
+function sessionKey(x){ return [x.epoch||0, x.rev||0, x.updatedAt||0]; }
+function adoptRemoteSession(remote){
+  var r = validSession(remote);
+  if (!r) return false;
+  if (S.started){
+    var a = sessionKey(r), b = sessionKey(S);
+    var newer = a[0]!==b[0] ? a[0]>b[0] : (a[1]!==b[1] ? a[1]>b[1] : a[2]>b[2]);
+    if (!newer){
+      // same session: fill in an answer the other phone saved before disconnecting
+      if (r.current === S.current && (r.epoch||0) === (S.epoch||0)){
+        var filled = false;
+        [0,1].forEach(function(i){
+          if (S.answers[i] === null && (r.answers[i] === "a" || r.answers[i] === "b")){
+            S.answers[i] = r.answers[i]; filled = true;
+          }
+        });
+        if (filled){
+          if (S.answers[0] !== null && S.answers[1] !== null && S.phase === "answer" && mode === "host"){
+            S.phase = "reveal"; S.played += 1;
+            if (S.answers[0] === S.answers[1]){ S.matches += 1; S.streak += 1;
+              if (S.streak > S.bestStreak) S.bestStreak = S.streak; } else S.streak = 0;
+            touchSession();
+          } else persistSession();
+          return true;
+        }
+      }
+      return false;
+    }
+    // never lose host's real secret answer to a masked copy of same question
+    if (r.current === S.current && r.answers[0] === "hidden" &&
+        (S.answers[0] === "a" || S.answers[0] === "b")) r.answers[0] = S.answers[0];
+  }
+  // host adopting a masked copy (own storage was cleared): re-answer rather than reveal "hidden"
+  if (mode === "host" && r.answers[0] === "hidden" && r.phase === "answer") r.answers[0] = null;
+  S = r;
+  if (S.current) seen.add(S.current);
+  persistSession(); save();
+  return true;
+}
 
 function pool(cat){
   return ALL.filter(function(q){
@@ -479,6 +550,7 @@ function renderAllChips(){ ["lobby-cats","game-cats"].forEach(renderChips); }
 function myIndex(){ return mode === "guest" ? 1 : 0; }
 
 function render(){
+  persistSession();
   renderAllChips();
   // lobby
   $("lobby-code").textContent = "Pais 💗 Fia";
@@ -605,6 +677,9 @@ function render(){
 /* ---------- actions (host / local authoritative) ---------- */
 function action(a, v){
   if (mode === "guest"){
+    if (a === "answer" && S.phase === "answer" && S.answers[1] === null && (v === "a" || v === "b")){
+      S.answers[1] = v; persistSession(); render(); // survive reload before host confirms
+    }
     if (conn && conn.open) conn.send({t:"intent", a:a, v:v});
     return;
   }
@@ -614,9 +689,8 @@ function action(a, v){
 }
 function applyAction(a, v, fromIndex){
   if (a === "start"){
-    S.started = true;
-    S.matches = 0; S.played = 0; S.streak = 0; S.bestStreak = 0;
-    draw();
+    if (S.started && (S.current || S.phase === "empty")){ /* resume previous session, no restart */ }
+    else { S.started = true; draw(); }
   } else if (a === "answer"){
     if (S.phase !== "answer" || (v !== "a" && v !== "b")) return;
     var idx = mode === "local" ? (S.answers[0] === null ? 0 : 1) : fromIndex;
@@ -656,6 +730,7 @@ function applyAction(a, v, fromIndex){
     S.matches = 0; S.played = 0; S.streak = 0; S.bestStreak = 0;
     if (S.started) draw();
   }
+  if (a !== "start" || S.started) touchSession();
 }
 
 /* ---------- sync (answers stay secret until both answered) ---------- */
@@ -691,7 +766,7 @@ function leaveToHome(){
   entering = false;
   cleanupPeer();
   mode = null;
-  S = freshState();
+  persistSession(); // keep previous session for auto-resume
   handover = false;
   $("modal-handover").classList.remove("open");
   showErr("game-err", ""); showErr("home-err", "");
@@ -699,9 +774,10 @@ function leaveToHome(){
   show(unlocked ? "screen-home" : "screen-lock");
 }
 function updateSeenNote(){
-  $("seen-note").textContent = seen.size
+  $("seen-note").textContent = (seen.size
     ? "Di HP ini, " + seen.size + " dari " + TOTAL + " pertanyaan sudah pernah muncul dan nggak akan diulang. Sisa " + remaining("campur") + " pertanyaan baru."
-    : "Belum ada pertanyaan yang muncul di HP ini — " + TOTAL + " pertanyaan siap dimainkan.";
+    : "Belum ada pertanyaan yang muncul di HP ini — " + TOTAL + " pertanyaan siap dimainkan.") +
+    (S.started ? " Sesi sebelumnya tersimpan — masuk PIN langsung lanjut, tanpa restart." : "");
 }
 
 var reconnectTimer = null, connectTimer = null, entering = false;
@@ -712,8 +788,7 @@ function enterRoom(){
   cleanupPeer();
   mode = me === "Pais" ? "host" : "guest";
   names = ["Pais", "Fia"];
-  if (!S.started) S = freshState();
-  show("screen-lobby"); render();
+  show(S.started ? "screen-game" : "screen-lobby"); render();
   $("lobby-status").innerHTML = '<span class="pulse"></span>Menyambung ke room berdua…';
   peer = new Peer(fixedId(me));
   peer.on("open", function(){
@@ -761,17 +836,17 @@ function handleConn(c){
       }
       guestConnected = true;
       mergeRemote(msg.seen || [], msg.epoch || 0);
-      if (msg.S && msg.S.started && !S.started) S = msg.S;
+      adoptRemoteSession(msg.S);
       showErr("game-err", "");
       render(); broadcast();
-      if (mode === "guest" && S.started && conn.open)
+      if (mode === "guest" && conn.open)
         conn.send({t:"resume", S:S, seen:Array.from(seen), epoch:epoch});
     } else if (msg.t === "resume"){
-      if (mode === "host" && msg.S && msg.S.started && !S.started){ S = msg.S; render(); broadcast(); }
+      if (mode === "host"){ adoptRemoteSession(msg.S); render(); broadcast(); }
     } else if (msg.t === "intent"){
       if (mode === "host"){ applyAction(msg.a, msg.v, 1); render(); broadcast(); }
     } else if (msg.t === "state"){
-      if (mode === "guest"){ S = msg.S; names = ["Pais","Fia"]; mergeRemote(msg.seen || [], msg.epoch || 0); showErr("game-err",""); render(); }
+      if (mode === "guest"){ names = ["Pais","Fia"]; mergeRemote(msg.seen || [], msg.epoch || 0); adoptRemoteSession(msg.S); showErr("game-err",""); render(); }
     } else if (msg.t === "reject"){
       showErr("game-err", "Room ini khusus Pais & Fia. Pastikan kamu masuk sebagai " + me + " dan pasanganmu sebagai " + otherName() + ".");
     }
@@ -790,9 +865,7 @@ $("btn-enter").onclick = function(){ showErr("home-err",""); enterRoom(); };
 $("btn-local").onclick = function(){ entering=false; cleanupPeer();
   mode = "local";
   names = ["Pais", "Fia"];
-  S = freshState();
-  S.started = true;
-  draw();
+  if (!S.started){ S.started = true; draw(); touchSession(); }
   render();
 };
 var _ll=$("btn-local-lobby"); if(_ll) _ll.onclick=function(){ $("btn-local").click(); };
@@ -870,7 +943,7 @@ function tryUnlock(){
 $("btn-unlock").onclick = tryUnlock;
 $("btn-lock-again").onclick = function(){
   entering=false; cleanupPeer(); mode = null; unlocked = false;
-  S = freshState();
+  persistSession(); // keep previous session; PIN + auto-join resumes it
   $("pin").value = "";
   show("screen-lock");
 };
