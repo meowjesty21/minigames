@@ -595,7 +595,7 @@ var mode = null;            // 'host' | 'guest' | 'local'
 var names = ["", ""];
 var peer = null, conn = null;
 var guestConnected = false;
-function freshState(){ return {cat:"campur", current:null, turn:0, started:false, empty:false, rev:0, updatedAt:0, epoch:0}; }
+function freshState(){ return {cat:"campur", current:null, turn:0, started:false, empty:false, rev:0, updatedAt:0, epoch:0, lastAction:"", actor:""}; }
 var CAT_KEYS_VALID = {campur:1,ringan:1,lucu:1,dalam:1,romantis:1};
 function validSession(x){
   if (!x || typeof x !== "object" || !x.started) return null;
@@ -606,6 +606,8 @@ function validSession(x){
   out.started = true;
   out.empty = !out.current;
   ["rev","updatedAt","epoch"].forEach(function(k){ out[k] = Math.max(0, parseInt(x[k],10) || 0); });
+  out.lastAction = typeof x.lastAction === "string" ? x.lastAction.slice(0,80) : "";
+  out.actor = x.actor === "Fia" || x.actor === "Pais" ? x.actor : "";
   return out;
 }
 var S = validSession(loadJSON("kp_session_v1", null)) || freshState();
@@ -623,7 +625,8 @@ function adoptRemoteSession(remote){
   if (!r) return false;
   if (S.started){
     var a = sessionKey(r), b = sessionKey(S);
-    var newer = a[0]!==b[0] ? a[0]>b[0] : (a[1]!==b[1] ? a[1]>b[1] : a[2]>b[2]);
+    if (r.lastAction && r.lastAction === S.lastAction && r.current === S.current) return false;
+    var newer = a[0]!==b[0] ? a[0]>b[0] : (a[1]!==b[1] ? a[1]>b[1] : a[2]>=b[2]);
     if (!newer) return false;
   }
   S = r;
@@ -706,8 +709,8 @@ function render(){
     $("lobby-cat-hint").textContent = mode === "host"
       ? "Kartu selalu acak — tidak ada yang bisa memilih. Sisa kartu yang belum pernah muncul: " + remaining("campur") + " dari " + TOTAL + "."
       : "Kartu selalu acak — pembuat room tidak bisa memilih kartu. Sisa kartu: " + remaining("campur") + " dari " + TOTAL + ".";
-    $("btn-start").disabled = !(mode === "host" && guestConnected);
-    $("btn-start").textContent = mode === "host" ? "Mulai Main" : "Menunggu pasangan tersambung…";
+    $("btn-start").disabled = !guestConnected;
+    $("btn-start").textContent = guestConnected ? "Mulai Main" : "Menunggu pasangan tersambung…";
   }
   if (!S.started){
     if (mode === "host" || mode === "guest") show("screen-lobby");
@@ -740,6 +743,7 @@ function render(){
     lastRenderedCard = card.id;
     el.classList.remove("flip"); void el.offsetWidth; el.classList.add("flip");
   }
+  var nb = $("btn-next"); if (nb){ nb.disabled = false; nb.textContent = "Kartu Berikutnya →"; }
   show("screen-game");
 }
 function setPlayer(el, name, role, empty){
@@ -750,16 +754,34 @@ function setPlayer(el, name, role, empty){
   el.appendChild(small);
 }
 
-/* ---------- actions (host/local mutate, guest sends intent) ---------- */
+/* ---------- actions: BOTH Pais and Fia can Next ----------
+   Whoever taps Next draws locally first (so Fia is never blocked by a
+   stale host connection), then syncs the full state; partner adopts
+   the newer revision. Seen-history is merged before every draw. */
+var lastNextAt = 0;
 function action(a, v){
-  if (mode === "guest"){
-    if (a === "react") floaty(v);
-    if (conn && conn.open) conn.send({t:"intent", a:a, v:v});
-    return;
+  if (a === "next"){
+    var now = Date.now();
+    if (now - lastNextAt < 700) return; // double-tap guard
+    lastNextAt = now;
+  }
+  if (a === "react"){ floaty(v); sendSync("react", v); return; }
+  if (a === "fav"){
+    if (S.current){ if (favs.has(S.current)) favs.delete(S.current); else favs.add(S.current); save(); }
+    render(); sendSync(); return;
   }
   applyAction(a, v);
   render();
-  broadcast();
+  sendSync();
+}
+function sendSync(kind, v){
+  if (mode !== "host" && mode !== "guest") return;
+  if (conn && conn.open){
+    try { conn.send({t:"sync", kind:kind||"", v:v, name:me, S:S, seen:Array.from(seen),
+                     favs:Array.from(favs), epoch:epoch, batches:batches}); return; } catch(e){}
+  }
+  showErr("game-err", "Koneksi ke pasangan lagi menyambung ulang — kartu di HP ini sudah lanjut dan akan tersinkron otomatis.");
+  scheduleConnect();
 }
 function applyAction(a, v){
   if (a === "start"){
@@ -778,14 +800,18 @@ function applyAction(a, v){
   } else if (a === "react"){
     floaty(v);
   }
+  if (a === "next" || a === "start" || a === "reset"){
+    S.actor = me;
+    S.lastAction = me + "-" + Date.now() + "-" + Math.floor(Math.random()*1e9);
+  }
   if (a !== "react" && a !== "fav") touchSession();
 }
 
 /* ---------- sync ---------- */
 function broadcast(){
-  if (mode === "host" && conn && conn.open){
-    conn.send({t:"state", S:S, names:names, seen:Array.from(seen),
-               favs:Array.from(favs), epoch:epoch, batches:batches});
+  if ((mode === "host" || mode === "guest") && conn && conn.open){
+    try { conn.send({t:"state", name:me, S:S, names:names, seen:Array.from(seen),
+               favs:Array.from(favs), epoch:epoch, batches:batches}); } catch(e){}
   }
 }
 function mergeRemote(remoteSeen, remoteFavs, remoteEpoch, remoteBatches){
@@ -847,10 +873,10 @@ function enterRoom(){
   $("lobby-status").innerHTML = '<span class="pulse"></span>Menyambung ke room berdua…';
   peer = new Peer(fixedId(me));
   peer.on("open", function(){
-    if (me === "Pais") connectPartner();
-    else $("lobby-status").innerHTML = '<span class="pulse"></span>Menunggu Pais masuk… (otomatis tersambung, tanpa kode)';
+    $("lobby-status").innerHTML = '<span class="pulse"></span>Menyambung ke ' + otherName() + '… (otomatis, tanpa kode)';
+    connectPartner();
   });
-  peer.on("connection", function(c){ handleConn(c); });
+  peer.on("connection", function(c){ handleConn(c, true); });
   peer.on("disconnected", function(){ try { peer.reconnect(); } catch(e){} });
   peer.on("error", function(err){
     if (err.type === "peer-unavailable"){ scheduleConnect(); return; }
@@ -866,20 +892,32 @@ function enterRoom(){
   });
 }
 function scheduleConnect(){
-  if (me !== "Pais" || guestConnected) return;
+  if (guestConnected && conn && conn.open) return;
   clearTimeout(connectTimer);
-  connectTimer = setTimeout(connectPartner, 2500);
+  connectTimer = setTimeout(connectPartner, 2000);
 }
 function connectPartner(){
-  if (!peer || peer.destroyed || guestConnected || (conn && conn.open)) return;
-  var c = peer.connect(fixedId("Fia"), {reliable:true});
-  handleConn(c);
-  scheduleConnect();
+  if (!peer || peer.destroyed || (conn && (conn.open || conn._pending))) return;
+  var c = peer.connect(fixedId(otherName()), {reliable:true});
+  c._pending = true;
+  handleConn(c, false);
+  // if this attempt never opens, drop it so the next retry can happen
+  setTimeout(function(){
+    if (conn === c && !c.open){ conn = null; try { c.close(); } catch(e){} scheduleConnect(); }
+  }, 6000);
 }
-function handleConn(c){
-  if (conn && conn.open && conn !== c){ try { c.close(); } catch(e){} return; }
+function handleConn(c, incoming){
+  if (conn && conn !== c){
+    if (conn.open){ try { c.close(); } catch(e){} return; }
+    // simultaneous dials: keep Pais-initiated link on both phones
+    var keepExisting = (me === "Pais") ? !conn._incoming : !!conn._incoming;
+    if (keepExisting){ try { c.close(); } catch(e){} return; }
+    var old = conn; conn = null; try { old.close(); } catch(e){}
+  }
+  c._incoming = !!incoming;
   conn = c;
   conn.on("open", function(){
+    c._pending = false;
     try { conn.send({t:"hello", name:me, seen:Array.from(seen), favs:Array.from(favs), epoch:epoch, batches:batches, S:S}); } catch(e){}
   });
   conn.on("data", function(msg){
@@ -897,18 +935,23 @@ function handleConn(c){
       render(); broadcast();
       if (mode === "guest" && conn.open)
         conn.send({t:"resume", S:S, seen:Array.from(seen), favs:Array.from(favs), epoch:epoch, batches:batches});
-    } else if (msg.t === "resume"){
-      if (mode === "host"){ adoptRemoteSession(msg.S); render(); broadcast(); }
+    } else if (msg.t === "resume" || msg.t === "sync" || msg.t === "state"){
+      names = ["Pais","Fia"];
+      mergeRemote(msg.seen || [], msg.favs || [], msg.epoch || 0, msg.batches || 0);
+      var adopted = adoptRemoteSession(msg.S);
+      if (msg.kind === "react" && msg.v) floaty(msg.v);
+      showErr("game-err",""); render();
+      if (msg.t === "sync") broadcast(); // ack newest state back, either direction
     } else if (msg.t === "intent"){
+      // legacy guest intent: host applies, then syncs back
       if (mode === "host"){ applyAction(msg.a, msg.v); render(); broadcast(); }
-    } else if (msg.t === "state"){
-      if (mode === "guest"){ names = ["Pais","Fia"]; mergeRemote(msg.seen || [], msg.favs || [], msg.epoch || 0, msg.batches || 0); adoptRemoteSession(msg.S); showErr("game-err",""); render(); }
     } else if (msg.t === "reject"){
       showErr("game-err", "Room ini khusus Pais & Fia. Pastikan kamu masuk sebagai " + me + " dan pasanganmu sebagai " + otherName() + ".");
     }
   });
   conn.on("close", function(){
-    if (conn === c) conn = null;
+    if (conn !== c) return; // stale duplicate closing must not kill live link
+    conn = null;
     guestConnected = false;
     if (S.started) showErr("game-err", "Pasanganmu terputus. Buka lagi game ini dan masuk PIN — otomatis tersambung lagi ke room berdua, lanjut dari yang sama.");
     render(); scheduleConnect();
