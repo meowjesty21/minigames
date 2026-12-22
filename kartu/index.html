@@ -1,0 +1,911 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>Kartu Pertanyaan — Berdua</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,600;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script>
+<style>
+:root{
+  --bg:#1d1220; --bg2:#2a1830; --panel:#2e1c36; --panel2:#3a2444;
+  --ink:#f7edf2; --muted:#c9a9bd; --line:#4a3054;
+  --rose:#fb7185; --rose2:#e11d63; --amber:#fbbf24; --teal:#2dd4bf; --violet:#a78bfa;
+  --radius:20px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  font-family:"Plus Jakarta Sans",system-ui,sans-serif;color:var(--ink);min-height:100dvh;
+  background:
+    radial-gradient(900px 500px at 15% -10%, #4c1d3f 0%, transparent 60%),
+    radial-gradient(800px 500px at 110% 10%, #31204d 0%, transparent 55%),
+    linear-gradient(180deg,var(--bg2),var(--bg));
+  padding:20px 16px calc(28px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+}
+.wrap{max-width:560px;margin:0 auto}
+h1{font-family:Lora,serif;font-size:34px;line-height:1.15;margin:10px 0 6px;font-weight:600}
+h1 em{color:var(--rose);font-style:italic}
+.sub{color:var(--muted);margin:0 0 22px;line-height:1.55;font-size:15px}
+.panel{background:rgba(46,28,54,.88);border:1px solid var(--line);border-radius:var(--radius);padding:20px;margin-bottom:16px}
+label{display:block;font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+input[type=text]{width:100%;padding:14px 16px;border-radius:14px;border:1px solid var(--line);background:#1c1024;color:var(--ink);font-size:16px;font-family:inherit;outline:none}
+input[type=text]:focus{border-color:var(--rose)}
+input.code{text-transform:uppercase;letter-spacing:.35em;font-weight:800;text-align:center;font-size:20px}
+.btn{display:block;width:100%;padding:16px;border:0;border-radius:16px;font-family:inherit;font-size:16px;font-weight:800;cursor:pointer;min-height:54px;transition:transform .12s,opacity .12s}
+.btn:active{transform:scale(.98)}
+.btn:disabled{opacity:.45;cursor:default}
+.btn-primary{background:linear-gradient(135deg,var(--rose),var(--rose2));color:#fff;box-shadow:0 10px 26px rgba(225,29,99,.35)}
+.btn-ghost{background:var(--panel2);color:var(--ink);border:1px solid var(--line)}
+.btn-row{display:flex;gap:10px}
+.btn-row .btn{flex:1}
+.or{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:13px;margin:18px 0}
+.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+.hint{color:var(--muted);font-size:13.5px;line-height:1.55;margin:12px 0 0}
+.err{color:#fda4af;font-size:14px;margin:12px 0 0;display:none;line-height:1.5}
+.bigcode{font-size:44px;font-weight:800;letter-spacing:.28em;text-align:center;padding:8px 0 2px;color:#fff}
+.waiting{text-align:center;color:var(--muted);margin:6px 0 0;font-size:14.5px}
+.pulse{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--rose);margin-right:8px;animation:pulse 1.2s infinite}
+@keyframes pulse{0%,100%{opacity:.35;transform:scale(.8)}50%{opacity:1;transform:scale(1.15)}}
+.players{display:flex;gap:10px;margin:16px 0}
+.player{flex:1;background:#1c1024;border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center;font-weight:700;overflow:hidden;text-overflow:ellipsis}
+.player small{display:block;color:var(--muted);font-weight:600;margin-top:2px;font-size:12px}
+.player.empty{color:var(--muted);font-weight:600;border-style:dashed}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:#1c1024;color:var(--ink);border-radius:999px;padding:10px 16px;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;min-height:42px}
+.chip.on{color:#1c1024;border-color:transparent}
+.chip[data-cat=campur].on{background:#f7edf2}
+.chip[data-cat=ringan].on{background:var(--teal)}
+.chip[data-cat=lucu].on{background:var(--amber)}
+.chip[data-cat=dalam].on{background:var(--violet)}
+.chip[data-cat=romantis].on{background:var(--rose)}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.turn{font-weight:800;font-size:15px}
+.turn span{color:var(--rose)}
+.progress{color:var(--muted);font-size:13px;font-weight:700;text-align:right;white-space:nowrap}
+.bar{height:6px;background:#1c1024;border-radius:99px;overflow:hidden;margin-bottom:18px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--rose),var(--amber));border-radius:99px;transition:width .5s}
+.stage{perspective:1200px;margin-bottom:18px}
+.card{
+  position:relative;border-radius:26px;padding:52px 26px 44px;min-height:320px;
+  display:flex;flex-direction:column;justify-content:center;text-align:center;
+  background:linear-gradient(160deg,#fff7f9,#ffe4ec 55%,#ffd6e3);color:#3d1226;
+  box-shadow:0 24px 50px rgba(0,0,0,.45), inset 0 0 0 1px rgba(225,29,99,.15);
+}
+.card.flip{animation:flip .55s ease}
+@keyframes flip{0%{transform:rotateY(88deg) scale(.96);opacity:.4}100%{transform:rotateY(0) scale(1);opacity:1}}
+.card .cat{position:absolute;top:18px;left:0;right:0;font-size:12px;font-weight:800;letter-spacing:.22em;text-transform:uppercase}
+.card .heart{font-size:26px;margin-bottom:14px}
+.card .q{font-family:Lora,serif;font-size:26px;line-height:1.42;font-weight:600;margin:0}
+.card .num{position:absolute;bottom:16px;left:0;right:0;font-size:12.5px;color:#9d5b74;font-weight:700}
+.card.ringan{background:linear-gradient(160deg,#f2fffc,#d3f8ee 55%,#b8f1e2);color:#0b3530}
+.card.ringan .num{color:#4d857c}
+.card.lucu{background:linear-gradient(160deg,#fffaf0,#ffefc4 55%,#ffe29a);color:#4a3205}
+.card.lucu .num{color:#97783a}
+.card.dalam{background:linear-gradient(160deg,#f6f2ff,#e3d9ff 55%,#cdbcf7);color:#2c1a56}
+.card.dalam .num{color:#7763a8}
+.card.romantis{background:linear-gradient(160deg,#fff7f9,#ffe0ea 55%,#ffc2d4);color:#4d0f2b}
+.actions{display:flex;gap:10px;margin-bottom:10px}
+.actions .btn{flex:1}
+.btn-next{flex:1.6!important}
+.iconbtn{flex:0 0 58px!important;font-size:22px;padding:0}
+.iconbtn.faved{background:#4a2c12;border-color:var(--amber);color:var(--amber)}
+.reacts{display:flex;justify-content:center;gap:8px;margin:14px 0 4px}
+.react{background:var(--panel2);border:1px solid var(--line);border-radius:999px;font-size:20px;width:52px;height:46px;cursor:pointer}
+.react:active{transform:scale(.92)}
+.floaty{position:fixed;bottom:90px;font-size:34px;pointer-events:none;animation:rise 2.2s ease-out forwards;z-index:50}
+@keyframes rise{0%{transform:translateY(0) scale(.7);opacity:0}15%{opacity:1}100%{transform:translateY(-46vh) scale(1.25) rotate(10deg);opacity:0}}
+.linkbtn{background:none;border:0;color:var(--muted);font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;padding:12px;min-height:44px}
+.footerlinks{display:flex;justify-content:space-between;align-items:center}
+.modal{position:fixed;inset:0;background:rgba(12,5,16,.72);display:none;align-items:flex-end;justify-content:center;z-index:60;padding:16px}
+.modal.open{display:flex}
+.sheet{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:22px;width:100%;max-width:520px;max-height:78dvh;overflow:auto}
+.sheet h2{margin:0 0 14px;font-family:Lora,serif;font-size:22px}
+.favitem{border:1px solid var(--line);border-radius:14px;padding:13px 15px;margin-bottom:10px;line-height:1.5;font-size:15px}
+.favitem small{display:block;color:var(--muted);font-weight:800;letter-spacing:.14em;text-transform:uppercase;font-size:11px;margin-bottom:4px}
+.empty-note{color:var(--muted);line-height:1.6}
+.hidden{display:none!important}
+@media (prefers-reduced-motion:reduce){.card.flip,.pulse,.floaty{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <section id="screen-home">
+    <h1>Kartu <em>Pertanyaan</em> Berdua</h1>
+    <p class="sub">240 kartu buat ngobrol berdua — dari yang ringan, lucu, dalam, sampai romantis. Kartu yang sudah pernah muncul nggak akan muncul lagi, di HP mana pun kalian main.</p>
+    <div class="panel">
+      <label for="myname">Nama kamu</label>
+      <input type="text" id="myname" maxlength="20" placeholder="mis. Pais" autocomplete="off">
+      <div style="height:14px"></div>
+      <button class="btn btn-primary" id="btn-create">Buat Room Berdua</button>
+      <p class="hint">Kamu dapat kode 6 huruf. Kirim kodenya ke pasanganmu, dia join dari HP-nya sendiri. HP yang membuat room harus tetap membuka halaman ini selama main.</p>
+      <div class="or">atau join room pasanganmu</div>
+      <label for="joincode">Kode room</label>
+      <input type="text" id="joincode" class="code" maxlength="6" placeholder="ABC123" autocomplete="off">
+      <div style="height:14px"></div>
+      <button class="btn btn-ghost" id="btn-join">Join Room</button>
+      <p class="err" id="home-err"></p>
+    </div>
+    <div class="panel">
+      <button class="btn btn-ghost" id="btn-local">Main Berdua Satu HP</button>
+      <p class="hint">Gantian jawab di HP yang sama — juga bisa buat main sendiri kalau koneksi lagi susah.</p>
+      <p class="hint" id="seen-note"></p>
+    </div>
+  </section>
+
+  <section id="screen-local" class="hidden">
+    <h1>Berdua, <em>satu HP</em></h1>
+    <p class="sub">Isi nama kalian berdua, lalu gantian menjawab tiap kartu.</p>
+    <div class="panel">
+      <label for="name1">Pemain 1</label>
+      <input type="text" id="name1" maxlength="20" placeholder="Nama pertama" autocomplete="off">
+      <div style="height:14px"></div>
+      <label for="name2">Pemain 2</label>
+      <input type="text" id="name2" maxlength="20" placeholder="Nama kedua" autocomplete="off">
+      <div style="height:18px"></div>
+      <label>Kategori kartu</label>
+      <div class="chips" id="local-cats"></div>
+      <div style="height:18px"></div>
+      <button class="btn btn-primary" id="btn-local-start">Mulai</button>
+      <button class="linkbtn" data-back>← Kembali</button>
+    </div>
+  </section>
+
+  <section id="screen-lobby" class="hidden">
+    <h1>Room <em>berdua</em></h1>
+    <div class="panel">
+      <label style="text-align:center">Kode room</label>
+      <div class="bigcode" id="lobby-code">------</div>
+      <p class="waiting" id="lobby-status"><span class="pulse"></span>Menunggu pasanganmu join…</p>
+      <div class="players">
+        <div class="player" id="player-host">—<small>pembuat room</small></div>
+        <div class="player empty" id="player-guest">Menunggu…<small>pasangan</small></div>
+      </div>
+      <button class="btn btn-ghost" id="btn-copy">Salin Kode</button>
+    </div>
+    <div class="panel">
+      <label>Kategori kartu</label>
+      <div class="chips" id="lobby-cats"></div>
+      <p class="hint" id="lobby-cat-hint"></p>
+      <div style="height:16px"></div>
+      <button class="btn btn-primary" id="btn-start" disabled>Mulai Main</button>
+      <button class="linkbtn" data-back>← Keluar room</button>
+    </div>
+  </section>
+
+  <section id="screen-game" class="hidden">
+    <div class="topbar">
+      <div class="turn" id="turn-label">Giliran <span>—</span> menjawab</div>
+      <div class="progress" id="progress-label">0/240 kartu</div>
+    </div>
+    <div class="bar"><i id="progress-bar" style="width:0%"></i></div>
+    <div class="chips" id="game-cats" style="margin-bottom:16px"></div>
+    <div class="stage"><div class="card romantis" id="card">
+      <div class="cat" id="card-cat">Romantis</div>
+      <div class="heart" id="card-icon">💗</div>
+      <p class="q" id="card-q">…</p>
+      <div class="num" id="card-num"></div>
+    </div></div>
+    <div class="actions">
+      <button class="btn btn-ghost iconbtn" id="btn-fav" aria-label="Simpan sebagai favorit">☆</button>
+      <button class="btn btn-ghost" id="btn-skip">Lewati</button>
+      <button class="btn btn-primary btn-next" id="btn-next">Kartu Berikutnya →</button>
+    </div>
+    <div class="reacts" id="reacts">
+      <button class="react" data-r="❤️">❤️</button>
+      <button class="react" data-r="😂">😂</button>
+      <button class="react" data-r="🥺">🥺</button>
+      <button class="react" data-r="🔥">🔥</button>
+      <button class="react" data-r="🤔">🤔</button>
+    </div>
+    <div class="footerlinks">
+      <button class="linkbtn" id="btn-favs">⭐ Favorit (<span id="fav-count">0</span>)</button>
+      <button class="linkbtn" id="btn-leave">Keluar</button>
+    </div>
+    <p class="err" id="game-err"></p>
+  </section>
+
+  <section id="screen-empty" class="hidden">
+    <h1>Decknya <em>habis</em> 🎉</h1>
+    <p class="sub" id="empty-text">Semua kartu di kategori ini sudah pernah muncul.</p>
+    <div class="panel">
+      <label>Ganti kategori</label>
+      <div class="chips" id="empty-cats"></div>
+      <div style="height:18px"></div>
+      <button class="btn btn-ghost" id="btn-reset">Reset Semua Kartu (mulai dari awal)</button>
+      <p class="hint">Reset menghapus riwayat kartu yang sudah muncul di kedua HP, jadi 240 kartu bisa muncul lagi.</p>
+      <button class="linkbtn" id="btn-empty-favs">⭐ Lihat favorit</button>
+      <button class="linkbtn" id="btn-empty-leave">Keluar</button>
+    </div>
+  </section>
+</div>
+
+<div class="modal" id="modal-favs">
+  <div class="sheet">
+    <h2>⭐ Kartu Favorit</h2>
+    <div id="fav-list"></div>
+    <button class="btn btn-ghost" id="btn-favs-close">Tutup</button>
+  </div>
+</div>
+
+<div class="modal" id="modal-confirm">
+  <div class="sheet">
+    <h2 id="confirm-title">Yakin?</h2>
+    <p class="empty-note" id="confirm-text"></p>
+    <div class="btn-row" style="margin-top:16px">
+      <button class="btn btn-ghost" id="btn-confirm-no">Batal</button>
+      <button class="btn btn-primary" id="btn-confirm-yes">Ya, reset</button>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+var CATS = {
+  ringan:   {label:"Ringan",   icon:"🌿", prefix:"r"},
+  lucu:     {label:"Lucu",     icon:"😄", prefix:"l"},
+  dalam:    {label:"Dalam",    icon:"🌙", prefix:"d"},
+  romantis: {label:"Romantis", icon:"💗", prefix:"m"}
+};
+var QUESTIONS = {};
+QUESTIONS.ringan = [
+"Makanan terakhir yang bikin kamu senyum-senyum sendiri?",
+"Kalau hari ini bisa teleport ke mana aja buat makan siang, ke mana?",
+"Lagu apa yang lagi sering kamu putar akhir-akhir ini?",
+"Hal kecil apa yang bikin harimu jadi lebih baik minggu ini?",
+"Kalau kamu punya waktu luang seharian penuh besok, kamu bakal ngapain?",
+"Minuman favoritmu kalau lagi capek banget?",
+"Film atau series terakhir yang kamu tonton dan kamu suka?",
+"Kalau bisa pelihara hewan apa pun tanpa ribet, kamu pilih apa?",
+"Camilan apa yang menurutmu paling underrated?",
+"Tempat apa di kotamu yang paling kamu suka buat santai?",
+"Kalau hujan deras dan kamu di rumah aja, kegiatan idealmu apa?",
+"Warna apa yang lagi kamu suka banget akhir-akhir ini?",
+"Sarapan impianmu kayak gimana?",
+"Hal apa yang baru-baru ini kamu pelajari, sekecil apa pun?",
+"Kalau bisa tidur siang di mana aja, kamu tidur di mana?",
+"Bau apa yang langsung bikin kamu merasa nyaman?",
+"Permainan masa kecil apa yang paling kamu kangenin?",
+"Kalau besok libur mendadak, hal pertama yang kamu lakukan apa?",
+"Kopi, teh, atau yang lain? Dan gimana cara minum favoritmu?",
+"Tontonan apa yang bisa kamu ulang-ulang tanpa bosan?",
+"Kalau kamu menang undian kecil, misalnya sejuta, kamu pakai buat apa?",
+"Suara apa yang paling menenangkan buatmu?",
+"Makanan apa yang selalu berhasil bikin mood-mu naik?",
+"Kalau bisa jago satu hal dalam semalam, kamu mau jago apa?",
+"Kota mana yang pengen banget kamu kunjungi suatu hari nanti?",
+"Hal apa yang bikin kamu ketawa minggu ini?",
+"Kalau kamu jadi turis di kotamu sendiri, kamu bakal ke mana dulu?",
+"Benda apa di kamarmu yang paling kamu sayang?",
+"Pagi ideal versi kamu itu kayak gimana?",
+"Malam ideal versi kamu itu kayak gimana?",
+"Kalau bisa makan satu makanan terus selama seminggu, apa?",
+"Aplikasi apa yang paling sering kamu buka di HP?",
+"Hal sederhana apa yang menurutmu mewah banget?",
+"Kalau bisa ngobrol sama dirimu umur 15 tahun, kamu mau bilang apa yang ringan-ringan aja?",
+"Musik apa yang kamu dengerin kalau lagi perjalanan jauh?",
+"Buah apa yang menurutmu paling enak, no debat?",
+"Kalau kamu buka warung atau kafe kecil, jualan apa?",
+"Kebiasaan kecil apa yang lagi pengen kamu mulai?",
+"Tempat duduk favoritmu di rumah di mana, dan kenapa?",
+"Kalau cuaca bisa kamu atur hari ini, kamu mau cuaca kayak apa?",
+"Hal apa yang kamu lakukan buat recharge setelah hari yang panjang?",
+"Makanan rumahan apa yang paling kamu kangenin?",
+"Kalau bisa punya satu hari tanpa HP sama sekali, kamu bakal ngapain?",
+"Benda apa yang selalu ada di tasmu ke mana pun kamu pergi?",
+"Film apa yang ending-nya paling nempel di kepala kamu?",
+"Kalau bisa tinggal di rumah impian, bentuknya kayak gimana?",
+"Hal apa yang bikin kamu semangat bangun pagi akhir-akhir ini?",
+"Jajanan kaki lima favoritmu apa?",
+"Kalau bisa mengulang satu hari libur yang pernah kamu alami, hari yang mana?",
+"Tiga hal yang kamu syukuri hari ini, apa aja?",
+"Kalau kamu jadi karakter di film, genre filmnya apa?",
+"Hal apa yang menurutmu selalu lebih enak dilakukan berdua?",
+"Pakaian apa yang paling nyaman menurutmu, yang itu-itu lagi juga gapapa?",
+"Kalau bisa belajar bahasa apa pun langsung lancar, bahasa apa?",
+"Pemandangan apa yang pengen kamu lihat langsung suatu hari?",
+"Hal kecil apa yang orang lain lakukan dan bikin kamu senang?",
+"Kalau kamu punya playlist buat hari ini, lagu pertamanya apa?",
+"Makanan apa yang dulu kamu benci tapi sekarang suka?",
+"Kalau bisa nambah satu jam di hari ini, kamu pakai buat apa?",
+"Hal apa yang lagi kamu nantikan dalam waktu dekat ini?"
+];
+QUESTIONS.lucu = [
+"Kalau kita jadi pasangan di sinetron, judul sinetronnya apa?",
+"Skill apa yang kamu punya tapi sama sekali nggak berguna?",
+"Kalau kamu jadi hewan selama sehari, kamu jadi apa dan ngapain?",
+"Hal paling memalukan yang pernah terjadi pas kamu lagi video call?",
+"Kalau hidupmu ada naratornya, naratornya bakal sering bilang apa?",
+"Makanan aneh apa yang diam-diam kamu suka?",
+"Kalau bisa menghapus satu kata dari kamus, kata apa yang kamu hapus?",
+"Tebak: menurutmu, apa kebiasaan anehku yang paling kamu hafal?",
+"Kalau kita ikut lomba berdua, lomba apa yang paling mungkin kita menangkan?",
+"Hal apa yang kamu lakukan pas lagi sendirian yang nggak bakal kamu lakukan di depan orang?",
+"Kalau kamu jadi superhero, kekuatanmu apa dan kelemahan konyolmu apa?",
+"Suara apa yang bisa kamu tirukan dengan lumayan mirip?",
+"Kalau perutmu bisa ngomong, dia bakal protes soal apa?",
+"Pengalaman paling absurd yang pernah kamu alami di jalan?",
+"Kalau harus pakai satu outfit yang sama selama sebulan, outfit apa?",
+"Apa hal paling random yang pernah kamu google tengah malam?",
+"Kalau kita buka channel YouTube berdua, kontennya apa?",
+"Mimpi paling aneh yang masih kamu ingat sampai sekarang?",
+"Kalau bisa ngobrol sama hewan, hewan apa yang pertama kamu ajak gosip?",
+"Hal apa yang selalu bikin kamu ketawa padahal nggak lucu-lucu amat?",
+"Kalau hidupmu film komedi, adegan apa yang paling sering diulang?",
+"Apa julukan paling aneh yang pernah kamu dapat?",
+"Kalau harus makan makanan yang sama tiap hari selama setahun, pilih yang mana biar nggak bosan?",
+"Tebak isi tas atau kantongku sekarang, ada apa aja?",
+"Hal apa yang kamu pura-pura paham padahal nggak sama sekali?",
+"Kalau kamu jadi alarm, bunyimu kayak gimana?",
+"Kesalahan ketik (typo) paling parah yang pernah kamu kirim ke orang?",
+"Kalau kita tukar HP sehari, hal apa yang paling bikin kamu panik?",
+"Apa hal paling nggak penting yang kamu hafal di luar kepala?",
+"Kalau bisa teleport tapi cuma ke tempat yang membosankan, kamu teleport ke mana?",
+"Lagu apa yang kamu nyanyikan dengan lirik ngarang bertahun-tahun?",
+"Kalau kamu jadi bos sehari, aturan konyol apa yang kamu buat?",
+"Hal apa yang bikin kamu auto ngantuk, secepat apa pun?",
+"Kalau kita terjebak di lift berdua, kita bakal ngapain biar nggak bosan?",
+"Apa bakat terpendammu yang belum pernah kamu tunjukkan ke aku?",
+"Kalau harus jadi maskot, maskot apa yang cocok sama kamu?",
+"Hal paling lebay yang pernah kamu lakukan demi makanan?",
+"Kalau bisa bicara sama tanaman, tanaman apa yang mau kamu interogasi?",
+"Apa hal yang selalu kamu tunda-tunda sampai detik terakhir?",
+"Kalau kita main tebak-tebakan, topik apa yang kamu pasti menang?",
+"Pengalaman salah kirim chat paling bikin deg-degan?",
+"Kalau kamu jadi kucing sehari, kamu bakal ngapain aja?",
+"Apa hal paling aneh yang pernah kamu beli online?",
+"Kalau suara ketawamu direkam jadi nada dering, siapa yang bakal pakai?",
+"Hal apa yang menurutmu overrated banget tapi orang-orang heboh?",
+"Kalau harus hidup tanpa satu aplikasi di HP, aplikasi apa yang paling susah dilepas?",
+"Apa momen paling canggung yang pernah kamu alami sama orang asing?",
+"Kalau kita jadi duo musik, nama duo kita apa dan genre-nya apa?",
+"Hal apa yang kamu lakukan diam-diam pas lagi rapat atau kelas biar nggak ngantuk?",
+"Kalau bisa punya asisten robot, tugas pertama yang kamu kasih apa?",
+"Apa makanan yang cara makanmu paling nggak biasa?",
+"Kalau kamu ikut acara TV, acara apa yang paling cocok buatmu?",
+"Hal apa yang selalu hilang di rumahmu padahal baru aja ditaruh?",
+"Kalau bisa menghapus satu hari dalam seminggu, hari apa dan kenapa?",
+"Apa hal paling random yang ada di galeri HP-mu sekarang?",
+"Kalau kita lomba siapa paling lama nggak ketawa, siapa yang kalah duluan?",
+"Kebiasaan apa yang kamu lakukan pas lagi mikir keras?",
+"Kalau kamu jadi cuaca, kamu cuaca yang kayak gimana?",
+"Hal apa yang pernah kamu lakukan cuma karena gengsi?",
+"Kalau besok kita bangun dan tukar badan sehari, hal pertama yang kamu lakukan apa?"
+];
+QUESTIONS.dalam = [
+"Hal apa dalam hidupmu yang paling membentuk kamu jadi seperti sekarang?",
+"Apa ketakutan terbesarmu soal masa depan, dan apa yang bikin kamu tetap jalan?",
+"Kapan terakhir kali kamu merasa benar-benar bangga sama dirimu sendiri?",
+"Hal apa yang pengen banget kamu ubah dari dirimu, tapi susah?",
+"Menurutmu, apa arti “cukup” dalam hidup? Kamu merasa sudah cukup di bagian mana?",
+"Pengalaman apa yang ngajarin kamu pelajaran paling mahal?",
+"Apa hal yang kamu harap orang tuamu tahu tentang kamu?",
+"Kalau bisa ngobrol sekali lagi sama seseorang yang sudah nggak ada, siapa dan mau bilang apa?",
+"Apa yang paling kamu khawatirkan dari hubungan jarak jauh kita, jujur-jujuran?",
+"Bagian mana dari dirimu yang paling jarang kamu tunjukkan ke orang lain?",
+"Apa definisi sukses versi kamu sekarang, dan apakah itu berubah dari dulu?",
+"Kapan kamu merasa paling kesepian, dan apa yang biasanya membantumu?",
+"Hal apa yang kamu sesali, dan apa yang kamu pelajari dari itu?",
+"Apa yang bikin kamu merasa paling dihargai sebagai pasangan?",
+"Menurutmu, apa kelemahanku sebagai pasangan, dan gimana aku bisa lebih baik?",
+"Apa hal yang paling kamu butuhkan dariku pas kamu lagi down?",
+"Kalau uang bukan masalah sama sekali, hidupmu bakal kayak gimana?",
+"Apa nilai hidup yang paling kamu pegang dan nggak mau kamu kompromikan?",
+"Kapan terakhir kali kamu menangis, dan karena apa?",
+"Apa yang pengen kamu capai dalam lima tahun ke depan, yang benar-benar buat dirimu sendiri?",
+"Hal apa tentang masa kecilmu yang masih berpengaruh sampai sekarang?",
+"Menurutmu, apa yang membuat hubungan bisa bertahan lama?",
+"Apa hal yang paling susah kamu maafkan, dari orang lain atau dari dirimu sendiri?",
+"Kalau bisa menghapus satu kenangan buruk, kamu hapus atau tetap simpan sebagai pelajaran?",
+"Apa yang kamu takutkan orang lain pikirkan tentang kamu?",
+"Bagian mana dari hidupmu sekarang yang paling mengurasmu?",
+"Apa yang membuatmu merasa hidupmu bermakna?",
+"Kapan kamu merasa paling dekat sama Tuhan atau sisi spiritualmu?",
+"Hal apa yang pengen kamu tanyakan ke aku tapi belum pernah kamu tanyakan?",
+"Menurutmu, kita sudah berubah seperti apa sejak pertama kenal?",
+"Apa hal yang paling kamu syukuri dari hubungan kita selama ini?",
+"Kalau suatu hari kita tinggal serumah, hal apa yang paling kamu khawatirkan?",
+"Apa batasan (boundary) yang penting buatmu dalam hubungan?",
+"Kapan kamu merasa paling tidak dimengerti, termasuk olehku?",
+"Apa impian yang pernah kamu kubur, dan masih pengen kamu hidupkan lagi?",
+"Menurutmu, apa peran keluarga besar dalam hubungan kita nanti?",
+"Hal apa yang bikin kamu merasa aman secara emosional?",
+"Apa yang kamu lakukan kalau lagi marah sama aku tapi nggak mau ribut?",
+"Kalau bisa memberi nasihat ke dirimu lima tahun lalu, apa nasihatnya?",
+"Apa hal terberat yang pernah kamu lewati sendirian?",
+"Menurutmu, apa yang paling membedakan kita berdua, dan itu kekuatan atau tantangan?",
+"Apa yang pengen kamu tinggalkan sebagai jejak hidupmu?",
+"Kapan kamu merasa paling rentan di depanku?",
+"Hal apa yang menurutmu perlu kita perbaiki dalam cara kita berkomunikasi?",
+"Apa arti rumah buatmu? Tempat, orang, atau perasaan?",
+"Kalau kesehatanmu tiba-tiba berubah, hal apa yang paling kamu takutkan?",
+"Apa yang membuatmu tetap memilih hubungan ini di hari-hari yang berat?",
+"Menurutmu, seberapa penting ambisi karier dibanding ketenangan hidup?",
+"Hal apa yang kamu harap aku lebih sering tanyakan ke kamu?",
+"Apa luka lama yang kadang masih kebuka lagi sampai sekarang?",
+"Kalau kita punya anak suatu hari, nilai apa yang paling pengen kamu tanamkan?",
+"Apa yang paling kamu pelajari tentang dirimu dari hubungan kita?",
+"Kapan kamu merasa paling bersyukur sama keputusan hidup yang pernah kamu ambil?",
+"Hal apa yang menurutmu orang-orang salah pahami tentang kamu?",
+"Apa yang pengen kamu lakukan lebih banyak sebelum tua nanti?",
+"Menurutmu, apa tanda bahwa seseorang benar-benar mencintai pasangannya?",
+"Apa hal yang paling susah kamu ungkapkan dengan kata-kata?",
+"Kalau hidupmu dibagi jadi bab-bab buku, bab sekarang judulnya apa?",
+"Apa yang kamu butuhkan supaya merasa didukung penuh sama aku?",
+"Satu hal apa yang pengen kamu janjikan ke dirimu sendiri tahun ini?"
+];
+QUESTIONS.romantis = [
+"Momen apa bersamaku yang paling sering kamu putar ulang di kepala?",
+"Hal kecil apa dariku yang diam-diam bikin kamu meleleh?",
+"Kapan pertama kali kamu sadar perasaanmu ke aku itu serius?",
+"Kalau bisa mengulang satu hari bersama, hari apa yang kamu pilih?",
+"Apa yang paling kamu kangenin dari aku pas kita lagi jauh?",
+"Panggilan sayang apa yang paling kamu suka dengar dariku?",
+"Kalau kita kencan tanpa batas budget dan jarak, kita ke mana dan ngapain?",
+"Hal apa yang pengen banget kita lakukan berdua tapi belum kesampaian?",
+"Menurutmu, apa momen paling romantis yang pernah kita alami, sekecil apa pun?",
+"Apa yang bikin kamu jatuh cinta lagi sama aku akhir-akhir ini?",
+"Kalau bisa memelukku sekarang juga, pelukan kayak gimana?",
+"Lagu apa yang paling mengingatkanmu sama kita?",
+"Hal apa dariku yang menurutmu paling menarik, yang mungkin aku sendiri nggak sadar?",
+"Kalau kita tua nanti, kamu membayangkan kita kayak gimana?",
+"Apa pesan dariku yang paling kamu ingat sampai sekarang?",
+"Kencan sederhana apa yang menurutmu paling berkesan buat kita?",
+"Hal apa yang pengen kamu dengar dariku lebih sering?",
+"Kalau kita bisa liburan berdua minggu depan, kamu mau ke mana?",
+"Apa kebiasaan kita berdua yang paling kamu sayang?",
+"Kapan kamu merasa paling dicintai olehku?",
+"Kalau bisa membekukan satu momen kita selamanya, momen apa?",
+"Apa hal pertama yang pengen kamu lakukan pas kita ketemu lagi nanti?",
+"Menurutmu, apa yang membuat kita cocok satu sama lain?",
+"Hal apa yang pengen kamu lakukan buatku suatu hari nanti sebagai kejutan?",
+"Kalau kita masak bareng, menu apa yang pengen kamu buat sama aku?",
+"Apa kenangan paling lucu sekaligus manis tentang kita?",
+"Bagian mana dari wajahku yang paling kamu suka?",
+"Kalau kita dansa pelan di dapur tengah malam, lagunya apa?",
+"Hal apa yang bikin kamu merasa beruntung punya aku?",
+"Apa janji kecil yang pengen kita buat berdua mulai sekarang?",
+"Kalau bisa menulis satu kalimat tentang kita, kalimatnya apa?",
+"Kapan terakhir kali kamu senyum-senyum sendiri gara-gara aku?",
+"Apa yang pengen kamu rayakan bareng aku dalam waktu dekat?",
+"Kalau kita punya ritual kecil tiap video call, ritual apa yang kamu mau?",
+"Hal apa dariku yang pengen kamu simpan selamanya, nggak boleh berubah?",
+"Menurutmu, kapan kita terlihat paling bahagia bersama?",
+"Kalau aku lagi jauh, hal apa yang bikin kamu merasa tetap dekat sama aku?",
+"Apa hadiah paling berkesan yang pernah kamu terima dariku, bukan soal harga?",
+"Kalau kita jalan-jalan berdua tanpa tujuan, kita bakal berhenti di mana?",
+"Hal apa yang pengen kamu bisikkan ke aku kalau kita lagi berdua aja?",
+"Apa yang membuatmu yakin kita bisa melewati jarak ini?",
+"Kalau kita foto berdua sekarang, pose apa yang kamu mau?",
+"Makanan apa yang pengen kamu suapkan ke aku pas ketemu nanti?",
+"Apa hal paling manis yang pernah aku lakukan tanpa aku sadari?",
+"Kalau kita bisa tinggal di kota yang sama mulai besok, hal pertama yang berubah apa?",
+"Menurutmu, apa bahasa cinta terkuatku, dan kamu merasakannya gimana?",
+"Hal apa yang pengen kita capai berdua dalam setahun ke depan?",
+"Kapan kamu merasa paling bangga memperkenalkanku ke orang lain?",
+"Kalau bisa mengulang momen pertama kita ketemu, apa yang bakal kamu lakukan beda?",
+"Apa yang pengen kamu lakukan di anniversary kita berikutnya?",
+"Hal kecil apa yang bisa aku lakukan minggu ini biar kamu merasa disayang, meski dari jauh?",
+"Kalau kita nonton film berdua sambil selimutan, film apa dan camilannya apa?",
+"Apa kata-kata dariku yang paling menenangkan buatmu?",
+"Menurutmu, apa momen ketika kita paling kompak sebagai tim?",
+"Kalau bisa meminjam mataku sehari buat melihat dirimu, kamu pengen lihat apa?",
+"Hal apa tentang masa depan kita yang paling bikin kamu semangat?",
+"Apa kebiasaan manisku yang baru kamu sadari belakangan ini?",
+"Kalau kita bisa sarapan bareng besok pagi, kamu mau sarapan apa dan di mana?",
+"Satu hal apa yang pengen kamu ucapkan ke aku sekarang, tanpa mikir lama?",
+"Setelah semua kartu ini, hal apa yang paling pengen kamu lakukan sama aku?"
+];
+
+var ALL = [], BY_ID = {};
+Object.keys(CATS).forEach(function(cat){
+  QUESTIONS[cat].forEach(function(q,i){
+    var card = {id: CATS[cat].prefix + (i+1), cat: cat, q: q, num: i+1};
+    ALL.push(card); BY_ID[card.id] = card;
+  });
+});
+var TOTAL = ALL.length; // 240
+
+function $(id){ return document.getElementById(id); }
+function loadJSON(key, fallback){
+  try { var v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; }
+  catch(e){ return fallback; }
+}
+var seen = new Set(loadJSON("kp_seen_v1", []).filter(function(id){ return BY_ID[id]; }));
+var favs = new Set(loadJSON("kp_fav_v1", []).filter(function(id){ return BY_ID[id]; }));
+var epoch = loadJSON("kp_epoch_v1", 0) || 0;
+function save(){
+  try {
+    localStorage.setItem("kp_seen_v1", JSON.stringify(Array.from(seen)));
+    localStorage.setItem("kp_fav_v1", JSON.stringify(Array.from(favs)));
+    localStorage.setItem("kp_epoch_v1", JSON.stringify(epoch));
+  } catch(e){}
+}
+
+var mode = null;            // 'host' | 'guest' | 'local'
+var names = ["", ""];
+var peer = null, conn = null, roomCode = "";
+var guestConnected = false;
+var S = {cat:"campur", current:null, turn:0, started:false, empty:false};
+var lastRenderedCard = null;
+
+function pool(cat){
+  return ALL.filter(function(c){
+    return !seen.has(c.id) && (cat === "campur" || c.cat === cat);
+  });
+}
+function remaining(cat){ return pool(cat).length; }
+
+function draw(){
+  var p = pool(S.cat);
+  if (!p.length){ S.current = null; S.empty = true; return; }
+  var card = p[Math.floor(Math.random() * p.length)];
+  S.current = card.id; S.empty = false;
+  seen.add(card.id); save();
+}
+
+/* ---------- screens ---------- */
+function show(id){
+  ["screen-home","screen-local","screen-lobby","screen-game","screen-empty"].forEach(function(s){
+    $(s).classList.toggle("hidden", s !== id);
+  });
+  window.scrollTo(0,0);
+}
+function showErr(id, msg){
+  var el = $(id);
+  el.textContent = msg || "";
+  el.style.display = msg ? "block" : "none";
+}
+
+/* ---------- category chips ---------- */
+var CAT_KEYS = ["campur","ringan","lucu","dalam","romantis"];
+function catLabel(cat){
+  if (cat === "campur") return "🎲 Campur";
+  return CATS[cat].icon + " " + CATS[cat].label;
+}
+function renderChips(containerId){
+  var box = $(containerId);
+  box.innerHTML = "";
+  CAT_KEYS.forEach(function(cat){
+    var b = document.createElement("button");
+    b.className = "chip" + (S.cat === cat ? " on" : "");
+    b.setAttribute("data-cat", cat);
+    b.textContent = catLabel(cat) + " · " + remaining(cat);
+    b.onclick = function(){ action("cat", cat); };
+    box.appendChild(b);
+  });
+}
+function renderAllChips(){
+  ["local-cats","lobby-cats","game-cats","empty-cats"].forEach(renderChips);
+}
+
+/* ---------- rendering game state ---------- */
+function render(){
+  renderAllChips();
+  $("fav-count").textContent = favs.size;
+  if (mode === "host" || mode === "guest"){
+    $("lobby-code").textContent = roomCode || "------";
+    setPlayer($("player-host"), names[0] || "—", "pembuat room", false);
+    setPlayer($("player-guest"), guestConnected ? (names[1] || "Pasangan") : "Menunggu…", "pasangan", !guestConnected);
+    $("lobby-status").innerHTML = guestConnected
+      ? "Pasanganmu sudah join 💗"
+      : '<span class="pulse"></span>Menunggu pasanganmu join…';
+    $("lobby-cat-hint").textContent = mode === "host"
+      ? "Kamu yang memilih kategori. Sisa kartu yang belum pernah muncul: " + remaining("campur") + " dari " + TOTAL + "."
+      : "Pembuat room yang memilih kategori dan memulai. Sisa kartu: " + remaining("campur") + " dari " + TOTAL + ".";
+    $("btn-start").disabled = !(mode === "host" && guestConnected);
+    $("btn-start").textContent = mode === "host" ? "Mulai Main" : "Menunggu pembuat room memulai…";
+  }
+  if (!S.started){
+    if (mode === "host" || mode === "guest") show("screen-lobby");
+    return;
+  }
+  if (S.empty || !S.current){
+    $("empty-text").textContent = S.cat === "campur"
+      ? "Semua " + TOTAL + " kartu sudah pernah muncul. Kalian sudah ngobrol banyak banget 💗 Reset kalau mau mulai lagi dari awal."
+      : "Semua kartu kategori " + CATS[S.cat].label + " sudah pernah muncul (" + seen.size + "/" + TOTAL + " kartu total). Pilih kategori lain, atau reset semuanya.";
+    show("screen-empty");
+    return;
+  }
+  var card = BY_ID[S.current];
+  $("turn-label").innerHTML = "Giliran <span></span> menjawab";
+  $("turn-label").querySelector("span").textContent = names[S.turn] || ("Pemain " + (S.turn+1));
+  $("progress-label").textContent = seen.size + "/" + TOTAL + " kartu";
+  $("progress-bar").style.width = Math.round(seen.size / TOTAL * 100) + "%";
+  var el = $("card");
+  el.className = "card " + card.cat;
+  $("card-cat").textContent = CATS[card.cat].label;
+  $("card-icon").textContent = CATS[card.cat].icon;
+  $("card-q").textContent = card.q;
+  $("card-num").textContent = "Kartu " + card.num + " dari 60 · sisa " + remaining(S.cat) +
+    (S.cat === "campur" ? " kartu belum muncul" : " di kategori ini");
+  var favBtn = $("btn-fav");
+  var isFav = favs.has(card.id);
+  favBtn.textContent = isFav ? "★" : "☆";
+  favBtn.classList.toggle("faved", isFav);
+  if (lastRenderedCard !== card.id){
+    lastRenderedCard = card.id;
+    el.classList.remove("flip"); void el.offsetWidth; el.classList.add("flip");
+  }
+  show("screen-game");
+}
+function setPlayer(el, name, role, empty){
+  el.className = "player" + (empty ? " empty" : "");
+  el.textContent = name;
+  var small = document.createElement("small");
+  small.textContent = role;
+  el.appendChild(small);
+}
+
+/* ---------- actions (host/local mutate, guest sends intent) ---------- */
+function action(a, v){
+  if (mode === "guest"){
+    if (a === "react") floaty(v);
+    if (conn && conn.open) conn.send({t:"intent", a:a, v:v});
+    return;
+  }
+  applyAction(a, v);
+  render();
+  broadcast();
+}
+function applyAction(a, v){
+  if (a === "start"){
+    S.started = true;
+    S.turn = Math.random() < 0.5 ? 0 : 1;
+    draw();
+  } else if (a === "next"){
+    S.turn = 1 - S.turn;
+    draw();
+  } else if (a === "skip"){
+    draw();
+  } else if (a === "fav"){
+    if (S.current){
+      if (favs.has(S.current)) favs.delete(S.current); else favs.add(S.current);
+      save();
+    }
+  } else if (a === "cat"){
+    if (v !== S.cat){
+      S.cat = v;
+      if (S.started) draw();
+    }
+  } else if (a === "reset"){
+    seen.clear();
+    epoch += 1;
+    save();
+    if (S.started) draw();
+  } else if (a === "react"){
+    floaty(v);
+  }
+}
+
+/* ---------- sync ---------- */
+function broadcast(){
+  if (mode === "host" && conn && conn.open){
+    conn.send({t:"state", S:S, names:names, seen:Array.from(seen),
+               favs:Array.from(favs), epoch:epoch});
+  }
+}
+function mergeRemote(remoteSeen, remoteFavs, remoteEpoch){
+  if (remoteEpoch > epoch){
+    epoch = remoteEpoch;
+    seen = new Set(remoteSeen.filter(function(id){ return BY_ID[id]; }));
+  } else if (remoteEpoch === epoch){
+    remoteSeen.forEach(function(id){ if (BY_ID[id]) seen.add(id); });
+  }
+  (remoteFavs || []).forEach(function(id){ if (BY_ID[id]) favs.add(id); });
+  if (S.current) seen.add(S.current);
+  save();
+}
+function floaty(emoji){
+  var el = document.createElement("div");
+  el.className = "floaty";
+  el.textContent = emoji;
+  el.style.left = (12 + Math.random() * 72) + "vw";
+  document.body.appendChild(el);
+  setTimeout(function(){ el.remove(); }, 2300);
+}
+
+/* ---------- peer setup ---------- */
+var PEER_PREFIX = "kartu-pertanyaan-";
+function genCode(){
+  var chars = "ABCDEFGHJKMNPQRSTUVWXYZ23456789", out = "";
+  for (var i = 0; i < 6; i++) out += chars[Math.floor(Math.random() * chars.length)];
+  return out;
+}
+function cleanupPeer(){
+  if (conn){ try { conn.close(); } catch(e){} conn = null; }
+  if (peer){ try { peer.destroy(); } catch(e){} peer = null; }
+  guestConnected = false;
+}
+function leaveToHome(){
+  cleanupPeer();
+  mode = null;
+  S = {cat:"campur", current:null, turn:0, started:false, empty:false};
+  lastRenderedCard = null;
+  showErr("game-err", ""); showErr("home-err", "");
+  updateSeenNote();
+  show("screen-home");
+}
+function updateSeenNote(){
+  $("seen-note").textContent = seen.size
+    ? "Di HP ini, " + seen.size + " dari " + TOTAL + " kartu sudah pernah muncul dan nggak akan diulang. Sisa " + remaining("campur") + " kartu baru."
+    : "Belum ada kartu yang muncul di HP ini — " + TOTAL + " kartu siap dimainkan.";
+}
+
+function createRoom(attempt){
+  attempt = attempt || 0;
+  mode = "host";
+  roomCode = genCode();
+  names = [$("myname").value.trim() || "Pemain 1", ""];
+  S = {cat:"campur", current:null, turn:0, started:false, empty:false};
+  show("screen-lobby"); render();
+  peer = new Peer(PEER_PREFIX + roomCode.toLowerCase());
+  peer.on("error", function(err){
+    if (err.type === "unavailable-id" && attempt < 5){
+      cleanupPeer(); createRoom(attempt + 1); return;
+    }
+    leaveToHome();
+    showErr("home-err", "Gagal membuat room (" + err.type + "). Cek koneksi internet lalu coba lagi, atau main berdua satu HP.");
+  });
+  peer.on("connection", function(c){
+    if (conn && conn.open){ c.close(); return; } // room is for two
+    conn = c;
+    conn.on("data", function(msg){
+      if (msg.t === "hello"){
+        names[1] = msg.name || "Pasangan";
+        guestConnected = true;
+        mergeRemote(msg.seen || [], msg.favs || [], msg.epoch || 0);
+        showErr("game-err", "");
+        render(); broadcast();
+      } else if (msg.t === "intent"){
+        applyAction(msg.a, msg.v);
+        render(); broadcast();
+      }
+    });
+    conn.on("close", function(){
+      guestConnected = false; conn = null;
+      if (S.started) showErr("game-err", "Pasanganmu terputus. Dia bisa join lagi pakai kode " + roomCode + " dan lanjut dari kartu yang sama.");
+      render();
+    });
+    conn.on("error", function(){});
+  });
+}
+
+function joinRoom(){
+  var code = $("joincode").value.trim().toUpperCase();
+  if (code.length !== 6){
+    showErr("home-err", "Kode room harus 6 karakter. Minta kodenya ke pasanganmu ya.");
+    return;
+  }
+  mode = "guest";
+  roomCode = code;
+  names = ["", $("myname").value.trim() || "Pemain 2"];
+  S = {cat:"campur", current:null, turn:0, started:false, empty:false};
+  show("screen-lobby"); render();
+  $("lobby-status").innerHTML = '<span class="pulse"></span>Menyambung ke room ' + code + '…';
+  var settled = false;
+  var timer = setTimeout(function(){
+    if (!settled){
+      leaveToHome();
+      showErr("home-err", "Room " + code + " nggak ketemu. Pastikan pasanganmu sudah membuat room dan halamannya masih terbuka, lalu coba lagi.");
+    }
+  }, 15000);
+  peer = new Peer();
+  peer.on("error", function(err){
+    if (!settled){
+      clearTimeout(timer);
+      leaveToHome();
+      showErr("home-err", "Gagal menyambung (" + err.type + "). Cek kode dan koneksi internet, lalu coba lagi.");
+    }
+  });
+  peer.on("open", function(){
+    conn = peer.connect(PEER_PREFIX + code.toLowerCase(), {reliable:true});
+    conn.on("open", function(){
+      settled = true; clearTimeout(timer);
+      guestConnected = true;
+      conn.send({t:"hello", name:names[1], seen:Array.from(seen),
+                 favs:Array.from(favs), epoch:epoch});
+    });
+    conn.on("data", function(msg){
+      if (msg.t === "state"){
+        S = msg.S; names = msg.names;
+        mergeRemote(msg.seen || [], msg.favs || [], msg.epoch || 0);
+        showErr("game-err", "");
+        render();
+      }
+    });
+    conn.on("close", function(){
+      guestConnected = false;
+      if (S.started) showErr("game-err", "Koneksi ke pasanganmu terputus. Join lagi pakai kode " + roomCode + " buat lanjut.");
+      else { leaveToHome(); showErr("home-err", "Room ditutup oleh pembuatnya."); }
+    });
+    conn.on("error", function(){});
+  });
+}
+
+/* ---------- favourites modal ---------- */
+function openFavs(){
+  var list = $("fav-list");
+  list.innerHTML = "";
+  var favCards = ALL.filter(function(c){ return favs.has(c.id); });
+  if (!favCards.length){
+    var p = document.createElement("p");
+    p.className = "empty-note";
+    p.textContent = "Belum ada kartu favorit. Tekan ☆ di kartu yang kalian suka biar tersimpan di sini.";
+    list.appendChild(p);
+  }
+  favCards.forEach(function(c){
+    var d = document.createElement("div");
+    d.className = "favitem";
+    var small = document.createElement("small");
+    small.textContent = CATS[c.cat].icon + " " + CATS[c.cat].label;
+    d.appendChild(small);
+    d.appendChild(document.createTextNode(c.q));
+    list.appendChild(d);
+  });
+  $("modal-favs").classList.add("open");
+}
+
+/* ---------- wiring ---------- */
+$("btn-create").onclick = function(){ showErr("home-err",""); createRoom(0); };
+$("btn-join").onclick = function(){ showErr("home-err",""); joinRoom(); };
+$("btn-local").onclick = function(){
+  mode = "local";
+  S = {cat:"campur", current:null, turn:0, started:false, empty:false};
+  if (!$("name1").value) $("name1").value = $("myname").value.trim();
+  renderAllChips();
+  show("screen-local");
+};
+$("btn-local-start").onclick = function(){
+  names = [$("name1").value.trim() || "Pemain 1", $("name2").value.trim() || "Pemain 2"];
+  action("start");
+};
+$("btn-start").onclick = function(){ action("start"); };
+$("btn-next").onclick = function(){ action("next"); };
+$("btn-skip").onclick = function(){ action("skip"); };
+$("btn-fav").onclick = function(){ action("fav"); };
+$("btn-favs").onclick = openFavs;
+$("btn-empty-favs").onclick = openFavs;
+$("btn-favs-close").onclick = function(){ $("modal-favs").classList.remove("open"); };
+$("modal-favs").addEventListener("click", function(e){
+  if (e.target === this) this.classList.remove("open");
+});
+$("btn-leave").onclick = leaveToHome;
+$("btn-empty-leave").onclick = leaveToHome;
+document.querySelectorAll("[data-back]").forEach(function(b){ b.onclick = leaveToHome; });
+$("btn-copy").onclick = function(){
+  var btn = this;
+  function done(){ btn.textContent = "Kode tersalin ✓"; setTimeout(function(){ btn.textContent = "Salin Kode"; }, 1800); }
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(roomCode).then(done, done);
+  } else done();
+};
+document.querySelectorAll(".react").forEach(function(b){
+  b.onclick = function(){ action("react", b.getAttribute("data-r")); };
+});
+$("btn-reset").onclick = function(){
+  $("confirm-text").textContent = mode === "guest"
+    ? "Reset akan menghapus riwayat " + seen.size + " kartu yang sudah muncul di kedua HP. Semua " + TOTAL + " kartu bisa muncul lagi. Lanjut?"
+    : "Reset akan menghapus riwayat " + seen.size + " kartu yang sudah muncul" +
+      (mode === "host" ? " di kedua HP" : "") + ". Semua " + TOTAL + " kartu bisa muncul lagi. Lanjut?";
+  $("modal-confirm").classList.add("open");
+};
+$("btn-confirm-no").onclick = function(){ $("modal-confirm").classList.remove("open"); };
+$("btn-confirm-yes").onclick = function(){
+  $("modal-confirm").classList.remove("open");
+  action("reset");
+};
+$("joincode").addEventListener("input", function(){
+  this.value = this.value.toUpperCase().replace(/[^A-Z0-9]/g, "");
+});
+
+updateSeenNote();
+renderAllChips();
+show("screen-home");
+</script>
+</body>
+</html>

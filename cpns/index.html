@@ -1,0 +1,1332 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>CPNS Battle</title>
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#eef1ff; --surface:#ffffff; --surface2:#e3e8ff; --ink:#141b34; --muted:#5b6486;
+    --line:#ccd4f5; --red:#d92323; --red-ink:#ffffff; --blue:#2563eb; --green:#059669;
+    --gold:#d97706; --purple:#7c3aed; --good:#059669; --good-bg:#d9f5e9; --bad:#dc2626; --bad-bg:#fde3e3;
+    --shadow:0 10px 30px rgba(20,27,52,.14);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0b1026; --surface:#161d3d; --surface2:#1f2950; --ink:#eef1ff; --muted:#a5aed6;
+      --line:#2c3766; --red:#e83a3a; --blue:#4f83f7; --green:#2fbf8f; --gold:#f5a623; --purple:#a678f7;
+      --good:#2fbf8f; --good-bg:#123c2e; --bad:#f26d6d; --bad-bg:#45202a;
+      --shadow:0 10px 30px rgba(0,0,0,.45);
+    }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  .wrap{max-width:720px;margin:0 auto;padding:20px 16px 40px}
+  button{font:inherit;cursor:pointer;min-height:44px}
+  button:disabled{cursor:default;opacity:.55}
+  input{font:inherit}
+  .hidden{display:none !important}
+
+  /* ---------- Home ---------- */
+  .hero{text-align:center;padding:14px 0 4px}
+  .hero .flag{display:flex;height:10px;border-radius:99px;overflow:hidden;max-width:220px;margin:0 auto 16px;border:1px solid var(--line)}
+  .hero .flag i{flex:1;background:var(--red)}
+  .hero .flag b{flex:1;background:#fff}
+  h1.logo{margin:0;font-size:clamp(2.4rem,11vw,3.8rem);font-weight:900;letter-spacing:-.02em;line-height:1}
+  h1.logo .battle{color:var(--red)}
+  .tagline{margin:10px 0 0;color:var(--muted);font-weight:600}
+  .cats{display:flex;gap:8px;justify-content:center;margin:16px 0 4px;flex-wrap:wrap}
+  .catbadge{font-weight:800;font-size:.82rem;padding:6px 14px;border-radius:99px;color:#fff;letter-spacing:.04em}
+  .catbadge.twk{background:var(--red)} .catbadge.tiu{background:var(--blue)} .catbadge.tkp{background:var(--green)}
+
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:20px;box-shadow:var(--shadow);margin-top:18px}
+  label.fld{display:block;font-weight:800;font-size:.9rem;margin-bottom:8px}
+  .nameInput{width:100%;padding:14px 16px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font-size:1.05rem;font-weight:700;min-height:52px}
+  .nameInput:focus{outline:none;border-color:var(--blue)}
+  .avatars{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+  .avatars button{width:52px;height:52px;font-size:1.7rem;border-radius:16px;border:2px solid var(--line);background:var(--bg);line-height:1}
+  .avatars button.sel{border-color:var(--red);background:var(--surface2);transform:scale(1.06)}
+  .bigbtn{display:block;width:100%;border:none;border-radius:16px;padding:16px;font-size:1.1rem;font-weight:900;letter-spacing:.02em;margin-top:14px}
+  .bigbtn.primary{background:var(--red);color:#fff}
+  .bigbtn.primary:active{transform:scale(.985)}
+  .bigbtn.ghost{background:var(--surface2);color:var(--ink);border:2px solid var(--line)}
+  .joinrow{display:flex;gap:10px;margin-top:14px}
+  .joinrow input{flex:1;min-width:0;padding:14px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font-size:1.15rem;font-weight:900;letter-spacing:.25em;text-transform:uppercase;text-align:center;min-height:56px}
+  .joinrow input:focus{outline:none;border-color:var(--blue)}
+  .joinrow button{border:none;border-radius:14px;padding:0 22px;background:var(--blue);color:#fff;font-weight:900;font-size:1.02rem;min-height:56px}
+  .divider{display:flex;align-items:center;gap:12px;color:var(--muted);font-weight:700;font-size:.85rem;margin:20px 0 2px}
+  .divider::before,.divider::after{content:"";flex:1;height:1px;background:var(--line)}
+  .err{display:none;background:var(--bad-bg);color:var(--bad);font-weight:700;border-radius:14px;padding:12px 16px;margin-top:16px}
+  .err.show{display:block}
+  .busy{display:none;text-align:center;color:var(--muted);font-weight:700;margin-top:14px}
+  .busy.show{display:block}
+  .howto{margin:18px 2px 0;color:var(--muted);font-size:.95rem;line-height:1.55}
+  .howto b{color:var(--ink)}
+  .howto li{margin-bottom:6px}
+
+  /* ---------- Lobby ---------- */
+  .roomcode{text-align:center}
+  .roomcode .lbl{color:var(--muted);font-weight:800;font-size:.85rem;letter-spacing:.12em}
+  .roomcode .code{font-size:clamp(2.6rem,13vw,3.6rem);font-weight:900;letter-spacing:.18em;line-height:1.15}
+  .copybtn{border:2px solid var(--line);background:var(--surface2);color:var(--ink);border-radius:99px;padding:8px 20px;font-weight:800;min-height:44px}
+  .players{display:flex;flex-direction:column;gap:10px;margin-top:6px}
+  .prow{display:flex;align-items:center;gap:12px;background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:10px 14px}
+  .prow .ava{font-size:1.9rem;line-height:1}
+  .prow .nm{font-weight:800;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .prow .tag{font-size:.75rem;font-weight:900;padding:4px 10px;border-radius:99px;background:var(--gold);color:#fff;letter-spacing:.05em}
+  .prow .tag.you{background:var(--blue)}
+  .prow.off{opacity:.5}
+  .secttl{font-weight:900;margin:22px 0 10px;font-size:1rem}
+  .seg{display:flex;gap:8px;flex-wrap:wrap}
+  .seg button{flex:1;min-width:70px;border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:14px;padding:10px 6px;font-weight:800}
+  .seg button.sel{border-color:var(--red);background:var(--surface2)}
+  .note{color:var(--muted);font-size:.88rem;line-height:1.5;margin-top:14px;text-align:center}
+  .leavebtn{display:block;margin:18px auto 0;background:none;border:none;color:var(--muted);font-weight:800;padding:10px 18px;min-height:44px}
+
+  /* ---------- Game ---------- */
+  .gametop{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding-right:58px;min-height:48px}
+  .qcount{font-weight:900;font-size:1.02rem}
+  .timerwrap{flex:1;min-width:120px;height:14px;background:var(--surface2);border-radius:99px;overflow:hidden;border:1px solid var(--line)}
+  .timerbar{height:100%;width:100%;background:var(--green);border-radius:99px}
+  .timerbar.low{background:var(--bad)}
+  .timernum{font-weight:900;font-variant-numeric:tabular-nums;min-width:2.2em;text-align:right}
+  .scorechips{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+  .chip{display:flex;align-items:center;gap:7px;background:var(--surface);border:2px solid var(--line);border-radius:99px;padding:6px 14px 6px 10px;font-weight:800;font-size:.92rem}
+  .chip.me{border-color:var(--blue)}
+  .chip .ava{font-size:1.25rem;line-height:1}
+  .chip .pts{font-variant-numeric:tabular-nums}
+  .chip .streak{color:var(--gold);font-size:.85rem}
+  .chip .done{color:var(--good);font-weight:900}
+  .chip.off{opacity:.45}
+  .qcard{background:var(--surface);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:22px 20px;margin-top:16px}
+  .qtext{font-size:1.22rem;font-weight:800;line-height:1.45;margin:12px 0 0;white-space:pre-line}
+  .options{display:flex;flex-direction:column;gap:11px;margin-top:18px}
+  .opt{display:flex;gap:13px;align-items:flex-start;text-align:left;width:100%;background:var(--surface);border:2px solid var(--line);border-radius:16px;padding:15px 16px;color:var(--ink);font-weight:700;font-size:1.02rem;line-height:1.4;min-height:56px}
+  .opt .letter{flex:none;width:32px;height:32px;border-radius:10px;background:var(--surface2);display:flex;align-items:center;justify-content:center;font-weight:900}
+  .opt:active{transform:scale(.99)}
+  .opt.picked{border-color:var(--blue);background:var(--surface2)}
+  .opt.correct{border-color:var(--good);background:var(--good-bg)}
+  .opt.correct .letter{background:var(--good);color:#fff}
+  .opt.wrong{border-color:var(--bad);background:var(--bad-bg)}
+  .opt.wrong .letter{background:var(--bad);color:#fff}
+  .opt .bobot{margin-left:auto;flex:none;font-weight:900;font-size:.85rem;padding:4px 10px;border-radius:99px;background:var(--surface2)}
+  .statusline{text-align:center;color:var(--muted);font-weight:700;margin-top:16px;min-height:1.5em}
+  .explain{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:18px 20px;margin-top:16px;box-shadow:var(--shadow)}
+  .explain .verdict{font-size:1.25rem;font-weight:900}
+  .explain .verdict.good{color:var(--good)} .explain .verdict.bad{color:var(--bad)}
+  .explain p{margin:8px 0 0;line-height:1.55;color:var(--muted)}
+  .explain p b{color:var(--ink)}
+  .gains{display:flex;flex-direction:column;gap:7px;margin-top:14px}
+  .gainrow{display:flex;align-items:center;gap:10px;font-weight:700}
+  .gainrow .ava{font-size:1.3rem}
+  .gainrow .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .gainrow .gp{font-weight:900;color:var(--good);font-variant-numeric:tabular-nums}
+  .gainrow .gp.zero{color:var(--muted)}
+  .emotes{display:flex;gap:8px;justify-content:center;margin-top:18px;flex-wrap:wrap}
+  .emotes button{width:52px;height:52px;font-size:1.6rem;border-radius:16px;border:2px solid var(--line);background:var(--surface);line-height:1}
+  .emote-float{position:fixed;bottom:90px;font-size:2.6rem;pointer-events:none;z-index:50;animation:floatUp 2.2s ease-out forwards;text-align:center}
+  .emote-float small{display:block;font-size:.72rem;font-weight:800;color:var(--muted)}
+  @keyframes floatUp{0%{transform:translateY(0) scale(.6);opacity:0}15%{opacity:1;transform:translateY(-14px) scale(1.15)}100%{transform:translateY(-190px) scale(1);opacity:0}}
+  @media (prefers-reduced-motion: reduce){.emote-float{animation-duration:.01s}.opt:active,.bigbtn.primary:active{transform:none}}
+
+  .countdown{text-align:center;padding:70px 0}
+  .countdown .num{font-size:6rem;font-weight:900;color:var(--red);line-height:1}
+  .countdown .sub{color:var(--muted);font-weight:800;margin-top:12px}
+
+  /* ---------- Final ---------- */
+  .podium{display:flex;align-items:flex-end;justify-content:center;gap:12px;margin-top:26px}
+  .pod{text-align:center;flex:1;max-width:170px}
+  .pod .ava{font-size:3rem;line-height:1.1}
+  .pod .nm{font-weight:900;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .pod .pts{color:var(--muted);font-weight:800;font-variant-numeric:tabular-nums}
+  .pod .block{margin-top:10px;border-radius:14px 14px 0 0;display:flex;align-items:center;justify-content:center;font-size:1.8rem;font-weight:900;color:#fff}
+  .pod.p1 .block{height:110px;background:var(--gold)}
+  .pod.p2 .block{height:78px;background:#94a3b8}
+  .pod.p3 .block{height:56px;background:#b0763a}
+  .finalrows{display:flex;flex-direction:column;gap:10px;margin-top:22px}
+  .frow{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+  .frow .head{display:flex;align-items:center;gap:11px}
+  .frow .ava{font-size:1.8rem}
+  .frow .nm{font-weight:900;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .frow .pts{font-weight:900;font-variant-numeric:tabular-nums}
+  .frow .stats{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .stat{font-size:.83rem;font-weight:800;padding:5px 11px;border-radius:99px;background:var(--bg);border:1px solid var(--line)}
+  .winnerline{text-align:center;font-size:1.35rem;font-weight:900;margin-top:8px}
+  .soundbtn{position:fixed;top:14px;right:14px;width:48px;height:48px;border-radius:14px;border:2px solid var(--line);background:var(--surface);font-size:1.3rem;z-index:40;line-height:1}
+</style>
+</head>
+<body>
+<button class="soundbtn" id="soundBtn" aria-label="Suara nyala atau mati">🔊</button>
+<div class="wrap">
+
+  <!-- ===== HOME ===== -->
+  <section id="scrHome">
+    <div class="hero">
+      <div class="flag" aria-hidden="true"><i></i><b></b></div>
+      <h1 class="logo">CPNS <span class="battle">BATTLE</span></h1>
+      <p class="tagline">Adu cepat &amp; tepat soal SKD lawan temanmu, real-time.</p>
+      <div class="cats">
+        <span class="catbadge twk">TWK</span>
+        <span class="catbadge tiu">TIU</span>
+        <span class="catbadge tkp">TKP</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <label class="fld" for="nameInput">Nama kamu</label>
+      <input class="nameInput" id="nameInput" maxlength="14" placeholder="Contoh: Pais" autocomplete="off">
+      <label class="fld" style="margin-top:18px">Pilih avatar</label>
+      <div class="avatars" id="avatarRow"></div>
+
+      <button class="bigbtn primary" id="createBtn">⚔️ BUAT ROOM</button>
+
+      <div class="divider">atau gabung room teman</div>
+      <div class="joinrow">
+        <input id="codeInput" maxlength="6" placeholder="KODE" autocomplete="off" autocapitalize="characters" aria-label="Kode room">
+        <button id="joinBtn">GABUNG</button>
+      </div>
+
+      <button class="bigbtn ghost" id="soloBtn">📚 Latihan sendiri dulu</button>
+
+      <div class="err" id="errBox" role="alert"></div>
+      <div class="busy" id="busyNote"></div>
+    </div>
+
+    <ul class="howto">
+      <li><b>2–6 pemain</b> per room. Host bikin room, kirim kodenya ke teman, mereka gabung pakai nama saja.</li>
+      <li>Semua menjawab soal yang sama bersamaan. <b>Benar + cepat = poin lebih besar</b>, jawaban beruntun dapat bonus streak 🔥</li>
+      <li><b>TWK &amp; TIU</b> ada jawaban benarnya. <b>TKP</b> dinilai bobot 1–5 seperti SKD asli — pilih yang paling tepat.</li>
+      <li>Setiap soal ada <b>penjelasannya</b>, jadi sekalian belajar buat SKD Februari nanti.</li>
+    </ul>
+  </section>
+
+  <!-- ===== LOBBY ===== -->
+  <section id="scrLobby" class="hidden">
+    <div class="card roomcode" id="roomCodeCard">
+      <div class="lbl">KODE ROOM — KIRIM KE TEMANMU</div>
+      <div class="code" id="roomCodeText">------</div>
+      <button class="copybtn" id="copyBtn">📋 Salin kode</button>
+    </div>
+    <div class="card">
+      <div class="secttl" style="margin-top:0" id="lobbyPlayersTitle">Pemain</div>
+      <div class="players" id="lobbyPlayers"></div>
+
+      <div class="secttl">Kategori soal</div>
+      <div class="seg" id="segCat">
+        <button data-v="campuran">Campuran</button>
+        <button data-v="TWK">TWK</button>
+        <button data-v="TIU">TIU</button>
+        <button data-v="TKP">TKP</button>
+      </div>
+      <div class="secttl">Jumlah soal</div>
+      <div class="seg" id="segCount">
+        <button data-v="10">10 soal</button>
+        <button data-v="15">15 soal</button>
+        <button data-v="20">20 soal</button>
+      </div>
+      <div class="secttl">Waktu per soal</div>
+      <div class="seg" id="segTime">
+        <button data-v="15">15 detik</button>
+        <button data-v="20">20 detik</button>
+        <button data-v="30">30 detik</button>
+      </div>
+
+      <button class="bigbtn primary" id="startBtn">MULAI BATTLE</button>
+      <p class="note" id="lobbyNote"></p>
+    </div>
+    <button class="leavebtn" id="leaveLobbyBtn">← Keluar room</button>
+  </section>
+
+  <!-- ===== COUNTDOWN ===== -->
+  <section id="scrCountdown" class="hidden">
+    <div class="countdown">
+      <div class="num" id="cdNum">3</div>
+      <div class="sub">Siap-siap… soal pertama datang!</div>
+    </div>
+  </section>
+
+  <!-- ===== GAME ===== -->
+  <section id="scrGame" class="hidden">
+    <div class="gametop">
+      <span class="qcount" id="qCount">Soal 1/10</span>
+      <div class="timerwrap"><div class="timerbar" id="timerBar"></div></div>
+      <span class="timernum" id="timerNum">20</span>
+    </div>
+    <div class="scorechips" id="scoreChips"></div>
+
+    <div class="qcard">
+      <span class="catbadge twk" id="qCat">TWK</span>
+      <p class="qtext" id="qText"></p>
+    </div>
+    <div class="options" id="options"></div>
+
+    <div class="explain hidden" id="explainBox">
+      <div class="verdict" id="verdict"></div>
+      <p id="explainText"></p>
+      <div class="gains" id="gains"></div>
+      <button class="bigbtn primary hidden" id="nextBtn">Soal berikutnya →</button>
+    </div>
+
+    <p class="statusline" id="statusLine"></p>
+    <div class="emotes" id="emoteRow"></div>
+    <button class="leavebtn" id="leaveGameBtn">← Keluar</button>
+  </section>
+
+  <!-- ===== FINAL ===== -->
+  <section id="scrFinal" class="hidden">
+    <div class="hero">
+      <h1 class="logo" style="font-size:clamp(2rem,9vw,3rem)">HASIL <span class="battle">BATTLE</span></h1>
+      <p class="winnerline" id="winnerLine"></p>
+    </div>
+    <div class="podium" id="podium"></div>
+    <div class="finalrows" id="finalRows"></div>
+    <button class="bigbtn primary hidden" id="rematchBtn">🔁 Main lagi</button>
+    <p class="note hidden" id="rematchNote">Menunggu host memulai ronde berikutnya…</p>
+    <button class="leavebtn" id="leaveFinalBtn">← Keluar room</button>
+  </section>
+
+</div>
+<script>
+"use strict";
+function $(id){ return document.getElementById(id); }
+function shuffle(a){ a=a.slice(); for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i];a[i]=a[j];a[j]=t; } return a; }
+function esc(s){ return String(s).replace(/[&<>"']/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+
+/* ================================================================
+   BANK SOAL SKD — TWK & TIU: [soal, [5 opsi], indeksBenar, penjelasan]
+   TKP: [soal, [[opsi,bobot 5..1],...], penjelasan]
+   ================================================================ */
+var TWK = [
+["Bunyi sila ketiga Pancasila adalah…",
+ ["Ketuhanan Yang Maha Esa","Kemanusiaan yang adil dan beradab","Persatuan Indonesia","Kerakyatan yang dipimpin oleh hikmat kebijaksanaan","Keadilan sosial bagi seluruh rakyat Indonesia"],2,
+ "Sila ketiga berbunyi “Persatuan Indonesia” dengan lambang pohon beringin."],
+["Lambang sila kedua Pancasila adalah…",
+ ["Bintang","Rantai","Pohon beringin","Kepala banteng","Padi dan kapas"],1,
+ "Sila kedua (Kemanusiaan yang adil dan beradab) dilambangkan rantai emas yang saling berkaitan."],
+["Pasal 1 ayat (2) UUD 1945 menyatakan bahwa…",
+ ["Indonesia ialah negara kesatuan yang berbentuk republik","Kedaulatan berada di tangan rakyat dan dilaksanakan menurut UUD","Presiden memegang kekuasaan pemerintahan","Negara Indonesia adalah negara hukum","Segala warga negara bersamaan kedudukannya di dalam hukum"],1,
+ "Pasal 1 ayat (2): kedaulatan di tangan rakyat dan dilaksanakan menurut Undang-Undang Dasar."],
+["Piagam Jakarta dirumuskan pada tanggal…",
+ ["1 Juni 1945","22 Juni 1945","17 Agustus 1945","18 Agustus 1945","10 November 1945"],1,
+ "Piagam Jakarta dirumuskan Panitia Sembilan pada 22 Juni 1945 sebagai cikal bakal Pembukaan UUD 1945."],
+["Pancasila ditetapkan secara resmi sebagai dasar negara pada…",
+ ["1 Juni 1945 oleh BPUPKI","17 Agustus 1945 oleh Soekarno","18 Agustus 1945 oleh PPKI","22 Juni 1945 oleh Panitia Sembilan","5 Juli 1959 oleh Presiden"],2,
+ "PPKI menetapkan Pancasila sebagai dasar negara pada 18 Agustus 1945, bersamaan dengan pengesahan UUD 1945."],
+["Semboyan “Bhinneka Tunggal Ika” berasal dari kitab…",
+ ["Negarakertagama karya Mpu Prapanca","Sutasoma karya Mpu Tantular","Arjunawiwaha karya Mpu Kanwa","Pararaton","Kakawin Ramayana"],1,
+ "Bhinneka Tunggal Ika diambil dari Kitab Sutasoma karya Mpu Tantular pada masa Majapahit."],
+["Teks Proklamasi Kemerdekaan Indonesia diketik oleh…",
+ ["Soekarno","Mohammad Hatta","Sayuti Melik","Achmad Soebardjo","Sutan Sjahrir"],2,
+ "Konsep teks proklamasi ditulis tangan Soekarno, lalu diketik oleh Sayuti Melik."],
+["Jumlah bulu pada sayap burung Garuda Pancasila adalah…",
+ ["8 helai","17 helai","19 helai","45 helai","5 helai"],1,
+ "Bulu sayap 17, ekor 8, pangkal ekor 19, leher 45 — melambangkan 17-8-1945."],
+["Pasal 33 ayat (1) UUD 1945 menyatakan perekonomian disusun sebagai usaha bersama berdasarkan asas…",
+ ["Kekeluargaan","Gotong royong","Kemandirian","Persaingan bebas","Kerakyatan"],0,
+ "Pasal 33 ayat (1): perekonomian disusun sebagai usaha bersama berdasar atas asas kekeluargaan."],
+["Bahasa negara ialah Bahasa Indonesia. Hal ini diatur dalam UUD 1945 Pasal…",
+ ["32","35","36","36A","37"],2,
+ "Pasal 36 UUD 1945: “Bahasa Negara ialah Bahasa Indonesia.”"],
+["Lembaga negara yang berwenang menguji undang-undang terhadap UUD 1945 adalah…",
+ ["Mahkamah Agung","Dewan Perwakilan Rakyat","Mahkamah Konstitusi","Komisi Yudisial","Majelis Permusyawaratan Rakyat"],2,
+ "Mahkamah Konstitusi berwenang menguji UU terhadap UUD (Pasal 24C ayat 1)."],
+["Tugas utama Badan Pemeriksa Keuangan (BPK) adalah…",
+ ["Menetapkan APBN","Memeriksa pengelolaan dan tanggung jawab keuangan negara","Mengawasi jalannya pemerintahan","Mengadili perkara keuangan negara","Mengatur kebijakan moneter"],1,
+ "Pasal 23E ayat (1): BPK memeriksa pengelolaan dan tanggung jawab tentang keuangan negara."],
+["Berikut ini yang BUKAN asas pemilihan umum adalah…",
+ ["Langsung","Umum","Bebas","Terbuka","Jujur"],3,
+ "Asas pemilu adalah luber jurdil: langsung, umum, bebas, rahasia, jujur, dan adil. “Terbuka” bukan termasuk."],
+["Presiden dan Wakil Presiden memegang jabatan selama…",
+ ["4 tahun, dapat dipilih kembali 1 kali","5 tahun, dapat dipilih kembali 1 kali","5 tahun, dapat dipilih kembali 2 kali","6 tahun, tidak dapat dipilih kembali","5 tahun, dapat dipilih kembali tanpa batas"],1,
+ "Pasal 7 UUD 1945: masa jabatan 5 tahun dan dapat dipilih kembali untuk satu kali masa jabatan."],
+["Sumpah Pemuda diikrarkan pada Kongres Pemuda II tanggal…",
+ ["20 Mei 1908","28 Oktober 1928","17 Agustus 1945","2 Mei 1926","10 November 1945"],1,
+ "Sumpah Pemuda diikrarkan 28 Oktober 1928 pada Kongres Pemuda II di Jakarta."],
+["Hari Kebangkitan Nasional diperingati setiap 20 Mei, bertepatan dengan berdirinya…",
+ ["Sarekat Islam","Budi Utomo","Indische Partij","Perhimpunan Indonesia","Partai Nasional Indonesia"],1,
+ "Budi Utomo berdiri 20 Mei 1908 dan menjadi tonggak Kebangkitan Nasional."],
+["Politik luar negeri Indonesia yang “bebas aktif” berarti…",
+ ["Bebas menentukan sikap dan aktif berperan dalam perdamaian dunia","Tidak menjalin hubungan dengan negara mana pun","Bebas memilih blok kekuatan yang paling menguntungkan","Aktif mencampuri urusan dalam negeri negara lain","Bebas dari segala perjanjian internasional"],0,
+ "Bebas artinya tidak memihak blok mana pun; aktif artinya ikut berperan mewujudkan perdamaian dunia."],
+["Wawasan Nusantara adalah cara pandang bangsa Indonesia tentang…",
+ ["Wilayah laut sebagai sumber kekayaan utama","Diri dan lingkungannya sebagai satu kesatuan utuh","Pertahanan negara menghadapi ancaman luar","Hubungan dengan negara-negara tetangga","Pembangunan ekonomi yang merata"],1,
+ "Wawasan Nusantara memandang bangsa dan wilayahnya sebagai satu kesatuan politik, ekonomi, sosial budaya, dan hankam."],
+["Pertemuan dua kebudayaan tanpa menghilangkan ciri khas masing-masing disebut…",
+ ["Asimilasi","Akulturasi","Difusi","Enkulturasi","Akulturasi paksa"],1,
+ "Akulturasi: budaya asing diterima dan diolah tanpa menghilangkan kepribadian budaya asli. Asimilasi justru melebur jadi budaya baru."],
+["Ciri utama norma hukum dibandingkan norma lainnya adalah…",
+ ["Bersumber dari kebiasaan masyarakat","Sanksinya berupa rasa malu","Dibuat negara dan sanksinya tegas serta memaksa","Berlaku hanya bagi pemeluk agama tertentu","Tidak tertulis"],2,
+ "Norma hukum dibuat lembaga berwenang dan sanksinya tegas, nyata, dan memaksa."],
+["“Setiap orang berhak untuk hidup serta berhak mempertahankan hidup dan kehidupannya” diatur dalam Pasal…",
+ ["28A","28B","28D","28E","28I"],0,
+ "Hak untuk hidup diatur dalam Pasal 28A UUD 1945."],
+["Pemerintahan daerah provinsi, kabupaten, dan kota diatur dalam UUD 1945 Pasal…",
+ ["16","18","20","22E","25"],1,
+ "Pasal 18 mengatur pembagian daerah dan pemerintahan daerah berdasarkan otonomi."],
+["Pengambilan keputusan dalam Demokrasi Pancasila mengutamakan…",
+ ["Suara terbanyak mutlak","Keputusan pemimpin","Musyawarah untuk mencapai mufakat","Voting terbuka","Keputusan partai terbesar"],2,
+ "Demokrasi Pancasila mengutamakan musyawarah mufakat dengan semangat kekeluargaan."],
+["ASEAN didirikan melalui Deklarasi Bangkok pada…",
+ ["8 Agustus 1967","17 Agustus 1967","1 Januari 1967","8 Agustus 1976","25 Desember 1967"],0,
+ "ASEAN berdiri 8 Agustus 1967 di Bangkok; Indonesia salah satu pendiri, diwakili Adam Malik."],
+["Tiga fungsi utama DPR menurut Pasal 20A UUD 1945 adalah…",
+ ["Legislasi, anggaran, dan pengawasan","Legislasi, yudisial, dan pengawasan","Anggaran, eksekutif, dan pengawasan","Legislasi, anggaran, dan eksekutif","Pengawasan, yudisial, dan anggaran"],0,
+ "DPR memiliki fungsi legislasi, fungsi anggaran, dan fungsi pengawasan."],
+["Perubahan (amandemen) UUD 1945 dilakukan oleh…",
+ ["Presiden","DPR","MPR","Mahkamah Konstitusi","DPD"],2,
+ "Pasal 37: perubahan UUD ditetapkan oleh MPR. UUD 1945 telah diamandemen empat kali (1999–2002)."]
+];
+
+var TIU = [
+["Sinonim kata “absolut” adalah…",
+ ["Relatif","Mutlak","Samar","Sebagian","Bersyarat"],1,
+ "Absolut berarti mutlak, tidak terbatas, tidak bersyarat."],
+["Antonim kata “konkret” adalah…",
+ ["Nyata","Jelas","Abstrak","Pasti","Berwujud"],2,
+ "Konkret = nyata/berwujud; lawannya abstrak = tidak berwujud."],
+["DOKTER : PASIEN = GURU : …",
+ ["Sekolah","Murid","Buku","Pelajaran","Kelas"],1,
+ "Dokter melayani pasien; guru melayani (mengajar) murid. Hubungan profesi dan yang dilayani."],
+["Deret bilangan: 3, 6, 11, 18, 27, …",
+ ["34","36","38","40","41"],2,
+ "Selisihnya +3, +5, +7, +9, berikutnya +11 → 27 + 11 = 38."],
+["Deret bilangan: 2, 6, 12, 20, 30, …",
+ ["36","40","42","44","48"],2,
+ "Pola n(n+1): 1×2, 2×3, 3×4, 4×5, 5×6, berikutnya 6×7 = 42."],
+["Suatu pekerjaan selesai oleh 6 pekerja dalam 10 hari. Jika dikerjakan 15 pekerja, pekerjaan selesai dalam…",
+ ["3 hari","4 hari","5 hari","6 hari","25 hari"],1,
+ "Total beban 6 × 10 = 60 hari-pekerja. Dibagi 15 pekerja = 4 hari."],
+["Harga sebuah tas Rp250.000 didiskon 20%. Harga yang harus dibayar adalah…",
+ ["Rp180.000","Rp190.000","Rp200.000","Rp210.000","Rp230.000"],2,
+ "Diskon 20% × 250.000 = 50.000, jadi bayar 250.000 − 50.000 = Rp200.000."],
+["Hasil dari 3/4 + 2/3 adalah…",
+ ["5/7","17/12","6/12","13/12","5/12"],1,
+ "Samakan penyebut 12: 9/12 + 8/12 = 17/12."],
+["Rata-rata dari 70, 80, 90, dan 60 adalah…",
+ ["70","72","75","78","80"],2,
+ "Jumlah 300 dibagi 4 = 75."],
+["Sebuah mobil menempuh 180 km dalam 3 jam. Kecepatan rata-ratanya adalah…",
+ ["50 km/jam","55 km/jam","60 km/jam","65 km/jam","70 km/jam"],2,
+ "Kecepatan = jarak ÷ waktu = 180 ÷ 3 = 60 km/jam."],
+["Umur Ani dua kali umur Budi. Jumlah umur mereka 36 tahun. Umur Ani adalah…",
+ ["18 tahun","20 tahun","22 tahun","24 tahun","26 tahun"],3,
+ "Misal Budi = x, Ani = 2x. 3x = 36 → x = 12, Ani = 24 tahun."],
+["Semua A adalah B. Sebagian B adalah C. Kesimpulan yang pasti benar adalah…",
+ ["Sebagian A adalah C","Semua A adalah C","Semua C adalah A","Tidak dapat disimpulkan sebagian A adalah C","Sebagian C bukan B"],4,
+ "Bagian B yang merupakan C belum tentu termasuk A, jadi hubungan A dan C tidak dapat disimpulkan."],
+["Deret huruf: A, C, F, J, O, …",
+ ["S","T","U","V","W"],2,
+ "Lompatan +2, +3, +4, +5, berikutnya +6: O + 6 = U."],
+["KPK dari 12 dan 18 adalah…",
+ ["24","30","36","48","72"],2,
+ "Kelipatan 12: 12, 24, 36… Kelipatan 18: 18, 36… KPK = 36."],
+["Peluang muncul mata dadu genap pada satu kali pelemparan dadu adalah…",
+ ["1/6","1/3","1/2","2/3","5/6"],2,
+ "Mata genap ada 3 (2, 4, 6) dari 6 kemungkinan → 3/6 = 1/2."],
+["Keliling persegi panjang dengan panjang 12 cm dan lebar 8 cm adalah…",
+ ["20 cm","32 cm","40 cm","48 cm","96 cm"],2,
+ "Keliling = 2 × (12 + 8) = 40 cm."],
+["Jika 3x + 5 = 20, maka nilai x adalah…",
+ ["3","4","5","6","15"],2,
+ "3x = 15 → x = 5."],
+["Sinonim kata “cermat” adalah…",
+ ["Cepat","Teliti","Ragu","Kasar","Santai"],1,
+ "Cermat berarti teliti, saksama, penuh perhatian."],
+["Antonim kata “ekspansi” adalah…",
+ ["Perluasan","Pertumbuhan","Kontraksi","Penyebaran","Pengembangan"],2,
+ "Ekspansi = perluasan; lawannya kontraksi = penyusutan/pengerutan."],
+["PANAS : DINGIN = TERANG : …",
+ ["Siang","Lampu","Gelap","Silau","Cerah"],2,
+ "Panas berlawanan dengan dingin; terang berlawanan dengan gelap."],
+["Jumlah semua bilangan prima antara 20 dan 30 adalah…",
+ ["47","52","57","60","83"],1,
+ "Bilangan prima antara 20–30 adalah 23 dan 29. Jumlahnya 52."],
+["40 adalah berapa persen dari 160?",
+ ["20%","25%","30%","35%","40%"],1,
+ "40 ÷ 160 = 0,25 = 25%."],
+["A lebih tinggi dari B. C lebih tinggi dari A. D paling rendah di antara mereka. Yang paling tinggi adalah…",
+ ["A","B","C","D","Tidak dapat ditentukan"],2,
+ "Urutan dari tertinggi: C > A > B > D. Jadi C paling tinggi."],
+["Pekerjaan selesai oleh A sendiri dalam 6 hari dan oleh B sendiri dalam 3 hari. Jika dikerjakan bersama, selesai dalam…",
+ ["1 hari","2 hari","3 hari","4 hari","4,5 hari"],1,
+ "Kecepatan gabungan 1/6 + 1/3 = 1/2 pekerjaan per hari → selesai 2 hari."],
+["Perbandingan uang Rina dan Sari 3 : 5. Jumlah uang mereka Rp80.000. Selisih uang mereka adalah…",
+ ["Rp10.000","Rp16.000","Rp20.000","Rp24.000","Rp30.000"],2,
+ "Total 8 bagian = 80.000, 1 bagian = 10.000. Selisih 2 bagian = Rp20.000."],
+["Deret bilangan: 100, 95, 85, 70, 50, …",
+ ["35","30","25","20","15"],2,
+ "Pengurangannya membesar: −5, −10, −15, −20, berikutnya −25 → 50 − 25 = 25."],
+["Kata yang tidak sekelompok dengan kata lainnya adalah…",
+ ["Apel","Mangga","Jeruk","Pisang","Wortel"],4,
+ "Apel, mangga, jeruk, dan pisang adalah buah; wortel adalah sayuran."],
+["Jika hari ini hari Rabu, maka 100 hari lagi adalah hari…",
+ ["Kamis","Jumat","Sabtu","Minggu","Senin"],1,
+ "100 ÷ 7 sisa 2. Dua hari setelah Rabu adalah Jumat."]
+];
+
+var TKP = [
+["Seorang warga marah-marah karena antrean pelayanan sangat lama. Sikap Anda…",
+ [["Mendengarkan keluhannya, meminta maaf, menjelaskan penyebabnya, dan memberi kepastian waktu layanan",5],
+  ["Memintanya tenang dan menunggu giliran seperti warga lain",3],
+  ["Mengalihkan warga tersebut ke petugas lain agar tidak mengganggu",2],
+  ["Mengabaikannya dan tetap fokus melayani antrean",1],
+  ["Meminta maaf dan mempersilakannya menunggu di tempat yang lebih nyaman sambil Anda cek antreannya",4]],
+ "Pelayanan prima: dengarkan, empati, jelaskan, dan beri kepastian — tanpa mengabaikan warga lain."],
+["Rekan satu tim Anda jarang berkontribusi dalam pekerjaan kelompok. Anda akan…",
+ [["Membicarakan baik-baik, menanyakan kendalanya, dan membagi tugas secara jelas",5],
+  ["Mengerjakan semuanya sendiri agar cepat selesai",3],
+  ["Melaporkannya langsung ke atasan tanpa berbicara dengannya",2],
+  ["Membiarkannya, yang penting pekerjaan Anda selesai",1],
+  ["Mengajak rekan lain menegurnya bersama-sama di depan tim",4]],
+ "Jejaring kerja: komunikasi dulu, cari kendala, perjelas pembagian tugas sebelum eskalasi."],
+["Atasan meminta data penting secara mendadak saat Anda sedang rapat dengan unit lain. Anda akan…",
+ [["Meminta izin sebentar, mengirim data yang diminta, lalu kembali rapat dan menyampaikan ringkasannya",5],
+  ["Mengabaikan permintaan atasan sampai rapat selesai",2],
+  ["Keluar rapat tanpa pamit dan tidak kembali",1],
+  ["Meminta rekan mengirimkan data tersebut atas nama Anda",3],
+  ["Menolak karena sedang rapat",4]],
+ "Profesionalisme: prioritaskan permintaan mendesak atasan tanpa meninggalkan tanggung jawab rapat."],
+["Kantor menerapkan aplikasi kerja baru yang belum Anda kuasai. Sikap Anda…",
+ [["Mempelajarinya secara mandiri, mengikuti pelatihan, dan bertanya pada yang sudah bisa",5],
+  ["Menunggu sampai ada pelatihan resmi baru mulai belajar",3],
+  ["Tetap memakai cara lama karena lebih nyaman",1],
+  ["Meminta rekan mengerjakan bagian Anda di aplikasi itu",2],
+  ["Mempelajarinya hanya jika diminta atasan",4]],
+ "Penguasaan TIK: proaktif belajar teknologi baru adalah tuntutan ASN masa kini."],
+["Rekan kerja Anda berasal dari daerah dan budaya yang berbeda, kebiasaannya terasa asing bagi Anda. Sikap Anda…",
+ [["Menghargai perbedaan itu dan berusaha memahami budayanya",5],
+  ["Menjaga jarak agar tidak terjadi kesalahpahaman",2],
+  ["Menegurnya agar menyesuaikan dengan kebiasaan mayoritas",1],
+  ["Bersikap biasa saja tanpa berusaha mengenalnya",3],
+  ["Mengajaknya bertukar cerita tentang budaya masing-masing",4]],
+ "Sosial budaya: menghargai dan memahami keberagaman memperkuat persatuan di tempat kerja."],
+["Seorang pemohon layanan menyelipkan uang agar berkasnya diproses lebih cepat. Anda akan…",
+ [["Menolak dengan sopan dan memproses berkas sesuai urutan dan ketentuan",5],
+  ["Menerimanya karena jumlahnya kecil",1],
+  ["Menolak tapi memproses berkasnya lebih dulu karena kasihan",2],
+  ["Menerimanya lalu menyumbangkannya ke kas sosial",3],
+  ["Menolak dan melaporkan kejadian itu sesuai prosedur",4]],
+ "Integritas: gratifikasi dalam bentuk apa pun harus ditolak; layanan sesuai prosedur."],
+["Dua rekan Anda berselisih paham hingga mengganggu kerja tim. Anda akan…",
+ [["Menjadi penengah, mendengarkan kedua pihak, dan membantu mencari jalan tengah",5],
+  ["Membiarkan mereka menyelesaikan sendiri",2],
+  ["Memihak rekan yang lebih dekat dengan Anda",1],
+  ["Melaporkan keduanya ke atasan agar diberi sanksi",3],
+  ["Mengajak keduanya berdiskusi fokus pada masalah pekerjaannya",4]],
+ "Jejaring kerja: mediasi yang adil menjaga kekompakan tim."],
+["Di grup percakapan kantor beredar kabar yang belum jelas kebenarannya dan membuat resah. Anda akan…",
+ [["Memverifikasi ke sumber resmi dan menyampaikan klarifikasinya ke grup",5],
+  ["Meneruskan kabar itu ke grup lain agar semua waspada",1],
+  ["Diam saja, bukan urusan Anda",2],
+  ["Menegur penyebar kabar dengan kata-kata keras",3],
+  ["Meminta admin grup menghapus pesan tersebut",4]],
+ "Anti-hoaks: verifikasi dulu sebelum menyebarkan; sampaikan klarifikasi yang menenangkan."],
+["Pekerjaan mendesak harus selesai hari ini, tetapi jam kerja sudah berakhir. Anda akan…",
+ [["Menyelesaikannya hingga tuntas karena itu tanggung jawab Anda",5],
+  ["Pulang tepat waktu dan melanjutkannya besok pagi",2],
+  ["Meminta rekan lain menyelesaikannya",3],
+  ["Menyelesaikannya sebagian lalu pulang",4],
+  ["Mengabaikannya karena bukan jam kerja lagi",1]],
+ "Profesionalisme: tanggung jawab atas pekerjaan mendesak tidak berhenti di jam pulang."],
+["Warga penyandang disabilitas datang mengurus layanan dan tampak kesulitan. Anda akan…",
+ [["Menyambutnya, menawarkan bantuan, dan mendampinginya selama proses layanan",5],
+  ["Memintanya menunggu sampai ada pendamping dari keluarganya",2],
+  ["Melayaninya seperti warga lain tanpa perlakuan khusus",3],
+  ["Mengarahkannya ke loket khusus yang tersedia bila ada",4],
+  ["Meminta petugas keamanan menanganinya",1]],
+ "Pelayanan inklusif: proaktif membantu warga disabilitas mendapatkan layanan yang setara."],
+["Anda menyadari ada kesalahan pada laporan yang sudah Anda kirim ke atasan. Anda akan…",
+ [["Segera mengakui kesalahan, menyampaikan koreksinya, dan memastikan tidak terulang",5],
+  ["Diam saja berharap atasan tidak menyadarinya",1],
+  ["Memperbaikinya diam-diam tanpa memberi tahu atasan",3],
+  ["Menunggu atasan bertanya baru mengaku",2],
+  ["Mengakui kesalahan dan meminta maaf tanpa membawa koreksi",4]],
+ "Integritas dan profesionalisme: akui, perbaiki, dan cegah terulang."],
+["Seseorang mengajak Anda bergabung dengan kelompok yang mengajarkan kebencian terhadap kelompok lain. Anda akan…",
+ [["Menolak ajakan itu dan tidak ikut menyebarkan paham tersebut",5],
+  ["Mendengarkan dulu ajarannya sebelum memutuskan",2],
+  ["Bergabung sekadar untuk tahu isinya",1],
+  ["Menolak dan mengingatkan orang lain agar waspada",4],
+  ["Mengabaikan ajakan itu tanpa sikap apa pun",3]],
+ "Anti-radikalisme: tolak paham yang memecah persatuan dan mengancam NKRI."],
+["Unit kerja lain meminta bantuan data dari unit Anda, padahal itu bukan tugas pokok Anda. Anda akan…",
+ [["Membantu sebatas kewenangan dan mengoordinasikannya dengan atasan",5],
+  ["Menolak karena bukan tugas Anda",2],
+  ["Membantu penuh tanpa memberi tahu atasan",3],
+  ["Meminta mereka mengajukan surat resmi dulu baru dibantu",4],
+  ["Mengabaikan permintaan tersebut",1]],
+ "Jejaring kerja: kolaborasi antarunit dengan tetap mengikuti jalur koordinasi."],
+["Anda ditawari pekerjaan sampingan yang berhubungan dengan pihak yang Anda awasi di kantor. Anda akan…",
+ [["Menolaknya karena menimbulkan konflik kepentingan",5],
+  ["Menerimanya selama di luar jam kerja",2],
+  ["Menerimanya tapi tidak memberi tahu siapa pun",1],
+  ["Meminta izin atasan sebelum memutuskan",4],
+  ["Menerimanya dengan syarat tidak mengganggu tugas kantor",3]],
+ "Profesionalisme: hindari konflik kepentingan yang merusak integritas jabatan."],
+["Rekan Anda meminta kata sandi akun sistem kantor Anda karena akunnya terkunci. Anda akan…",
+ [["Menolak membagikan kata sandi dan menyarankannya menghubungi admin sistem",5],
+  ["Memberikannya karena ia rekan satu tim",1],
+  ["Memberikannya dengan syarat segera diganti setelah dipakai",2],
+  ["Meminjamkan akun Anda tapi mengawasi penggunaannya",3],
+  ["Menolak dan membantunya mengurus reset kata sandi",4]],
+ "Keamanan TIK: kata sandi bersifat pribadi dan tidak boleh dibagikan kepada siapa pun."],
+["Jadwal rapat tim berbenturan dengan waktu ibadah salah satu rekan. Anda sebagai penanggung jawab rapat akan…",
+ [["Menyesuaikan jadwal rapat agar semua dapat hadir tanpa mengorbankan ibadah",5],
+  ["Tetap melanjutkan rapat dan membiarkan rekan itu menyusul",3],
+  ["Meminta rekan itu mengalah demi kepentingan tim",1],
+  ["Merekam rapat agar rekan itu bisa menontonnya nanti",4],
+  ["Membatalkan rapat tanpa jadwal pengganti",2]],
+ "Sosial budaya: menghormati waktu ibadah rekan adalah wujud toleransi di tempat kerja."],
+["Berkas pemohon layanan ternyata kurang satu dokumen. Sikap Anda…",
+ [["Menjelaskan dokumen yang kurang dan memberi tahu cara serta batas waktu melengkapinya",5],
+  ["Menolak berkasnya dan memintanya antre ulang dari awal",2],
+  ["Menerima berkasnya dan memproses tanpa dokumen itu",1],
+  ["Memintanya melengkapi dokumen hari itu juga",3],
+  ["Memberi catatan tertulis tentang kekurangan berkasnya",4]],
+ "Pelayanan prima: beri penjelasan jelas dan kesempatan melengkapi, bukan sekadar menolak."],
+["Anda dipindahkan ke bidang tugas baru yang sama sekali belum Anda kuasai. Sikap Anda…",
+ [["Menerimanya sebagai tantangan dan giat mempelajari bidang baru tersebut",5],
+  ["Menolak karena tidak sesuai latar belakang pendidikan",1],
+  ["Menerima tapi bekerja seadanya",2],
+  ["Meminta waktu belajar dan bimbingan dari senior di bidang itu",4],
+  ["Menerima sambil mengajukan permohonan pindah kembali",3]],
+ "Profesionalisme: siap ditempatkan di mana pun dan terus mengembangkan kompetensi."]
+];
+
+/* ================================================================
+   State & koneksi (PeerJS cloud signalling, data P2P langsung)
+   Host = wasit: menyimpan soal + kunci, menghitung poin.
+   ================================================================ */
+var PEER_PREFIX = "cpns-battle-v1-";
+var MAX_PLAYERS = 6;
+var AVATARS = ["🦁","🐯","🐼","🦊","🐸","🐵","🦉","🐙"];
+var EMOTES = ["🔥","😂","😱","💪","👏","🤯"];
+
+var mode = "home";            // home | host | guest | solo
+var myName = "", myEmoji = AVATARS[0];
+var roomCode = "";
+var peer = null, hostConn = null, conns = {};
+var connecting = false, connectTimer = null, createAttempts = 0;
+var H = null;                 // state host/solo
+var view = null;              // view terakhir yang dirender
+var myChoice = null, renderedQ = -1, renderedPhase = "";
+var localDeadline = 0, tickTimer = null;
+var soundOn = true, audioCtx = null;
+
+function sfx(kind){
+  if(!soundOn) return;
+  try{
+    if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if(audioCtx.state === "suspended") audioCtx.resume();
+    var notes = { click:[660], join:[523,784], correct:[659,880], wrong:[220,165], win:[523,659,784,1046], tick:[990] }[kind] || [660];
+    notes.forEach(function(f,i){
+      var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = "sine"; o.frequency.value = f;
+      g.gain.setValueAtTime(0.12, audioCtx.currentTime + i*0.11);
+      g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + i*0.11 + 0.16);
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(audioCtx.currentTime + i*0.11); o.stop(audioCtx.currentTime + i*0.11 + 0.18);
+    });
+  }catch(e){}
+}
+$("soundBtn").addEventListener("click", function(){
+  soundOn = !soundOn;
+  $("soundBtn").textContent = soundOn ? "🔊" : "🔇";
+  if(soundOn) sfx("click");
+});
+
+/* ---------- Home UI ---------- */
+AVATARS.forEach(function(a,i){
+  var b = document.createElement("button");
+  b.textContent = a; b.setAttribute("aria-label","Avatar " + a);
+  if(i===0) b.classList.add("sel");
+  b.addEventListener("click", function(){
+    myEmoji = a;
+    Array.prototype.forEach.call($("avatarRow").children, function(x){ x.classList.remove("sel"); });
+    b.classList.add("sel"); sfx("click");
+  });
+  $("avatarRow").appendChild(b);
+});
+EMOTES.forEach(function(e){
+  var b = document.createElement("button");
+  b.textContent = e; b.setAttribute("aria-label","Kirim emote " + e);
+  b.addEventListener("click", function(){ sendEmote(e); });
+  $("emoteRow").appendChild(b);
+});
+
+function showError(msg){ var b=$("errBox"); b.textContent=msg; b.classList.add("show"); }
+function clearError(){ $("errBox").classList.remove("show"); }
+function setBusy(msg){
+  var n=$("busyNote"); n.textContent=msg||""; n.classList.toggle("show",!!msg);
+  $("createBtn").disabled = !!msg; $("joinBtn").disabled = !!msg; $("soloBtn").disabled = !!msg;
+}
+function readIdentity(){
+  myName = $("nameInput").value.trim().slice(0,14);
+  if(!myName){ showError("Isi nama kamu dulu ya, biar lawanmu tahu lagi battle sama siapa."); $("nameInput").focus(); return false; }
+  clearError(); return true;
+}
+function peerUnavailable(){ return typeof Peer === "undefined"; }
+function makeCode(){
+  var chars = "ABCDEFGHJKMNPQRSTUVWXYZ23456789", s = "";
+  for(var i=0;i<6;i++) s += chars[Math.floor(Math.random()*chars.length)];
+  return s;
+}
+
+/* ---------- Host engine ---------- */
+function freshStats(){ return { twkR:0, twkT:0, tiuR:0, tiuT:0, tkpSum:0, tkpT:0 }; }
+function hostInit(solo){
+  H = {
+    solo: !!solo,
+    players: [{ key:"host", name:myName, emoji:myEmoji, score:0, streak:0, connected:true, stats:freshStats() }],
+    settings: { cat:"campuran", count:10, time:20 },
+    phase: "lobby", questions: [], qIndex: 0, answers: {}, deadline: 0, timer: null,
+    status: solo ? "Atur soalmu, lalu mulai latihan." : "Menunggu teman bergabung… kirim kode room di atas ke mereka."
+  };
+}
+function pickQuestions(){
+  var count = H.settings.count, cat = H.settings.cat, picked = [];
+  function take(pool, label, n){
+    shuffle(pool).slice(0,n).forEach(function(q){
+      if(label === "TKP"){
+        var opts = shuffle(q[1]);
+        picked.push({ cat:"TKP", text:q[0], options:opts.map(function(o){return o[0];}),
+                      bobot:opts.map(function(o){return o[1];}), correct:-1, exp:q[2] });
+      } else {
+        var order = shuffle([0,1,2,3,4]);
+        picked.push({ cat:label, text:q[0], options:order.map(function(i){return q[1][i];}),
+                      correct:order.indexOf(q[2]), bobot:null, exp:q[3] });
+      }
+    });
+  }
+  if(cat === "campuran"){
+    var base = Math.floor(count/3), rem = count - base*3;
+    take(TWK,"TWK", base + (rem>0?1:0));
+    take(TIU,"TIU", base + (rem>1?1:0));
+    take(TKP,"TKP", base);
+    picked = shuffle(picked);
+  } else if(cat === "TWK") take(TWK,"TWK",count);
+  else if(cat === "TIU") take(TIU,"TIU",count);
+  else take(TKP,"TKP",count);
+  return picked;
+}
+function hostStart(){
+  if(!H || H.phase !== "lobby" && H.phase !== "final") return;
+  if(!H.solo && H.players.filter(function(p){return p.connected;}).length < 2){
+    H.status = "Minimal 2 pemain buat battle. Ajak temanmu gabung pakai kode room dulu ya.";
+    broadcast(); return;
+  }
+  H.players.forEach(function(p){ p.score=0; p.streak=0; p.stats=freshStats(); });
+  H.questions = pickQuestions();
+  H.qIndex = 0; H.answers = {};
+  H.phase = "countdown";
+  H.deadline = Date.now() + 3000;
+  H.status = "";
+  broadcast();
+  clearTimeout(H.timer);
+  H.timer = setTimeout(function(){ hostQuestion(); }, 3000);
+}
+function hostQuestion(){
+  H.phase = "question";
+  H.answers = {};
+  H.deadline = Date.now() + H.settings.time*1000;
+  H.status = "";
+  broadcast();
+  clearTimeout(H.timer);
+  H.timer = setTimeout(hostReveal, H.settings.time*1000);
+}
+function hostAnswer(idx, choice){
+  if(!H || H.phase !== "question") return;
+  if(H.answers[idx] !== undefined) return;
+  if(choice < 0 || choice > 4) return;
+  H.answers[idx] = { choice:choice, timeLeft: Math.max(0, H.deadline - Date.now()) };
+  broadcast();
+  var waiting = H.players.some(function(p,i){ return p.connected && H.answers[i] === undefined; });
+  if(!waiting){
+    clearTimeout(H.timer);
+    H.timer = setTimeout(hostReveal, 600);
+  }
+}
+function hostReveal(){
+  if(!H || H.phase !== "question") return;
+  var q = H.questions[H.qIndex], dur = H.settings.time*1000;
+  H.results = H.players.map(function(p,i){
+    var a = H.answers[i], points = 0, good = false;
+    if(q.cat === "TKP"){
+      p.stats.tkpT++;
+      if(a){ var b = q.bobot[a.choice]; p.stats.tkpSum += b; points = b*30; good = b >= 4;
+             if(b >= 4) points += Math.round(30 * a.timeLeft/dur); }
+    } else {
+      if(q.cat === "TWK") p.stats.twkT++; else p.stats.tiuT++;
+      if(a && a.choice === q.correct){
+        good = true;
+        if(q.cat === "TWK") p.stats.twkR++; else p.stats.tiuR++;
+        points = 100 + Math.round(100 * a.timeLeft/dur);
+      }
+    }
+    if(good){
+      p.streak++;
+      if(p.streak >= 2) points += Math.min(40, 10*(p.streak-1));
+    } else p.streak = 0;
+    p.score += points;
+    return { choice: a ? a.choice : -1, points: points, good: good };
+  });
+  H.phase = "reveal";
+  H.deadline = Date.now() + 9000;
+  broadcast();
+  clearTimeout(H.timer);
+  H.timer = setTimeout(hostNext, 9000);
+}
+function hostNext(){
+  if(!H || H.phase !== "reveal") return;
+  clearTimeout(H.timer);
+  if(H.qIndex + 1 >= H.questions.length){
+    H.phase = "final"; H.status = "";
+    broadcast();
+  } else {
+    H.qIndex++;
+    hostQuestion();
+  }
+}
+function hostToLobby(){
+  if(!H) return;
+  clearTimeout(H.timer);
+  H.phase = "lobby"; H.questions = []; H.answers = {};
+  H.status = H.solo ? "Atur soalmu, lalu mulai latihan lagi." : "Ronde selesai. Host bisa atur ulang lalu mulai battle berikutnya.";
+  broadcast();
+}
+function buildView(you){
+  var q = (H.phase === "question" || H.phase === "reveal") ? H.questions[H.qIndex] : null;
+  var v = {
+    phase: H.phase, solo: H.solo, you: you, roomCode: roomCode,
+    settings: H.settings, status: H.status,
+    players: H.players.map(function(p,i){
+      return { name:p.name, emoji:p.emoji, score:p.score, streak:p.streak,
+               connected:p.connected, answered: H.answers[i] !== undefined, stats:p.stats };
+    }),
+    qIndex: H.qIndex, qTotal: H.questions.length,
+    endsInMs: Math.max(0, H.deadline - Date.now()),
+    durationMs: H.phase === "countdown" ? 3000 : H.settings.time*1000
+  };
+  if(q){
+    v.question = { cat:q.cat, text:q.text, options:q.options };
+    if(H.phase === "reveal"){
+      v.reveal = { correct:q.correct, bobot:q.bobot, exp:q.exp, results:H.results };
+    }
+  }
+  return v;
+}
+function broadcast(){
+  if(!H) return;
+  H.players.forEach(function(p,i){
+    if(i === 0) return;
+    var c = conns[p.key];
+    if(c && c.open){ try{ c.send({ type:"view", view:buildView(i) }); }catch(e){} }
+  });
+  applyView(buildView(0));
+}
+function hostHandleHello(conn, data){
+  var name = String(data.name||"").trim().slice(0,14) || "Pemain";
+  var emoji = AVATARS.indexOf(data.emoji) >= 0 ? data.emoji : "🦁";
+  var existing = -1;
+  H.players.forEach(function(p,i){ if(i>0 && p.name.toLowerCase() === name.toLowerCase()) existing = i; });
+  if(existing > 0){
+    var old = conns[H.players[existing].key];
+    if(old && old !== conn){ try{ old.close(); }catch(e){} }
+    H.players[existing].key = conn.peer;
+    H.players[existing].emoji = emoji;
+    H.players[existing].connected = true;
+    conns[conn.peer] = conn;
+    H.status = name + " masuk lagi. Kursinya balik!";
+    broadcast(); sfx("join");
+    return;
+  }
+  if(H.phase !== "lobby"){
+    try{ conn.send({ type:"reject", reason:"Battle di room ini sudah mulai. Tunggu ronde berikutnya, lalu gabung lagi ya." }); }catch(e){}
+    setTimeout(function(){ try{ conn.close(); }catch(e){} }, 300);
+    return;
+  }
+  if(H.players.length >= MAX_PLAYERS){
+    try{ conn.send({ type:"reject", reason:"Room ini sudah penuh (maksimal " + MAX_PLAYERS + " pemain)." }); }catch(e){}
+    setTimeout(function(){ try{ conn.close(); }catch(e){} }, 300);
+    return;
+  }
+  H.players.push({ key:conn.peer, name:name, emoji:emoji, score:0, streak:0, connected:true, stats:freshStats() });
+  conns[conn.peer] = conn;
+  H.status = name + " bergabung! (" + H.players.length + "/" + MAX_PLAYERS + ")";
+  broadcast(); sfx("join");
+}
+function hostHandleDisconnect(peerId){
+  if(!H) return;
+  var idx = -1;
+  H.players.forEach(function(p,i){ if(p.key === peerId) idx = i; });
+  if(idx <= 0) return;
+  delete conns[peerId];
+  if(H.phase === "lobby"){
+    var nm = H.players[idx].name;
+    H.players.splice(idx,1);
+    H.status = nm + " keluar room. (" + H.players.length + "/" + MAX_PLAYERS + ")";
+    broadcast();
+  } else {
+    H.players[idx].connected = false;
+    H.status = H.players[idx].name + " terputus… dia bisa masuk lagi pakai nama & kode yang sama.";
+    broadcast();
+    if(H.phase === "question"){
+      var waiting = H.players.some(function(p,i){ return p.connected && H.answers[i] === undefined; });
+      if(!waiting){ clearTimeout(H.timer); H.timer = setTimeout(hostReveal, 600); }
+    }
+  }
+}
+function hostRelayEmote(fromIdx, emoji){
+  var p = H.players[fromIdx]; if(!p) return;
+  H.players.forEach(function(pl,i){
+    if(i === 0) return;
+    var c = conns[pl.key];
+    if(c && c.open){ try{ c.send({ type:"emote", name:p.name, emoji:emoji }); }catch(e){} }
+  });
+  floatEmote(p.name, emoji);
+}
+
+/* ---------- Koneksi ---------- */
+function createRoom(){
+  if(connecting) return;
+  if(!readIdentity()) return;
+  if(peerUnavailable()){ showError("Modul koneksi online gagal dimuat. Cek internet kamu, lalu refresh halaman ini."); return; }
+  connecting = true; createAttempts = 0;
+  setBusy("Bikin room…");
+  attemptCreate();
+}
+function attemptCreate(){
+  createAttempts++;
+  roomCode = makeCode();
+  peer = new Peer(PEER_PREFIX + roomCode.toLowerCase());
+  var settled = false;
+  connectTimer = setTimeout(function(){
+    if(settled) return; settled = true;
+    failConnect("Koneksi ke server room timeout. Cek internet kamu, lalu coba lagi.");
+  }, 15000);
+  peer.on("open", function(){
+    if(settled) return; settled = true;
+    clearTimeout(connectTimer);
+    connecting = false; setBusy("");
+    mode = "host"; hostInit(false); broadcast(); sfx("join");
+  });
+  peer.on("connection", function(conn){
+    var greeted = false;
+    var helloTimer = setTimeout(function(){ if(!greeted){ try{ conn.close(); }catch(e){} } }, 10000);
+    conn.on("data", function(data){
+      if(!data) return;
+      if(data.type === "hello" && !greeted){
+        greeted = true; clearTimeout(helloTimer);
+        hostHandleHello(conn, data);
+      } else if(data.type === "answer"){
+        var idx = H ? H.players.findIndex(function(p){ return p.key === conn.peer; }) : -1;
+        if(idx > 0) hostAnswer(idx, data.choice);
+      } else if(data.type === "emote"){
+        var i2 = H ? H.players.findIndex(function(p){ return p.key === conn.peer; }) : -1;
+        if(i2 > 0 && EMOTES.indexOf(data.emoji) >= 0) hostRelayEmote(i2, data.emoji);
+      } else if(data.type === "leave"){
+        try{ conn.close(); }catch(e){}
+        hostHandleDisconnect(conn.peer);
+      }
+    });
+    conn.on("close", function(){ clearTimeout(helloTimer); hostHandleDisconnect(conn.peer); });
+    conn.on("error", function(){ hostHandleDisconnect(conn.peer); });
+  });
+  peer.on("error", function(err){
+    if(settled){
+      if(err && (err.type==="network" || err.type==="server-error" || err.type==="socket-error")){
+        try{ peer.reconnect(); }catch(e){}
+      }
+      return;
+    }
+    if(err && err.type === "unavailable-id" && createAttempts < 6){
+      settled = true; clearTimeout(connectTimer);
+      try{ peer.destroy(); }catch(e){}
+      attemptCreate(); return;
+    }
+    settled = true; clearTimeout(connectTimer);
+    failConnect("Gagal bikin room (" + (err && err.type ? err.type : "koneksi") + "). Cek internet kamu, lalu coba lagi.");
+  });
+}
+function joinRoom(){
+  if(connecting) return;
+  if(!readIdentity()) return;
+  var code = $("codeInput").value.replace(/[^a-zA-Z0-9]/g,"").toUpperCase();
+  if(code.length !== 6){ showError("Kode room itu 6 karakter, contoh: K7QX2M. Cek lagi kode dari temanmu."); $("codeInput").focus(); return; }
+  if(peerUnavailable()){ showError("Modul koneksi online gagal dimuat. Cek internet kamu, lalu refresh halaman ini."); return; }
+  connecting = true; roomCode = code;
+  setBusy("Nyambung ke room " + code + "…");
+  peer = new Peer();
+  var settled = false;
+  connectTimer = setTimeout(function(){
+    if(settled) return; settled = true;
+    failConnect("Nggak bisa nyambung ke room " + code + ". Pastikan host masih membuka halaman ini dan kodenya benar, lalu coba lagi.");
+  }, 15000);
+  peer.on("open", function(){
+    hostConn = peer.connect(PEER_PREFIX + code.toLowerCase(), { reliable:true });
+    hostConn.on("open", function(){
+      try{ hostConn.send({ type:"hello", name:myName, emoji:myEmoji }); }catch(e){}
+    });
+    hostConn.on("data", function(data){
+      if(!data) return;
+      if(data.type === "view"){
+        if(!settled){
+          settled = true; clearTimeout(connectTimer);
+          connecting = false; setBusy(""); mode = "guest"; sfx("join");
+        }
+        applyView(data.view);
+      } else if(data.type === "emote"){
+        floatEmote(data.name, data.emoji);
+      } else if(data.type === "reject"){
+        if(!settled){ settled = true; clearTimeout(connectTimer); failConnect(data.reason || "Nggak bisa masuk room itu."); }
+      } else if(data.type === "roomClosed"){
+        resetToHome("Host keluar, room " + code + " ditutup. Minta host bikin room baru ya.");
+      }
+    });
+    hostConn.on("close", function(){
+      if(mode === "guest") resetToHome("Koneksi ke host putus. Kalau host masih main, masuk lagi pakai nama & kode yang sama — kursimu balik.");
+    });
+    hostConn.on("error", function(){});
+  });
+  peer.on("error", function(err){
+    if(settled){
+      if(err && (err.type==="network" || err.type==="server-error" || err.type==="socket-error")){
+        try{ peer.reconnect(); }catch(e){}
+      }
+      return;
+    }
+    settled = true; clearTimeout(connectTimer);
+    if(err && err.type === "peer-unavailable"){
+      failConnect("Room " + code + " nggak ketemu. Host-nya mungkin sudah keluar, atau kodenya salah ketik.");
+    } else {
+      failConnect("Gagal nyambung (" + (err && err.type ? err.type : "koneksi") + "). Cek internet kamu, lalu coba lagi.");
+    }
+  });
+}
+function failConnect(msg){
+  connecting = false; setBusy("");
+  if(peer){ try{ peer.destroy(); }catch(e){} peer = null; }
+  hostConn = null; mode = "home";
+  showError(msg);
+}
+function leaveRoom(){
+  if(mode === "host" && H){
+    H.players.forEach(function(p){
+      var c = conns[p.key];
+      if(c && c.open){ try{ c.send({ type:"roomClosed" }); }catch(e){} }
+    });
+  } else if(mode === "guest" && hostConn && hostConn.open){
+    try{ hostConn.send({ type:"leave" }); }catch(e){}
+  }
+  setTimeout(function(){ resetToHome(""); }, mode === "home" ? 0 : 250);
+}
+function resetToHome(msg){
+  if(connectTimer) clearTimeout(connectTimer);
+  if(H && H.timer) clearTimeout(H.timer);
+  if(peer){ try{ peer.destroy(); }catch(e){} }
+  peer = null; hostConn = null; conns = {}; H = null; view = null;
+  mode = "home"; connecting = false; setBusy("");
+  renderedQ = -1; renderedPhase = ""; myChoice = null;
+  showScreen("scrHome");
+  if(msg) showError(msg); else clearError();
+}
+function startSolo(){
+  if(connecting) return;
+  if(!readIdentity()) return;
+  mode = "solo"; roomCode = "";
+  hostInit(true); broadcast(); sfx("join");
+}
+
+/* ---------- Render ---------- */
+function showScreen(id){
+  ["scrHome","scrLobby","scrCountdown","scrGame","scrFinal"].forEach(function(s){
+    $(s).classList.toggle("hidden", s !== id);
+  });
+}
+function isController(){ return mode === "host" || mode === "solo"; }
+
+function applyView(v){
+  var prevPhase = view ? view.phase : "";
+  view = v;
+  localDeadline = Date.now() + v.endsInMs;
+  if(v.phase === "lobby") renderLobby(v);
+  else if(v.phase === "countdown"){ showScreen("scrCountdown"); startTick(); }
+  else if(v.phase === "question" || v.phase === "reveal") renderGame(v, prevPhase);
+  else if(v.phase === "final") renderFinal(v, prevPhase);
+}
+
+function renderLobby(v){
+  showScreen("scrLobby");
+  $("roomCodeCard").classList.toggle("hidden", v.solo);
+  $("roomCodeText").textContent = v.roomCode || "------";
+  $("lobbyPlayersTitle").textContent = v.solo ? "Latihan sendiri" :
+    "Pemain (" + v.players.length + "/" + MAX_PLAYERS + ")";
+  $("lobbyPlayers").innerHTML = v.players.map(function(p,i){
+    var tags = "";
+    if(i === 0 && !v.solo) tags += '<span class="tag">HOST</span>';
+    if(i === v.you) tags += '<span class="tag you">KAMU</span>';
+    return '<div class="prow' + (p.connected ? "" : " off") + '"><span class="ava">' + esc(p.emoji) +
+      '</span><span class="nm">' + esc(p.name) + '</span>' + tags + '</div>';
+  }).join("");
+  [["segCat", v.settings.cat],["segCount", String(v.settings.count)],["segTime", String(v.settings.time)]]
+  .forEach(function(pair){
+    Array.prototype.forEach.call($(pair[0]).children, function(b){
+      b.classList.toggle("sel", b.getAttribute("data-v") === pair[1]);
+      b.disabled = !isController();
+    });
+  });
+  var startBtn = $("startBtn");
+  if(isController()){
+    startBtn.classList.remove("hidden");
+    startBtn.textContent = v.solo ? "📚 MULAI LATIHAN" : "⚔️ MULAI BATTLE";
+    startBtn.disabled = !v.solo && v.players.filter(function(p){return p.connected;}).length < 2;
+  } else startBtn.classList.add("hidden");
+  $("lobbyNote").textContent = v.status ||
+    (isController() && !v.solo ? "Jangan tutup halaman ini selama battle — room-nya jalan dari HP host." :
+     !isController() ? "Menunggu host memulai battle…" : "");
+  $("leaveLobbyBtn").textContent = v.solo ? "← Kembali" : "← Keluar room";
+}
+
+function renderGame(v, prevPhase){
+  showScreen("scrGame");
+  var q = v.question;
+  $("qCount").textContent = "Soal " + (v.qIndex+1) + "/" + v.qTotal;
+  var badge = $("qCat");
+  badge.textContent = q.cat;
+  badge.className = "catbadge " + q.cat.toLowerCase();
+
+  $("scoreChips").innerHTML = v.players.map(function(p,i){
+    return '<span class="chip' + (i===v.you ? " me" : "") + (p.connected ? "" : " off") + '">' +
+      '<span class="ava">' + esc(p.emoji) + '</span>' + esc(p.name) +
+      ' <span class="pts">' + p.score + '</span>' +
+      (p.streak >= 2 ? ' <span class="streak">🔥×' + p.streak + '</span>' : '') +
+      (v.phase === "question" && p.answered ? ' <span class="done">✓</span>' : '') +
+      '</span>';
+  }).join("");
+
+  var newQuestion = renderedQ !== v.qIndex || prevPhase === "countdown" || prevPhase === "lobby";
+  if(newQuestion){
+    renderedQ = v.qIndex;
+    myChoice = null;
+    $("qText").textContent = q.text;
+    $("options").innerHTML = "";
+    q.options.forEach(function(opt, i){
+      var b = document.createElement("button");
+      b.className = "opt";
+      b.innerHTML = '<span class="letter">' + "ABCDE"[i] + '</span><span>' + esc(opt) + '</span>';
+      b.addEventListener("click", function(){ answer(i); });
+      $("options").appendChild(b);
+    });
+    $("explainBox").classList.add("hidden");
+    window.scrollTo(0,0);
+  }
+
+  var opts = $("options").children;
+  if(v.phase === "question"){
+    $("explainBox").classList.add("hidden");
+    Array.prototype.forEach.call(opts, function(b,i){
+      b.disabled = myChoice !== null;
+      b.classList.toggle("picked", myChoice === i);
+    });
+    var answeredCount = v.players.filter(function(p){ return p.answered; }).length;
+    var total = v.players.filter(function(p){ return p.connected; }).length;
+    $("statusLine").textContent = myChoice === null
+      ? (q.cat === "TKP" ? "Pilih jawaban yang paling tepat — bobot tertinggi dapat poin terbanyak." : "Jawab cepat, poin bonusnya lebih besar!")
+      : "Jawaban terkunci ✓ Menunggu pemain lain… (" + answeredCount + "/" + total + ")";
+    startTick();
+  } else if(v.phase === "reveal"){
+    stopTick();
+    $("timerBar").style.width = "0%";
+    $("timerNum").textContent = "0";
+    var r = v.reveal, mine = r.results[v.you];
+    Array.prototype.forEach.call(opts, function(b,i){
+      b.disabled = true;
+      b.classList.remove("picked","correct","wrong");
+      if(q.cat === "TKP"){
+        if(r.bobot[i] === 5) b.classList.add("correct");
+        else if(mine.choice === i && r.bobot[i] <= 2) b.classList.add("wrong");
+        else if(mine.choice === i) b.classList.add("picked");
+        if(!b.querySelector(".bobot")){
+          var s = document.createElement("span");
+          s.className = "bobot"; s.textContent = "bobot " + r.bobot[i];
+          b.appendChild(s);
+        }
+      } else {
+        if(i === r.correct) b.classList.add("correct");
+        else if(mine.choice === i) b.classList.add("wrong");
+      }
+    });
+    var verdict = $("verdict");
+    if(mine.choice < 0){ verdict.textContent = "⏰ Kehabisan waktu! +0 poin"; verdict.className = "verdict bad"; }
+    else if(mine.good){ verdict.textContent = "✅ Mantap! +" + mine.points + " poin"; verdict.className = "verdict good"; }
+    else if(q.cat === "TKP"){ verdict.textContent = "📝 Bobot " + r.bobot[mine.choice] + " — +" + mine.points + " poin"; verdict.className = "verdict bad"; }
+    else { verdict.textContent = "❌ Belum tepat. +0 poin"; verdict.className = "verdict bad"; }
+    if(prevPhase === "question") sfx(mine.good ? "correct" : "wrong");
+    $("explainText").innerHTML = "<b>Pembahasan:</b> " + esc(r.exp);
+    var order = v.players.map(function(p,i){ return i; })
+      .sort(function(a,b){ return v.players[b].score - v.players[a].score; });
+    $("gains").innerHTML = order.map(function(i){
+      var p = v.players[i], res = r.results[i];
+      return '<div class="gainrow"><span class="ava">' + esc(p.emoji) + '</span><span class="nm">' +
+        esc(p.name) + (i===v.you ? " (kamu)" : "") + '</span><span>' + p.score +
+        '</span><span class="gp' + (res.points ? "" : " zero") + '">+' + res.points + '</span></div>';
+    }).join("");
+    $("explainBox").classList.remove("hidden");
+    var nextBtn = $("nextBtn");
+    if(isController()){
+      nextBtn.classList.remove("hidden");
+      nextBtn.textContent = v.qIndex + 1 >= v.qTotal ? "Lihat hasil akhir 🏆" : "Soal berikutnya →";
+    } else nextBtn.classList.add("hidden");
+    $("statusLine").textContent = v.qIndex + 1 >= v.qTotal ? "" : "Soal berikutnya sebentar lagi…";
+  }
+  $("emoteRow").classList.toggle("hidden", v.solo);
+}
+
+function renderFinal(v, prevPhase){
+  showScreen("scrFinal");
+  stopTick();
+  var order = v.players.map(function(p,i){ return i; })
+    .sort(function(a,b){ return v.players[b].score - v.players[a].score; });
+  var winner = v.players[order[0]];
+  $("winnerLine").textContent = v.solo
+    ? "Latihan selesai! Skor kamu " + winner.score + " poin 🎯"
+    : winner.emoji + " " + winner.name + " menang battle ini! 🏆";
+  if(prevPhase !== "final") sfx("win");
+
+  var podOrder = order.length >= 3 ? [order[1], order[0], order[2]]
+               : order.length === 2 ? [order[1], order[0]] : [order[0]];
+  var medals = ["🥇","🥈","🥉"];
+  $("podium").innerHTML = v.solo ? "" : podOrder.map(function(i){
+    var rank = order.indexOf(i), p = v.players[i];
+    return '<div class="pod p' + (rank+1) + '"><div class="ava">' + esc(p.emoji) + '</div>' +
+      '<div class="nm">' + esc(p.name) + '</div><div class="pts">' + p.score + ' poin</div>' +
+      '<div class="block">' + medals[rank] + '</div></div>';
+  }).join("");
+
+  $("finalRows").innerHTML = order.map(function(i,rank){
+    var p = v.players[i], s = p.stats, stats = "";
+    if(s.twkT) stats += '<span class="stat">TWK ' + s.twkR + '/' + s.twkT + ' benar</span>';
+    if(s.tiuT) stats += '<span class="stat">TIU ' + s.tiuR + '/' + s.tiuT + ' benar</span>';
+    if(s.tkpT) stats += '<span class="stat">TKP rata-rata bobot ' + (s.tkpSum/s.tkpT).toFixed(1) + '/5</span>';
+    return '<div class="frow"><div class="head"><span class="ava">' + esc(p.emoji) + '</span>' +
+      '<span class="nm">' + (v.solo ? "" : "#" + (rank+1) + " ") + esc(p.name) + (i===v.you && !v.solo ? " (kamu)" : "") + '</span>' +
+      '<span class="pts">' + p.score + ' poin</span></div>' +
+      (stats ? '<div class="stats">' + stats + '</div>' : '') + '</div>';
+  }).join("");
+
+  if(isController()){
+    $("rematchBtn").classList.remove("hidden");
+    $("rematchBtn").textContent = v.solo ? "🔁 Latihan lagi" : "🔁 Main lagi";
+    $("rematchNote").classList.add("hidden");
+  } else {
+    $("rematchBtn").classList.add("hidden");
+    $("rematchNote").classList.remove("hidden");
+  }
+  $("leaveFinalBtn").textContent = v.solo ? "← Kembali ke awal" : "← Keluar room";
+  window.scrollTo(0,0);
+}
+
+/* ---------- Timer tampilan ---------- */
+function startTick(){
+  stopTick();
+  var lastSec = -1;
+  function tick(){
+    if(!view) return;
+    var remain = Math.max(0, localDeadline - Date.now());
+    if(view.phase === "countdown"){
+      $("cdNum").textContent = Math.max(1, Math.ceil(remain/1000));
+    } else if(view.phase === "question"){
+      var pct = view.durationMs ? remain/view.durationMs*100 : 0;
+      var bar = $("timerBar");
+      bar.style.width = pct + "%";
+      bar.classList.toggle("low", remain <= 5000);
+      var sec = Math.ceil(remain/1000);
+      $("timerNum").textContent = sec;
+      if(sec <= 3 && sec > 0 && sec !== lastSec && myChoice === null) sfx("tick");
+      lastSec = sec;
+    }
+    if(remain > 0) tickTimer = setTimeout(tick, 100);
+  }
+  tick();
+}
+function stopTick(){ if(tickTimer) clearTimeout(tickTimer); tickTimer = null; }
+
+/* ---------- Aksi pemain ---------- */
+function answer(i){
+  if(!view || view.phase !== "question" || myChoice !== null) return;
+  myChoice = i;
+  sfx("click");
+  if(isController()) hostAnswer(0, i);
+  else if(hostConn && hostConn.open){
+    try{ hostConn.send({ type:"answer", choice:i }); }catch(e){}
+    renderGame(view, "question");
+  }
+}
+function sendEmote(e){
+  if(!view || view.solo) return;
+  sfx("click");
+  if(mode === "host") hostRelayEmote(0, e);
+  else if(hostConn && hostConn.open){
+    try{ hostConn.send({ type:"emote", emoji:e }); }catch(err){}
+  }
+}
+function floatEmote(name, emoji){
+  var d = document.createElement("div");
+  d.className = "emote-float";
+  d.style.left = (12 + Math.random()*70) + "vw";
+  d.innerHTML = esc(emoji) + "<small>" + esc(name) + "</small>";
+  document.body.appendChild(d);
+  setTimeout(function(){ d.remove(); }, 2300);
+}
+
+/* ---------- Kontrol ---------- */
+$("createBtn").addEventListener("click", createRoom);
+$("joinBtn").addEventListener("click", joinRoom);
+$("soloBtn").addEventListener("click", startSolo);
+$("codeInput").addEventListener("keydown", function(e){ if(e.key === "Enter") joinRoom(); });
+$("nameInput").addEventListener("keydown", function(e){ if(e.key === "Enter") createRoom(); });
+$("startBtn").addEventListener("click", function(){ if(isController()){ sfx("click"); hostStart(); } });
+$("nextBtn").addEventListener("click", function(){ if(isController()) hostNext(); });
+$("rematchBtn").addEventListener("click", function(){ if(isController()) hostToLobby(); });
+$("leaveLobbyBtn").addEventListener("click", leaveRoom);
+$("leaveGameBtn").addEventListener("click", leaveRoom);
+$("leaveFinalBtn").addEventListener("click", leaveRoom);
+$("copyBtn").addEventListener("click", function(){
+  var done = function(){ $("copyBtn").textContent = "✅ Kode tersalin!"; setTimeout(function(){ $("copyBtn").textContent = "📋 Salin kode"; }, 1800); };
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(roomCode).then(done, function(){});
+  }
+});
+[["segCat","cat"],["segCount","count"],["segTime","time"]].forEach(function(pair){
+  Array.prototype.forEach.call($(pair[0]).children, function(b){
+    b.addEventListener("click", function(){
+      if(!isController() || !H) return;
+      var val = b.getAttribute("data-v");
+      H.settings[pair[1]] = pair[1] === "cat" ? val : parseInt(val,10);
+      sfx("click");
+      broadcast();
+    });
+  });
+});
+window.addEventListener("beforeunload", function(){
+  if(mode === "host" && H){
+    H.players.forEach(function(p){
+      var c = conns[p.key];
+      if(c && c.open){ try{ c.send({ type:"roomClosed" }); }catch(e){} }
+    });
+  }
+});
+</script>
+</body>
+</html>
