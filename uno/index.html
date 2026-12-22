@@ -16,7 +16,7 @@
     --red:#e5342b; --yellow:#f7b500; --green:#2ea84f; --blue:#1f7ae0;
     --ink:#fff8ec; --muted:#b9d6c9;
     --panel:rgba(6,38,30,.72); --panel-line:rgba(255,248,236,.14);
-    --card-w:68px; --card-h:98px;
+    --card-w:80px; --card-h:115px;
   }
   html,body{ height:100%; }
   body{
@@ -67,7 +67,7 @@
   .score .who .nm{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .score .pts{ font-family:"Fredoka"; font-size:19px; font-weight:700; line-height:1.1; }
   .score .bar{ height:5px; border-radius:3px; background:rgba(255,255,255,.14); margin-top:5px; overflow:hidden; }
-  .score .bar i{ display:block; height:100%; border-radius:3px; transition:width .6s ease; }
+  .score .bar i{ display:block; height:100%; border-radius:3px; transition:width .95s ease; }
   .score.turn{ border-color:#ffd94d; box-shadow:0 0 0 2px rgba(255,217,77,.35), 0 0 18px rgba(255,217,77,.25); }
   .score.off{ opacity:.45; }
   .round-tag{ text-align:center; font-size:12px; font-weight:800; color:var(--muted); margin-top:7px; letter-spacing:.6px; }
@@ -77,7 +77,7 @@
   .opps.n1{ grid-template-columns:minmax(0,340px); justify-content:center; }
   .opps.n2{ grid-template-columns:1fr 1fr; }
   .opps.n3{ grid-template-columns:1fr 1fr 1fr; gap:8px; }
-  .opp{ background:var(--panel); border:1.5px solid var(--panel-line); border-radius:18px; padding:10px 12px 12px; position:relative; transition:box-shadow .3s,border-color .3s; min-width:0; }
+  .opp{ background:var(--panel); border:1.5px solid var(--panel-line); border-radius:18px; padding:10px 12px 12px; position:relative; transition:box-shadow .55s,border-color .55s; min-width:0; }
   .opps.n3 .opp{ padding:8px 8px 10px; border-radius:14px; }
   .opp.turn{ border-color:#ffd94d; box-shadow:0 0 0 2px rgba(255,217,77,.35), 0 0 22px rgba(255,217,77,.22); }
   .opp.off{ opacity:.5; }
@@ -85,7 +85,7 @@
   .avatar{ width:44px; height:44px; border-radius:50%; flex:none; display:grid; place-items:center; font-size:24px;
     border:2.5px solid rgba(255,255,255,.75); box-shadow:0 3px 8px rgba(0,0,0,.35); }
   .opps.n3 .avatar{ width:34px; height:34px; font-size:18px; }
-  .opp.turn .avatar{ animation:bob .7s ease-in-out infinite alternate; }
+  .opp.turn .avatar{ animation:bob 1.1s ease-in-out infinite alternate; }
   @keyframes bob{ from{ transform:translateY(0) rotate(-2deg);} to{ transform:translateY(-3px) rotate(2deg);} }
   .opp-name{ font-family:"Fredoka"; font-weight:600; font-size:16px; line-height:1.05; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .opps.n3 .opp-name{ font-size:13.5px; }
@@ -94,7 +94,7 @@
   .count-badge{ margin-left:auto; font-family:"Fredoka"; font-weight:700; font-size:15px; background:rgba(0,0,0,.35);
     border:1.5px solid var(--panel-line); padding:2px 10px; border-radius:999px; flex:none; }
   .opps.n3 .count-badge{ font-size:13px; padding:1px 7px; }
-  .count-badge.danger{ background:var(--red); border-color:#fff; animation:pulse .55s ease-in-out infinite alternate; }
+  .count-badge.danger{ background:var(--red); border-color:#fff; animation:pulse .85s ease-in-out infinite alternate; }
   @keyframes pulse{ from{ transform:scale(1);} to{ transform:scale(1.14);} }
   .fan{ display:flex; margin-top:9px; min-height:46px; align-items:flex-start; overflow:hidden; }
   .mini-back{ width:32px; height:46px; border-radius:6px; flex:none; margin-left:-14px; position:relative;
@@ -104,7 +104,7 @@
   .bubble{ position:absolute; left:50%; top:-14px; transform:translate(-50%,-100%) scale(.8); z-index:5;
     background:#fff; color:#17352b; font-weight:900; font-size:22px; padding:4px 14px; border-radius:14px;
     box-shadow:0 6px 16px rgba(0,0,0,.35); opacity:0; pointer-events:none; white-space:nowrap;
-    transition:opacity .18s, transform .18s; }
+    transition:opacity .32s, transform .32s; }
   .bubble::after{ content:""; position:absolute; left:50%; bottom:-6px; transform:translateX(-50%);
     border:7px solid transparent; border-top-color:#fff; border-bottom:0; }
   .bubble.show{ opacity:1; transform:translate(-50%,-100%) scale(1); }
@@ -116,30 +116,30 @@
   .draw-pile{ position:relative; background:none; border:0; padding:0; min-height:0; }
   .draw-pile .stack{ position:absolute; inset:0; transform:translate(4px,-4px); }
   .draw-pile .stack2{ transform:translate(8px,-8px); }
-  .draw-pile.ready{ animation:drawGlow 1s ease-in-out infinite alternate; border-radius:14px; }
+  .draw-pile.ready{ animation:drawGlow 1.5s ease-in-out infinite alternate; border-radius:14px; }
   @keyframes drawGlow{ from{ filter:drop-shadow(0 0 0 rgba(255,217,77,0)); } to{ filter:drop-shadow(0 0 14px rgba(255,217,77,.85)); } }
   .draw-count{ position:absolute; right:-9px; top:-9px; z-index:3; background:#fff; color:#17352b; font-family:"Fredoka";
     font-weight:700; font-size:13px; min-width:26px; height:26px; border-radius:999px; display:grid; place-items:center;
     box-shadow:0 3px 8px rgba(0,0,0,.4); padding:0 6px; }
   .dir-arrow{ position:absolute; left:50%; top:44%; transform:translate(-50%,-50%); font-size:118px; line-height:1;
-    color:rgba(255,255,255,.10); pointer-events:none; transition:transform .5s ease; font-family:"Fredoka"; font-weight:700; }
+    color:rgba(255,255,255,.10); pointer-events:none; transition:transform .85s ease; font-family:"Fredoka"; font-weight:700; }
   .dir-arrow.flip{ transform:translate(-50%,-50%) scaleX(-1); }
   .color-now{ display:flex; align-items:center; gap:8px; margin-top:14px; background:var(--panel);
     border:1.5px solid var(--panel-line); border-radius:999px; padding:5px 14px 5px 8px; font-weight:900; font-size:13px; }
   .color-dot{ width:20px; height:20px; border-radius:50%; border:2.5px solid #fff; box-shadow:0 2px 6px rgba(0,0,0,.4); transition:background .3s; }
-  .status{ min-height:26px; text-align:center; font-weight:900; font-size:15.5px; margin-top:10px; padding:0 6px; }
+  .status{ min-height:34px; text-align:center; font-weight:900; font-size:17px; line-height:1.35; text-shadow:0 2px 8px rgba(0,0,0,.35); margin-top:10px; padding:0 6px; }
 
   /* ---------- cards ---------- */
   .card{ width:var(--card-w); height:var(--card-h); border-radius:11px; position:relative; flex:none; overflow:hidden;
     border:3px solid #fff; box-shadow:0 5px 12px rgba(0,0,0,.42); color:#fff; user-select:none; }
-  .card.big{ --card-w:84px; --card-h:121px; border-radius:14px; }
+  .card.big{ --card-w:98px; --card-h:141px; border-radius:14px; }
   .card .oval{ position:absolute; inset:9% 7%; border-radius:50%; transform:rotate(-24deg); background:rgba(255,255,255,.96); }
   .card .face{ position:absolute; inset:0; display:grid; place-items:center; font-family:"Fredoka"; font-weight:700;
-    font-size:40px; text-shadow:2.5px 2.5px 0 rgba(0,0,0,.28); z-index:2; }
-  .card.big .face{ font-size:50px; }
-  .card .corner{ position:absolute; font-family:"Fredoka"; font-weight:700; font-size:15px; z-index:2;
+    font-size:50px; text-shadow:3px 3px 0 rgba(0,0,0,.28); z-index:2; }
+  .card.big .face{ font-size:62px; }
+  .card .corner{ position:absolute; font-family:"Fredoka"; font-weight:700; font-size:19px; z-index:2;
     text-shadow:1.5px 1.5px 0 rgba(0,0,0,.3); line-height:1; }
-  .card.big .corner{ font-size:18px; }
+  .card.big .corner{ font-size:23px; }
   .card .corner.tl{ top:5px; left:7px; }
   .card .corner.br{ bottom:5px; right:7px; transform:rotate(180deg); }
   .card.c-red{ background:linear-gradient(150deg,#f04438,var(--red) 55%,#c2231b); }
@@ -152,17 +152,17 @@
   .card.c-blue .face,.card.c-blue .corner{ color:var(--blue); }
   .card.c-wild{ background:linear-gradient(150deg,#2b2b2b,#111); }
   .card.c-wild .oval{ background:conic-gradient(var(--red) 0 25%, var(--blue) 0 50%, var(--green) 0 75%, var(--yellow) 0); }
-  .card.c-wild .face{ color:#fff; font-size:19px; letter-spacing:0; transform:rotate(-14deg); }
-  .card.big.c-wild .face{ font-size:23px; }
+  .card.c-wild .face{ color:#fff; font-size:24px; letter-spacing:0; transform:rotate(-14deg); }
+  .card.big.c-wild .face{ font-size:29px; }
   .card.c-wild .corner{ color:#fff; }
   .card.back{ background:#141414; }
   .card.back .oval{ background:var(--red); }
-  .card.back .face{ color:#ffd94d; font-size:21px; letter-spacing:1px; transform:rotate(-14deg); text-shadow:2px 2px 0 rgba(0,0,0,.45); }
-  .card.big.back .face{ font-size:26px; }
+  .card.back .face{ color:#ffd94d; font-size:26px; letter-spacing:1px; transform:rotate(-14deg); text-shadow:2px 2px 0 rgba(0,0,0,.45); }
+  .card.big.back .face{ font-size:32px; }
   .discard-wrap{ position:relative; }
   .discard-wrap .under{ position:absolute; inset:0; transform:rotate(-9deg) translate(-5px,2px); opacity:.85; }
   .discard-wrap .top{ position:relative; transform:rotate(4deg); }
-  .pop{ animation:pop .32s cubic-bezier(.2,1.6,.4,1); }
+  .pop{ animation:pop .7s cubic-bezier(.2,1.6,.4,1); }
   @keyframes pop{ from{ transform:rotate(4deg) scale(.6);} to{ transform:rotate(4deg) scale(1);} }
 
   /* ---------- player hand ---------- */
@@ -174,7 +174,7 @@
   .uno-btn{ margin-left:auto; border:3px solid #fff; background:var(--red); color:#fff; font-family:"Fredoka";
     font-weight:700; font-size:17px; letter-spacing:1px; padding:7px 20px; border-radius:999px; min-height:44px;
     box-shadow:0 5px 0 #8f1710, 0 10px 20px rgba(0,0,0,.4); display:none; flex:none; }
-  .uno-btn.show{ display:block; animation:unoShake .32s ease-in-out infinite alternate; }
+  .uno-btn.show{ display:block; animation:unoShake .55s ease-in-out infinite alternate; }
   .uno-btn.catch{ background:var(--yellow); color:#5c3d00; box-shadow:0 5px 0 #a87300, 0 10px 20px rgba(0,0,0,.4); font-size:15px; }
   @keyframes unoShake{ from{ transform:rotate(-2.5deg) scale(1);} to{ transform:rotate(2.5deg) scale(1.07);} }
   .pass-btn{ margin-left:auto; border:2px solid #fff; background:#fff; color:#17352b; font-family:"Fredoka";
@@ -187,16 +187,17 @@
   .emote-btn{ width:42px; height:38px; border-radius:12px; border:1.5px solid var(--panel-line);
     background:var(--panel); font-size:19px; padding:0; }
   .emote-btn:active{ transform:scale(.9); }
-  .hand{ display:flex; justify-content:center; padding:20px 2px 8px; min-height:calc(var(--card-h) + 30px); }
-  .hand .card{ margin-left:var(--overlap,0px); transition:transform .18s ease, filter .18s ease; padding:0; }
+  .hand{ display:flex; justify-content:safe center; padding:24px 4px 10px; min-height:calc(var(--card-h) + 36px); overflow-x:auto; overflow-y:hidden; scrollbar-width:none; -webkit-overflow-scrolling:touch; }
+  .hand::-webkit-scrollbar{ display:none; }
+  .hand .card{ margin-left:var(--overlap,0px); transition:transform .38s ease, filter .38s ease; padding:0; }
   .hand .card:first-child{ margin-left:0; }
-  .hand .card.playable{ transform:translateY(-16px); box-shadow:0 12px 20px rgba(0,0,0,.5), 0 0 0 2.5px #ffd94d, 0 0 18px rgba(255,217,77,.55); z-index:2; }
-  .hand .card.playable:hover{ transform:translateY(-26px) scale(1.05); }
+  .hand .card.playable{ transform:translateY(-20px); box-shadow:0 12px 20px rgba(0,0,0,.5), 0 0 0 2.5px #ffd94d, 0 0 18px rgba(255,217,77,.55); z-index:2; }
+  .hand .card.playable:hover{ transform:translateY(-30px) scale(1.06); }
   .hand .card.dim{ filter:saturate(.55) brightness(.72); }
   .hand .card:active{ transform:translateY(-10px) scale(.97); }
   .hint{ text-align:center; font-size:12.5px; font-weight:800; color:var(--muted); min-height:18px; }
 
-  .fly{ position:fixed; z-index:60; pointer-events:none; margin:0 !important; transition:transform .42s cubic-bezier(.3,.7,.3,1), opacity .42s; }
+  .fly{ position:fixed; z-index:60; pointer-events:none; margin:0 !important; transition:transform .9s cubic-bezier(.3,.7,.3,1), opacity .9s; }
 
   /* ---------- overlays / lobby ---------- */
   .overlay{ position:fixed; inset:0; z-index:80; display:none; place-items:center; padding:14px;
@@ -204,7 +205,7 @@
   .overlay.show{ display:grid; }
   .sheet{ width:min(440px,100%); max-height:94dvh; overflow:auto; background:#fff; color:#1c2b36;
     border:3px solid #16303f; border-radius:22px; padding:20px 22px 22px; text-align:center;
-    box-shadow:0 8px 0 #16303f, 0 24px 60px rgba(10,40,70,.45); animation:sheetIn .35s cubic-bezier(.2,1.4,.4,1); }
+    box-shadow:0 8px 0 #16303f, 0 24px 60px rgba(10,40,70,.45); animation:sheetIn .55s cubic-bezier(.2,1.4,.4,1); }
   @keyframes sheetIn{ from{ transform:translateY(26px) scale(.94); opacity:0;} to{ transform:none; opacity:1;} }
   .sheet h1{ font-family:"Fredoka"; font-size:40px; margin:0; line-height:1; transform:rotate(-2deg); }
   .sheet h1 .uno-word{ background:var(--red); border:3px solid #fff; border-radius:12px; padding:0 12px 3px; box-shadow:0 4px 0 rgba(0,0,0,.35); }
@@ -344,17 +345,17 @@
   .card.c-teal .face,.card.c-teal .corner{ color:#0b8577; }
   .card.c-orange .face,.card.c-orange .corner{ color:#dd6f08; }
   .card.c-purple .face,.card.c-purple .corner{ color:#6d3fc4; }
-  .card .face.small{ font-size:19px; letter-spacing:0; }
-  .card.big .face.small{ font-size:23px; }
+  .card .face.small{ font-size:24px; letter-spacing:0; }
+  .card.big .face.small{ font-size:29px; }
   .mode-tag{ display:inline-block; background:#fff3d6; border:2px solid #f5a623; color:#8a5c00;
     font-family:"Fredoka"; font-weight:700; font-size:13px; border-radius:999px; padding:3px 14px; margin-top:4px; }
 
   @media (max-width:420px){
-    :root{ --card-w:62px; --card-h:90px; }
-    .card .face{ font-size:36px; }
-    .card.big{ --card-w:76px; --card-h:110px; }
-    .card.big .face{ font-size:45px; }
-    .piles{ gap:20px; }
+    :root{ --card-w:76px; --card-h:110px; }
+    .card .face{ font-size:47px; }
+    .card.big{ --card-w:92px; --card-h:133px; }
+    .card.big .face{ font-size:58px; }
+    .piles{ gap:18px; }
     .room-code-big{ font-size:42px; letter-spacing:7px; }
     .logo{ font-size:17px; }
     .logo small{ display:none; }
@@ -508,6 +509,7 @@
         <li>Bagikan <b>kode room</b> atau tap <b>🔗 Salin link invite</b> lalu kirim ke teman.</li>
         <li>Teman buka link yang sama, login, lalu gabung. Kalau semua sudah masuk, host tap <b>MULAI MAIN</b>.</li>
         <li>Giliranmu: tap kartu yang menyala. Nggak ada yang bisa dimainkan? Tap tumpukan <b>AMBIL</b>.</li>
+        <li>Tempo santai: habis ada yang main/ambil kartu, game <b>jeda sebentar</b> biar semua sempat lihat kartunya sebelum giliran lanjut.</li>
       </ol></div>
 
       <h3>🔒 Private vs 🌐 Public lobby</h3>
@@ -618,6 +620,8 @@ var myName = "", myEmoji = "😎", roomCode = "", myAccountId = "";
 var view = null;              // latest personalized view from host (host builds its own)
 var H = null;                 // authoritative state, host only
 var pendingAction = false;
+var paceUntil = 0; var paceTimer = null;
+var PACE_MS = 1250; // santai: jeda antar aksi biar sempat lihat kartu
 var pendingTimer = null;
 var lastEventSeq = 0;
 var localEmotes = {};         // playerIdx -> {emoji, until}
@@ -691,7 +695,7 @@ function saveHostState(){
   if(mode!=="host" || !H) return;
   try{
     var snap = JSON.parse(JSON.stringify(H, function(k,v){
-      return (k==="unoTimer" || k==="skipTimer") ? null : v;
+      return (k==="unoTimer" || k==="skipTimer" || k==="paceTimer") ? null : (k==="busyUntil" ? 0 : v);
     }));
     snap.players.forEach(function(pl){ pl.key = pl.isHost ? "host" : null; });
     lsSet(LS_HOST, { roomCode:roomCode, ts:Date.now(), state:snap });
@@ -873,7 +877,7 @@ function hostInit(mode){
     scores:[0], round:0, starter:0,
     deck:[], hands:[], discard:[], currentColor:null, dir:1, turn:0, turnSeq:0,
     side:"light", pendingDraw:0, eliminated:[],
-    drawn:null, pendingUno:null, unoTimer:null, skipTimer:null,
+    drawn:null, pendingUno:null, unoTimer:null, skipTimer:null, busyUntil:0, paceTimer:null,
     status:"Room dibuat. Nunggu teman masuk…",
     eventSeq:0, event:null, roundEnd:null, lastEmoteAt:{}
   };
@@ -894,6 +898,17 @@ function hostEvent(type, player, card){
   H.eventSeq++;
   H.event = { seq:H.eventSeq, type:type, player:player,
               card:card ? displayCard(card, H.side) : null };
+}
+function hostPacing(){ return !!(H && H.phase==="playing" && Date.now() < (H.busyUntil||0)); }
+function hostPace(ms){
+  if(!H) return;
+  H.busyUntil = Date.now() + (ms || PACE_MS);
+  if(H.paceTimer) clearTimeout(H.paceTimer);
+  H.paceTimer = setTimeout(function(){
+    if(!H) return;
+    H.busyUntil = 0; H.paceTimer = null;
+    if(H.phase==="playing") broadcast();
+  }, (ms || PACE_MS) + 30);
 }
 function hostDrawCards(p, n){
   var got = [];
@@ -949,7 +964,7 @@ function hostArmUno(p){
     if(w>=0){ hostEndRound(w); return; }
     if(!hostAlive(H.turn)) hostSetTurn(hostNext(H.turn,1));
     broadcast();
-  }, 4000);
+  }, 6500);
 }
 function hostSetTurn(idx){
   H.turn = idx;
@@ -973,7 +988,7 @@ function hostScheduleSkip(){
     if(w>=0){ hostEndRound(w); return; }
     hostSetTurn(hostNext(who,1));
     broadcast();
-  }, 6000);
+  }, 9000);
 }
 function hostStartMatch(){
   H.scores = H.players.map(function(){ return 0; });
@@ -1051,6 +1066,7 @@ function hostStartRound(){
              H.players[H.starter].name + " duluan.";
   hostEvent("deal", H.starter);
   hostSetTurn(H.starter);
+  hostPace(1000);
   broadcast();
 }
 function hostEndRound(winner){
@@ -1076,7 +1092,7 @@ function hostEndRound(winner){
   broadcast();
 }
 function hostPlayableIds(idx){
-  if(H.phase!=="playing" || H.turn!==idx || !hostAlive(idx)) return [];
+  if(H.phase!=="playing" || H.turn!==idx || !hostAlive(idx) || hostPacing()) return [];
   var top = hostTop();
   return H.hands[idx].filter(function(card){
     var f = faceOf(card, H.side);
@@ -1128,6 +1144,7 @@ function hostApplyAction(idx, action){
     return;
   }
   if(H.phase!=="playing" || !hostAlive(idx)) return;
+  if(hostPacing()) return; // jeda antar aksi: semua sempat lihat kartu terakhir
 
   if(action.type==="play"){
     if(H.turn!==idx) return;
@@ -1220,6 +1237,7 @@ function hostApplyAction(idx, action){
     if(H.hands[idx].length===1) hostArmUno(idx);
     else if(H.pendingUno && H.pendingUno.player===idx) hostClearUno();
     hostSetTurn(advance===0 ? idx : hostNext(idx, advance));
+    hostPace();
     broadcast();
     return;
   }
@@ -1235,6 +1253,7 @@ function hostApplyAction(idx, action){
       var wd = hostCheckElimination();
       if(wd>=0){ hostEndRound(wd); return; }
       hostSetTurn(hostNext(idx,1));
+      hostPace();
       broadcast();
       return;
     }
@@ -1245,6 +1264,7 @@ function hostApplyAction(idx, action){
       H.drawn = { player:idx, cardId:got.id };
       H.status = me.name + " ambil kartu — eh, bisa langsung dimainkan!";
       hostEvent("draw", idx);
+      hostPace(900);
       broadcast();
     } else {
       H.status = me.name + " ambil kartu, belum cocok. Lewat.";
@@ -1252,6 +1272,7 @@ function hostApplyAction(idx, action){
       var w2 = hostCheckElimination();
       if(w2>=0){ hostEndRound(w2); return; }
       hostSetTurn(hostNext(idx,1));
+      hostPace();
       broadcast();
     }
     return;
@@ -1263,6 +1284,7 @@ function hostApplyAction(idx, action){
     H.status = me.name + " lewat. Simpan kartunya buat nanti 🤫";
     hostEvent("pass", idx);
     hostSetTurn(hostNext(idx,1));
+    hostPace();
     broadcast();
     return;
   }
@@ -1288,7 +1310,8 @@ function viewFor(i){
     myHand:H.hands[i] ? H.hands[i].map(function(c){ return displayCard(c,H.side); }) : [],
     drawnCardId:(H.drawn && H.drawn.player===i) ? H.drawn.cardId : null,
     pendingUno:H.pendingUno ? { player:H.pendingUno.player } : null,
-    status:H.status, event:H.event, roundEnd:H.roundEnd
+    status:H.status, event:H.event, roundEnd:H.roundEnd,
+    paceMs:hostPacing() ? Math.max(0, H.busyUntil - Date.now()) : 0
   };
 }
 function broadcast(){
@@ -1509,7 +1532,7 @@ function attemptCreate(resume){
     mode = "host";
     if(resume){
       H = resume.state;
-      H.unoTimer = null; H.skipTimer = null;
+      H.unoTimer = null; H.skipTimer = null; H.paceTimer = null; H.busyUntil = 0;
       if(!MODES[H.mode]) H.mode = "express";
       if(H.visibility!=="public") H.visibility = "private";
       if(!Array.isArray(H.eliminated)) H.eliminated = H.players.map(function(){ return false; });
@@ -1758,11 +1781,11 @@ function resetToHome(msg){
   if(reconnectTimer){ clearTimeout(reconnectTimer); reconnectTimer = null; }
   if(heartbeatTimer){ clearInterval(heartbeatTimer); heartbeatTimer = null; }
   if(endOverlayTimer) clearTimeout(endOverlayTimer);
-  if(H){ hostClearUno(); if(H.skipTimer) clearTimeout(H.skipTimer); }
+  if(H){ hostClearUno(); if(H.skipTimer) clearTimeout(H.skipTimer); if(H.paceTimer) clearTimeout(H.paceTimer); }
   if(peer){ try{ peer.destroy(); }catch(e){} }
   peer = null; hostConn = null; conns = {};
   H = null; view = null; mode = "home"; roomCode = "";
-  connecting = false; pendingAction = false; lastEventSeq = 0; localEmotes = {};
+  connecting = false; pendingAction = false; paceUntil = 0; if(paceTimer) clearTimeout(paceTimer); lastEventSeq = 0; localEmotes = {};
   hideReconnect();
   setBusy("");
   $("endOverlay").classList.remove("show");
@@ -2020,6 +2043,7 @@ function sanitizeView(v){
   v.visibility = v.visibility==="public" ? "public" : "private";
   v.side = v.side==="dark" ? "dark" : "light";
   v.pendingDraw = cleanInt(v.pendingDraw, 0, 60);
+  v.paceMs = cleanInt(v.paceMs, 0, 5000);
   v.target = cleanInt(v.target, 50, 5000);
   v.playableIds = (Array.isArray(v.playableIds) ? v.playableIds.slice(0,56) : [])
     .map(function(x){ return cleanInt(x,0,100000); });
@@ -2079,9 +2103,18 @@ function sanitizeView(v){
   } else v.roundEnd = null;
   return v;
 }
+function isPacing(){ return Date.now() < paceUntil; }
 function applyView(v){
   v = sanitizeView(v);
   view = v;
+  paceUntil = v.paceMs > 0 ? Date.now() + v.paceMs : 0;
+  if(paceTimer) clearTimeout(paceTimer);
+  if(v.paceMs > 0){
+    paceTimer = setTimeout(function(){
+      paceUntil = 0;
+      if(view){ renderPiles(view); renderHand(); }
+    }, v.paceMs + 40);
+  }
   if(mode==="guest") saveSession("guest");
   roomCode = v.roomCode || roomCode;
   pendingAction = false;
@@ -2131,7 +2164,7 @@ function renderAll(){
           if(view && (view.phase==="roundEnd" || view.phase==="matchEnd")){
             $("endOverlay").classList.add("show");
           }
-        }, 1000);
+        }, 1900);
       }
     } else {
       $("endOverlay").classList.remove("show");
@@ -2244,7 +2277,7 @@ function renderPiles(v){
   var s2 = backEl(true); s2.classList.add("stack","stack2"); dp.appendChild(s2);
   var s1 = backEl(true); s1.classList.add("stack"); dp.appendChild(s1);
   dp.appendChild(backEl(true));
-  dp.classList.toggle("ready", !!(v && myTurn() && !pendingAction && (v.drawnCardId===null || v.pendingDraw>0)));
+  dp.classList.toggle("ready", !!(v && myTurn() && !pendingAction && !isPacing() && (v.drawnCardId===null || v.pendingDraw>0)));
 
   var dw = $("discardWrap");
   dw.innerHTML = "";
@@ -2286,7 +2319,7 @@ function renderHand(){
   var hand = $("hand");
   if(!view){ hand.innerHTML = ""; return; }
   hand.innerHTML = "";
-  var mine = myTurn() && !pendingAction;
+  var mine = myTurn() && !pendingAction && !isPacing();
   var anyPlayable = false;
   sortedHand(view.myHand).forEach(function(card){
     var base = cardEl(card, false);
@@ -2302,20 +2335,23 @@ function renderHand(){
     hand.appendChild(btn);
   });
   var n = view.myHand.length;
-  var cardW = window.innerWidth <= 420 ? 62 : 68;
-  var avail = Math.min(600, window.innerWidth - 28);
-  var overlap = 4;
+  var cardW = window.innerWidth <= 420 ? 76 : 80;
+  var avail = Math.min(612, window.innerWidth - 28);
+  var overlap = 6;
   if(n > 1){
-    var step = Math.min(cardW + 4, (avail - cardW) / (n - 1));
+    // keep at least ~42px of each card visible (corner number readable);
+    // a huge hand scrolls sideways instead of crushing cards smaller
+    var step = Math.max(42, Math.min(cardW + 6, (avail - cardW) / (n - 1)));
     overlap = Math.round(step - cardW);
   }
   hand.style.setProperty("--overlap", overlap + "px");
 
-  $("passBtn").classList.toggle("show", !!(myTurn() && view.drawnCardId!==null && !pendingAction));
+  $("passBtn").classList.toggle("show", !!(myTurn() && view.drawnCardId!==null && !pendingAction && !isPacing()));
   var hint = "";
   if(view.phase==="lobby") hint = "";
   else if(view.phase!=="playing") hint = "";
   else if(pendingAction) hint = "Mengirim…";
+  else if(isPacing()) hint = myTurn() ? "Sebentar… lihat kartu yang baru jalan dulu 👀" : "Sebentar… lihat kartu yang baru jalan 👀";
   else if(!myTurn()){
     var cur = view.players[view.turn];
     hint = cur.connected ? "Giliran " + cur.name + "…" : cur.name + " offline, gilirannya bakal dilewati…";
@@ -2406,7 +2442,7 @@ function renderEnd(){
 function playerSourceRect(idx){
   if(view && idx===view.myIndex){
     var h = $("hand").getBoundingClientRect();
-    return { left:h.left+h.width/2-34, top:h.top+14, width:68, height:98 };
+    return { left:h.left+h.width/2-38, top:h.top+18, width:76, height:110 };
   }
   var el = $("opp"+idx);
   return el ? el.getBoundingClientRect() : null;
@@ -2427,7 +2463,7 @@ function flyCard(fromRect, toRect, el){
       el.style.transform = "translate(" + dx + "px," + dy + "px) rotate(4deg) scale(" + scale + ")";
     });
   });
-  setTimeout(function(){ el.remove(); }, 460);
+  setTimeout(function(){ el.remove(); }, 980);
 }
 function discardRect(){
   var t = $("discardWrap").querySelector(".top");
@@ -2690,7 +2726,7 @@ $("roomChip").addEventListener("click", function(){ copyCode(this); });
 
 var pendingWildCardId = null;
 function onCardTap(card){
-  if(!myTurn() || pendingAction) return;
+  if(!myTurn() || pendingAction || isPacing()) return;
   if(!card.color){
     pendingWildCardId = card.id;
     var palette = paletteFor(view.mode, view.side);
@@ -2727,12 +2763,12 @@ $("cancelWildBtn").addEventListener("click", function(){
   pendingWildCardId = null;
 });
 $("drawPile").addEventListener("click", function(){
-  if(!myTurn() || pendingAction) return;
+  if(!myTurn() || pendingAction || isPacing()) return;
   if(view.drawnCardId!==null && view.pendingDraw===0) return;
   sendAction({ type:"draw" });
 });
 $("passBtn").addEventListener("click", function(){
-  if(!myTurn() || pendingAction || view.drawnCardId===null) return;
+  if(!myTurn() || pendingAction || isPacing() || view.drawnCardId===null) return;
   sendAction({ type:"pass" });
 });
 $("unoBtn").addEventListener("click", function(){
