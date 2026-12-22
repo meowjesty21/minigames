@@ -22,18 +22,29 @@
   body{
     margin:0; color:var(--ink); font-family:"Nunito",system-ui,sans-serif;
     background:
-      radial-gradient(120% 90% at 50% 0%, #177a5c 0%, #0d5c44 42%, #083d2d 78%, #062e22 100%);
+      radial-gradient(circle at 88% 9%, rgba(255,214,64,.95) 0 42px, rgba(255,214,64,.35) 43px 66px, transparent 67px),
+      repeating-conic-gradient(from -18deg at 50% -12%, rgba(255,255,255,.07) 0 7deg, transparent 7deg 16deg),
+      linear-gradient(180deg,#2e6fb7 0%,#4a90c9 34%,#7fb2d9 62%,#a8c8dd 100%);
+    background-attachment:fixed;
     overflow-x:hidden;
     padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
   }
-  body::before{
-    content:""; position:fixed; inset:0; pointer-events:none; opacity:.5;
-    background-image:radial-gradient(rgba(255,255,255,.05) 1px, transparent 1.4px);
-    background-size:22px 22px;
+  body::before, body::after{
+    content:""; position:fixed; pointer-events:none; z-index:0;
+    background:rgba(255,255,255,.55); border-radius:999px;
+    box-shadow:34px 8px 0 -6px rgba(255,255,255,.55), 68px 14px 0 -14px rgba(255,255,255,.45);
   }
+  body::before{ width:92px; height:34px; left:6%; top:11%; }
+  body::after{ width:76px; height:28px; right:10%; top:24%; opacity:.75; }
+  .island{ position:fixed; left:50%; top:16%; transform:translateX(-50%); width:min(980px,150vw); height:340px;
+    border-radius:50%; z-index:0; pointer-events:none;
+    background:radial-gradient(ellipse at 50% 42%, #57a639 0%, #3f8f2a 55%, #2f7020 78%, #5d4630 79%, #4a3826 100%);
+    box-shadow:inset 0 0 0 3px rgba(255,255,255,.25), 0 26px 50px rgba(20,50,80,.35); }
+  .island::after{ content:""; position:absolute; inset:22px 34px; border-radius:50%;
+    border:3px dotted rgba(255,255,255,.5); }
   button{ font-family:inherit; cursor:pointer; }
   button:disabled{ cursor:default; }
-  .wrap{ position:relative; max-width:640px; margin:0 auto; padding:10px 14px 18px; min-height:100dvh; display:flex; flex-direction:column; }
+  .wrap{ position:relative; z-index:1; max-width:640px; margin:0 auto; padding:10px 14px 18px; min-height:100dvh; display:flex; flex-direction:column; }
 
   /* ---------- top bar / scoreboard ---------- */
   .topbar{ display:flex; align-items:center; gap:8px; }
@@ -188,73 +199,73 @@
   .fly{ position:fixed; z-index:60; pointer-events:none; margin:0 !important; transition:transform .42s cubic-bezier(.3,.7,.3,1), opacity .42s; }
 
   /* ---------- overlays / lobby ---------- */
-  .overlay{ position:fixed; inset:0; z-index:80; display:none; place-items:center; padding:18px;
-    background:rgba(3,24,18,.66); backdrop-filter:blur(4px); }
+  .overlay{ position:fixed; inset:0; z-index:80; display:none; place-items:center; padding:14px;
+    background:rgba(23,58,92,.45); }
   .overlay.show{ display:grid; }
-  .sheet{ width:min(440px,100%); max-height:92dvh; overflow:auto; background:linear-gradient(170deg,#0e5f47,#083d2d);
-    border:2px solid rgba(255,255,255,.22); border-radius:24px; padding:24px 22px 22px; text-align:center;
-    box-shadow:0 24px 60px rgba(0,0,0,.55); animation:sheetIn .35s cubic-bezier(.2,1.4,.4,1); }
+  .sheet{ width:min(440px,100%); max-height:94dvh; overflow:auto; background:#fff; color:#1c2b36;
+    border:3px solid #16303f; border-radius:22px; padding:20px 22px 22px; text-align:center;
+    box-shadow:0 8px 0 #16303f, 0 24px 60px rgba(10,40,70,.45); animation:sheetIn .35s cubic-bezier(.2,1.4,.4,1); }
   @keyframes sheetIn{ from{ transform:translateY(26px) scale(.94); opacity:0;} to{ transform:none; opacity:1;} }
   .sheet h1{ font-family:"Fredoka"; font-size:40px; margin:0; line-height:1; transform:rotate(-2deg); }
   .sheet h1 .uno-word{ background:var(--red); border:3px solid #fff; border-radius:12px; padding:0 12px 3px; box-shadow:0 4px 0 rgba(0,0,0,.35); }
   .sheet h2{ font-family:"Fredoka"; font-size:28px; margin:0 0 4px; }
-  .sheet p{ color:#dff2e8; font-weight:700; font-size:14.5px; line-height:1.55; margin:10px 0; }
-  .rules{ text-align:left; background:rgba(0,0,0,.26); border:1.5px solid var(--panel-line); border-radius:16px;
-    padding:12px 16px; margin:14px 0; font-size:13.5px; font-weight:700; line-height:1.65; color:#dff2e8; }
-  .rules b{ color:#ffd94d; }
-  .big-btn{ border:3px solid #fff; background:var(--red); color:#fff; font-family:"Fredoka"; font-weight:700;
-    font-size:20px; letter-spacing:.5px; padding:12px 38px; border-radius:999px; min-height:56px; width:100%;
-    box-shadow:0 6px 0 #8f1710, 0 14px 26px rgba(0,0,0,.45); margin-top:8px; }
-  .big-btn:active{ transform:translateY(4px); box-shadow:0 2px 0 #8f1710; }
-  .big-btn:disabled{ opacity:.45; box-shadow:0 6px 0 rgba(0,0,0,.35); }
-  .big-btn.blue{ background:var(--blue); box-shadow:0 6px 0 #0f4d8f, 0 14px 26px rgba(0,0,0,.45); }
-  .ghost-btn{ border:2px solid rgba(255,255,255,.5); background:transparent; color:var(--ink); font-family:"Fredoka";
+  .sheet p{ color:#40566a; font-weight:700; font-size:14.5px; line-height:1.55; margin:10px 0; }
+  .rules{ text-align:left; background:#eef5fb; border:1.5px solid #d7e6f2; border-radius:16px;
+    padding:12px 16px; margin:14px 0; font-size:13.5px; font-weight:700; line-height:1.65; color:#33506a; }
+  .rules b{ color:#b97a00; }
+  .big-btn{ border:2.5px solid #16303f; background:linear-gradient(180deg,#ffc93c,#f5a623); color:#3a2a00; font-family:"Fredoka"; font-weight:700;
+    font-size:19px; letter-spacing:.3px; padding:12px 38px; border-radius:14px; min-height:56px; width:100%;
+    box-shadow:0 5px 0 #b97a00, 0 12px 22px rgba(120,80,0,.3); margin-top:8px; }
+  .big-btn:active{ transform:translateY(4px); box-shadow:0 1px 0 #b97a00; }
+  .big-btn:disabled{ opacity:.45; box-shadow:0 5px 0 rgba(0,0,0,.25); }
+  .big-btn.blue{ background:linear-gradient(180deg,#ffc93c,#f5a623); box-shadow:0 5px 0 #b97a00; }
+  .ghost-btn{ border:2px solid #c4d6e4; background:#f2f7fc; color:#33506a; font-family:"Fredoka";
     font-weight:600; font-size:15px; padding:10px 24px; border-radius:999px; min-height:48px; width:100%; margin-top:10px; }
 
-  .field-label{ text-align:left; font-size:12px; font-weight:900; letter-spacing:1px; color:var(--muted); margin:16px 2px 6px; }
-  .text-input{ width:100%; min-height:54px; border-radius:16px; border:2.5px solid rgba(255,255,255,.35);
-    background:rgba(0,0,0,.32); color:var(--ink); font-family:"Fredoka"; font-weight:600; font-size:19px;
-    padding:10px 16px; outline:none; }
-  .text-input:focus{ border-color:#ffd94d; }
-  .text-input::placeholder{ color:rgba(185,214,201,.55); }
+  .field-label{ text-align:left; font-size:13px; font-weight:900; letter-spacing:.2px; color:#1c2b36; margin:16px 2px 6px; }
+  .text-input{ width:100%; min-height:52px; border-radius:12px; border:2.5px solid #16303f;
+    background:#fff; color:#1c2b36; font-family:"Fredoka"; font-weight:600; font-size:18px;
+    padding:10px 14px; outline:none; }
+  .text-input:focus{ border-color:#f5a623; box-shadow:0 0 0 3px rgba(245,166,35,.3); }
+  .text-input::placeholder{ color:#93a9ba; letter-spacing:2px; }
   .code-input{ text-transform:uppercase; letter-spacing:6px; text-align:center; font-size:24px; }
   .emoji-row{ display:flex; gap:7px; justify-content:center; flex-wrap:wrap; }
-  .emoji-pick{ width:48px; height:48px; border-radius:50%; border:2.5px solid rgba(255,255,255,.35);
-    background:rgba(0,0,0,.28); font-size:24px; padding:0; }
-  .emoji-pick.sel{ border-color:#ffd94d; background:rgba(255,217,77,.22); transform:scale(1.12); }
-  .divider{ display:flex; align-items:center; gap:12px; margin:20px 0 2px; color:var(--muted);
-    font-size:12px; font-weight:900; letter-spacing:1.5px; }
-  .divider::before,.divider::after{ content:""; flex:1; height:1.5px; background:rgba(255,255,255,.2); }
+  .emoji-pick{ width:44px; height:44px; border-radius:50%; border:2.5px solid #d7e6f2;
+    background:#eef5fb; font-size:22px; padding:0; }
+  .emoji-pick.sel{ border-color:#f5a623; background:#fff3d6; transform:scale(1.12); }
+  .divider{ display:flex; align-items:center; gap:12px; margin:18px 0 2px; color:#7d97ab;
+    font-size:12px; font-weight:900; letter-spacing:1.2px; }
+  .divider::before,.divider::after{ content:""; flex:1; height:1.5px; background:#d7e6f2; }
   .join-row{ display:flex; gap:9px; }
   .join-row .text-input{ flex:1; min-width:0; }
-  .join-btn{ flex:none; border:3px solid #fff; background:var(--blue); color:#fff; font-family:"Fredoka";
-    font-weight:700; font-size:17px; padding:0 22px; border-radius:16px; min-height:54px;
-    box-shadow:0 5px 0 #0f4d8f; }
+  .join-btn{ flex:none; border:2.5px solid #16303f; background:linear-gradient(180deg,#ffc93c,#f5a623); color:#3a2a00; font-family:"Fredoka";
+    font-weight:700; font-size:16px; padding:0 20px; border-radius:12px; min-height:52px;
+    box-shadow:0 4px 0 #b97a00; }
   .join-btn:disabled{ opacity:.45; }
-  .err-box{ display:none; background:rgba(229,52,43,.18); border:1.5px solid rgba(255,120,110,.7);
-    color:#ffd9d5; font-weight:800; font-size:13.5px; border-radius:14px; padding:10px 14px; margin-top:14px; line-height:1.5; }
+  .err-box{ display:none; background:#fdecea; border:1.5px solid #f3b3ae;
+    color:#a02c22; font-weight:800; font-size:13.5px; border-radius:14px; padding:10px 14px; margin-top:14px; line-height:1.5; }
   .err-box.show{ display:block; }
-  .busy-note{ display:none; color:#ffd94d; font-weight:900; font-size:14px; margin-top:14px; }
+  .busy-note{ display:none; color:#b97a00; font-weight:900; font-size:14px; margin-top:14px; }
   .busy-note.show{ display:block; }
 
   .room-code-big{ font-family:"Fredoka"; font-weight:700; font-size:52px; letter-spacing:10px; margin:6px 0 2px;
-    color:#ffd94d; text-shadow:3px 3px 0 rgba(0,0,0,.35); padding-left:10px; }
-  .copy-btn{ border:2px solid #ffd94d; background:rgba(255,217,77,.14); color:#ffd94d; font-family:"Fredoka";
+    color:#16303f; text-shadow:3px 3px 0 #ffc93c; padding-left:10px; }
+  .copy-btn{ border:2px solid #f5a623; background:#fff3d6; color:#8a5c00; font-family:"Fredoka";
     font-weight:700; font-size:15px; padding:9px 22px; border-radius:999px; min-height:44px; }
   .seat-list{ text-align:left; margin:16px 0 4px; }
-  .seat{ display:flex; align-items:center; gap:11px; background:rgba(0,0,0,.26); border:1.5px solid var(--panel-line);
+  .seat{ display:flex; align-items:center; gap:11px; background:#eef5fb; border:1.5px solid #d7e6f2; color:#1c2b36;
     border-radius:16px; padding:9px 14px; margin-bottom:8px; font-weight:900; font-size:15px; }
   .seat .avatar{ width:40px; height:40px; font-size:21px; }
   .seat.empty{ opacity:.45; border-style:dashed; }
-  .seat .tag{ margin-left:auto; font-size:11px; font-weight:900; letter-spacing:.8px; color:#ffd94d;
-    border:1.5px solid rgba(255,217,77,.55); padding:2px 9px; border-radius:999px; }
-  .seat .tag.you{ color:#9fe8ff; border-color:rgba(159,232,255,.55); }
+  .seat .tag{ margin-left:auto; font-size:11px; font-weight:900; letter-spacing:.8px; color:#8a5c00;
+    border:1.5px solid #f5a623; padding:2px 9px; border-radius:999px; }
+  .seat .tag.you{ color:#155fae; border-color:#7db8ec; }
 
   .tally{ text-align:left; margin:14px 0 4px; }
-  .tally-row{ display:flex; align-items:center; gap:10px; background:rgba(0,0,0,.26); border:1.5px solid var(--panel-line);
+  .tally-row{ display:flex; align-items:center; gap:10px; background:#eef5fb; border:1.5px solid #d7e6f2; color:#1c2b36;
     border-radius:14px; padding:9px 13px; margin-bottom:8px; font-weight:900; font-size:14px; }
   .tally-row .mini-cards{ display:flex; margin-left:auto; }
-  .tally-row .gain{ font-family:"Fredoka"; font-size:18px; color:#ffd94d; min-width:64px; text-align:right; }
+  .tally-row .gain{ font-family:"Fredoka"; font-size:18px; color:#b97a00; min-width:64px; text-align:right; }
   .mini-card{ width:24px; height:35px; border-radius:5px; border:2px solid #fff; margin-left:-7px; display:grid;
     place-items:center; font-family:"Fredoka"; font-weight:700; font-size:12px; color:#fff; text-shadow:1px 1px 0 rgba(0,0,0,.35); }
   .mini-card:first-child{ margin-left:0; }
@@ -266,6 +277,56 @@
   .color-pick{ height:84px; border-radius:18px; border:3.5px solid #fff; color:#fff; font-family:"Fredoka";
     font-weight:700; font-size:19px; text-shadow:1.5px 1.5px 0 rgba(0,0,0,.3); box-shadow:0 6px 0 rgba(0,0,0,.35); }
   .color-pick:active{ transform:translateY(4px); box-shadow:0 2px 0 rgba(0,0,0,.35); }
+
+  /* profile / login / modes / reconnect (reference-style) */
+  .game-title{ font-family:"Fredoka"; font-weight:700; font-size:42px; letter-spacing:1px; color:#fff;
+    -webkit-text-stroke:2px #16303f; text-shadow:3px 3px 0 #16303f; line-height:1; margin:2px 0 12px; }
+  .game-title .uno-word{ color:#e5342b; -webkit-text-stroke:2px #16303f; }
+  .profile-row{ display:flex; align-items:center; gap:12px; background:#eef5fb; border-radius:16px;
+    padding:10px 14px; text-align:left; }
+  .profile-row .avatar{ width:52px; height:52px; font-size:28px; border-color:#f5a623; background:#fff3d6; }
+  .profile-meta{ min-width:0; flex:1; }
+  .profile-name{ font-weight:900; font-size:17px; color:#1c2b36; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .profile-links{ font-size:13px; font-weight:800; white-space:nowrap; }
+  .profile-links a{ color:#1f7ae0; text-decoration:underline; cursor:pointer; margin-right:12px; }
+  .login-state{ font-size:12px; font-weight:900; color:#2ea84f; white-space:nowrap; }
+  .login-state.off{ color:#93a9ba; }
+  .login-grid{ display:grid; grid-template-columns:1.35fr 1fr; gap:9px; }
+  .mode-grid{ display:grid; grid-template-columns:1fr 1fr; gap:9px; margin-top:6px; }
+  .mode-card{ border:2.5px solid #d7e6f2; background:#f2f7fc; border-radius:16px; padding:10px 11px;
+    text-align:left; color:#1c2b36; min-height:74px; }
+  .mode-card b{ font-family:"Fredoka"; font-size:16px; display:block; }
+  .mode-card span{ font-size:11.5px; font-weight:800; color:#5b7488; line-height:1.35; display:block; margin-top:2px; }
+  .mode-card.sel{ border-color:#16303f; background:#fff3d6; box-shadow:0 4px 0 #f5a623; }
+  .resume-box{ display:none; background:#e9f7ee; border:2px solid #8fd6a8; border-radius:16px;
+    padding:12px 14px; margin-top:14px; text-align:left; color:#1e4630; font-weight:800; font-size:13.5px; line-height:1.5; }
+  .resume-box.show{ display:block; }
+  .resume-box .row{ display:flex; gap:8px; margin-top:9px; }
+  .resume-box button{ flex:1; min-height:46px; border-radius:12px; font-family:"Fredoka"; font-weight:700; font-size:15px; }
+  .resume-go{ border:2.5px solid #16303f; background:linear-gradient(180deg,#ffc93c,#f5a623); color:#3a2a00; box-shadow:0 4px 0 #b97a00; }
+  .resume-drop{ border:2px solid #c4d6e4; background:#fff; color:#5b7488; }
+  .reconnect-bar{ position:fixed; left:50%; transform:translateX(-50%) translateY(-140%); top:12px; z-index:95;
+    width:min(440px,calc(100vw - 24px)); background:#16303f; color:#fff; border:2.5px solid #ffc93c;
+    border-radius:16px; padding:12px 16px; font-weight:900; font-size:14px; text-align:center;
+    box-shadow:0 14px 34px rgba(0,0,0,.4); transition:transform .35s ease; line-height:1.5; }
+  .reconnect-bar.show{ transform:translateX(-50%) translateY(0); }
+  .reconnect-bar small{ display:block; color:#bcd6ea; font-weight:800; }
+  .reconnect-bar button{ margin-top:8px; border:2px solid rgba(255,255,255,.6); background:transparent; color:#fff;
+    border-radius:999px; padding:6px 18px; font-family:"Fredoka"; font-weight:700; min-height:40px; }
+  .spin{ display:inline-block; animation:spin 1s linear infinite; }
+  @keyframes spin{ to{ transform:rotate(360deg); } }
+  .card.c-pink{ background:linear-gradient(150deg,#ff7eb0,#ec4a8a 55%,#c92f6d); }
+  .card.c-teal{ background:linear-gradient(150deg,#2fd4c4,#12a594 55%,#0b7c6e); }
+  .card.c-orange{ background:linear-gradient(150deg,#ffab4a,#f07d16 55%,#c95f06); }
+  .card.c-purple{ background:linear-gradient(150deg,#a678f0,#7c4dd6 55%,#5c34ad); }
+  .card.c-pink .face,.card.c-pink .corner{ color:#d63373; }
+  .card.c-teal .face,.card.c-teal .corner{ color:#0b8577; }
+  .card.c-orange .face,.card.c-orange .corner{ color:#dd6f08; }
+  .card.c-purple .face,.card.c-purple .corner{ color:#6d3fc4; }
+  .card .face.small{ font-size:19px; letter-spacing:0; }
+  .card.big .face.small{ font-size:23px; }
+  .mode-tag{ display:inline-block; background:#fff3d6; border:2px solid #f5a623; color:#8a5c00;
+    font-family:"Fredoka"; font-weight:700; font-size:13px; border-radius:999px; padding:3px 14px; margin-top:4px; }
 
   @media (max-width:420px){
     :root{ --card-w:62px; --card-h:90px; }
@@ -284,6 +345,8 @@
 </style>
 </head>
 <body>
+<div class="island" aria-hidden="true"></div>
+<div class="reconnect-bar" id="reconnectBar" role="status"></div>
 <div class="wrap">
   <div class="topbar">
     <div class="logo">UNO<small>EXPRESS</small></div>
@@ -339,35 +402,54 @@
 <div class="overlay show" id="homeOverlay">
   <div class="sheet">
     <div id="homeView">
-      <h1><span class="uno-word">UNO</span> Express</h1>
-      <p>Main lawan <b>orang beneran</b>, bukan bot. Buat room, kasih kodenya ke teman, mereka masuk dari HP masing-masing. 2–4 orang, duluan <b>250 poin</b> menang.</p>
+      <div class="game-title"><span class="uno-word">UNO!</span> Express</div>
 
-      <div class="field-label">NAMA KAMU</div>
-      <input class="text-input" id="nameInput" maxlength="14" placeholder="mis. Pais" autocomplete="off" />
-      <div class="field-label">PILIH AVATAR</div>
-      <div class="emoji-row" id="emojiRow"></div>
+      <div class="profile-row">
+        <span class="avatar" id="profileAvatar">😎</span>
+        <div class="profile-meta">
+          <div class="profile-name" id="profileName">Pemain</div>
+          <div class="profile-links"><a id="editProfileLink">Ubah profil</a><a id="soundLink">Suara</a></div>
+        </div>
+        <span class="login-state off" id="loginState">belum login</span>
+      </div>
 
-      <button class="big-btn" id="createBtn">🏠&nbsp; BUAT ROOM</button>
+      <div id="profileForm">
+        <div class="field-label">Login — nama + PIN (buat reconnect)</div>
+        <div class="login-grid">
+          <input class="text-input" id="nameInput" maxlength="14" placeholder="Nama kamu" autocomplete="username" />
+          <input class="text-input" id="pinInput" maxlength="6" inputmode="numeric" type="password" placeholder="PIN 4–6" autocomplete="current-password" aria-label="PIN 4 sampai 6 digit" />
+        </div>
+        <div class="field-label">Pilih avatar</div>
+        <div class="emoji-row" id="emojiRow"></div>
+        <p style="font-size:12.5px;margin:8px 0 0">🔐 Nama + PIN yang sama = kursi yang sama. Ketutup / internet putus? Buka lagi, login nama+PIN itu, kamu balik ke game yang sama — nggak ngulang dari awal.</p>
+      </div>
 
-      <div class="divider">ATAU MASUK ROOM TEMAN</div>
-      <div class="field-label">KODE ROOM DARI TEMAN</div>
+      <div class="resume-box" id="resumeBox"></div>
+
+      <div class="field-label">Mode permainan (host yang pilih)</div>
+      <div class="mode-grid" id="modeGrid"></div>
+
+      <button class="big-btn" id="createBtn">Buat room baru</button>
+
+      <div class="field-label">Punya kode room?</div>
       <div class="join-row">
         <input class="text-input code-input" id="codeInput" maxlength="6" placeholder="ABC123" autocomplete="off" autocapitalize="characters" />
-        <button class="join-btn" id="joinBtn">MASUK</button>
+        <button class="join-btn" id="joinBtn">Gabung</button>
       </div>
 
       <div class="busy-note" id="busyNote"></div>
       <div class="err-box" id="errBox"></div>
 
       <div class="rules">
-        👥 Temanmu buka <b>halaman ini juga</b> (link yang sama), isi nama, lalu masuk pakai kode room kamu.<br>
+        👥 Temanmu buka <b>halaman ini juga</b> (link yang sama), login nama+PIN, lalu gabung pakai kode room kamu. 2–4 orang.<br>
         🃏 Tiap orang cuma lihat <b>kartunya sendiri</b> di HP-nya.<br>
-        📱 Room jalan dari HP host — host jangan tutup halaman ini selama main.
+        🔄 Putus di tengah jalan? Game <b>nyambung lagi otomatis</b>. Host ketutup pun bisa buka lagi dan room-nya lanjut dari posisi terakhir.
       </div>
     </div>
 
     <div id="lobbyView" style="display:none">
       <h2 id="lobbyTitle">Room kamu</h2>
+      <div><span class="mode-tag" id="lobbyMode">Mode: Express</span></div>
       <p id="lobbySub">Kasih kode ini ke temanmu. Mereka buka halaman ini, isi nama, lalu masuk pakai kode:</p>
       <div class="room-code-big" id="roomCodeBig">------</div>
       <button class="copy-btn" id="copyCodeBtn">📋 Salin kode</button>
@@ -384,12 +466,13 @@
   <div class="sheet">
     <h2>Cara main 🃏</h2>
     <div class="rules">
-      🃏 Samakan <b>warna, angka, atau simbol</b> dengan kartu teratas. Dek 56 kartu, tangan 5 kartu.<br>
-      🚫 <b>Skip</b> · 🔁 <b>Reverse</b> balik arah (2 orang = skip) · <b>+1</b> ambil 1 &amp; skip · <b>Wild</b> pilih warna · <b>Wild +2</b> ambil 2 &amp; skip.<br>
-      🙌 Nggak bisa main? Tap tumpukan <b>AMBIL</b>. Kartu barunya bisa langsung dimainkan, atau lewat aja.<br>
-      📣 Sisa 1 kartu? Cepat tap <b>UNO!</b> sebelum ditangkap lawan — ketangkap/telat = ambil 2. Lihat lawan sisa 1 dan belum teriak? Tap <b>Tangkap!</b><br>
-      🏆 Menang ronde = poin dari kartu sisa lawan (angka = nilai, aksi 20, wild 50). Duluan <b>250 poin</b> juara.<br>
-      😂 Kirim emote buat ngejek lawan. Itu wajib secara moral.
+      🃏 <b>Express</b> — samakan warna/angka/simbol. Dek 56, tangan 5, duluan 250 poin. Skip · Reverse · +1 · Wild · Wild +2.<br>
+      🔄 <b>Flip</b> — kartu dua sisi! Sisi terang (merah/kuning/hijau/biru) vs sisi gelap (pink/teal/oranye/ungu). Kartu <b>Flip</b> membalik semua tangan. Sisi gelap lebih kejam: +5, Skip Semua, Wild Ambil Warna. Tangan 7, target 500.<br>
+      🌈 <b>Wild</b> — semua kartu wild! Tiap main, kamu pilih warna. Ada Tukar Tangan, Acak Tangan, +2 Target, +4. Tangan 7, target 1000.<br>
+      💀 <b>No Mercy</b> — +2/+4/+6/+10 bisa <b>ditumpuk</b> (stacking), Skip Semua, Buang Semua Warna, Roulette Warna, kartu 7 tukar tangan, 0 oper tangan. Pegang <b>25 kartu = tereliminasi!</b> Tangan 7, target 1000.<br>
+      🙌 Nggak bisa main? Tap tumpukan <b>AMBIL</b>. Kartu barunya bisa langsung dimainkan, atau lewat aja. Kena tumpukan +? Tap AMBIL buat ambil semuanya, atau tumpuk balik.<br>
+      📣 Sisa 1 kartu? Cepat tap <b>UNO!</b> sebelum ditangkap lawan — ketangkap/telat = ambil 2.<br>
+      🔐 <b>Login nama+PIN</b> yang sama buat balik ke kursi yang sama kalau ketutup / internet putus.
     </div>
     <button class="big-btn" id="closeRulesBtn">SIAP, GAS!</button>
   </div>
@@ -398,14 +481,9 @@
 <!-- color picker -->
 <div class="overlay" id="colorOverlay">
   <div class="sheet">
-    <h2>Pilih warna 🎨</h2>
-    <p>Wild dimainkan — warna apa yang lanjut?</p>
-    <div class="color-grid">
-      <button class="color-pick" data-color="red" style="background:var(--red)">MERAH</button>
-      <button class="color-pick" data-color="yellow" style="background:var(--yellow)">KUNING</button>
-      <button class="color-pick" data-color="green" style="background:var(--green)">HIJAU</button>
-      <button class="color-pick" data-color="blue" style="background:var(--blue)">BIRU</button>
-    </div>
+    <h2 id="colorTitle">Pilih warna 🎨</h2>
+    <p id="colorSub">Wild dimainkan — warna apa yang lanjut?</p>
+    <div class="color-grid" id="colorGrid"></div>
     <button class="ghost-btn" id="cancelWildBtn">Batal, pilih kartu lain</button>
   </div>
 </div>
@@ -420,9 +498,24 @@
 /* ============ Uno Express multiplayer: host-authoritative, peer-to-peer ============
    Host creates a room code; friends open this same page and join with the code.
    The host's device runs the game and sends each player only their own hand. */
-var COLORS = ["red","yellow","green","blue"];
-var COLOR_ID = { red:"Merah", yellow:"Kuning", green:"Hijau", blue:"Biru" };
-var COLOR_HEX = { red:"#e5342b", yellow:"#f7b500", green:"#2ea84f", blue:"#1f7ae0" };
+var COLORS = ["red","yellow","green","blue","pink","teal","orange","purple"];
+var LIGHT_COLORS = ["red","yellow","green","blue"];
+var DARK_COLORS = ["pink","teal","orange","purple"];
+var COLOR_ID = { red:"Merah", yellow:"Kuning", green:"Hijau", blue:"Biru",
+                 pink:"Pink", teal:"Teal", orange:"Oranye", purple:"Ungu" };
+var COLOR_HEX = { red:"#e5342b", yellow:"#f7b500", green:"#2ea84f", blue:"#1f7ae0",
+                  pink:"#ec4a8a", teal:"#12a594", orange:"#f07d16", purple:"#7c4dd6" };
+var MODES = {
+  express:{ label:"Express", icon:"⚡", hand:5, target:250,
+            desc:"Klasik cepat. Tangan 5, duluan 250 poin." },
+  flip:{ label:"Flip", icon:"🔄", hand:7, target:500,
+         desc:"Kartu dua sisi terang/gelap. Sisi gelap lebih kejam!" },
+  wild:{ label:"Wild", icon:"🌈", hand:7, target:1000,
+         desc:"Semua kartu wild — tiap main pilih warna." },
+  nomercy:{ label:"No Mercy", icon:"💀", hand:7, target:1000,
+            desc:"+6/+10 ditumpuk, 25 kartu = tereliminasi." }
+};
+var selectedMode = "express";
 var SEAT_BG = [
   "linear-gradient(150deg,#2f8ded,#155fae)",
   "linear-gradient(150deg,#f7b500,#dd9a00)",
@@ -430,7 +523,6 @@ var SEAT_BG = [
   "linear-gradient(150deg,#f04438,#c2231b)"
 ];
 var SEAT_BAR = ["#1f7ae0","#f7b500","#2ea84f","#e5342b"];
-var TARGET = 250;
 var EMOJI_CHOICES = ["😎","🐱","🤖","🦊","🐼","🔥","👑","🍜"];
 var EMOTES = ["😂","😤","🔥","👀","🫡","😱"];
 var PEER_PREFIX = "uno-express-";
@@ -439,7 +531,7 @@ var mode = "home";            // home | host | guest
 var peer = null;
 var hostConn = null;          // guest -> host connection
 var conns = {};               // host: peerId -> DataConnection
-var myName = "", myEmoji = "😎", roomCode = "";
+var myName = "", myEmoji = "😎", roomCode = "", myAccountId = "";
 var view = null;              // latest personalized view from host (host builds its own)
 var H = null;                 // authoritative state, host only
 var pendingAction = false;
@@ -458,6 +550,69 @@ function esc(s){ return String(s).replace(/[&<>"']/g, function(c){
   return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
 function pick(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
 function shuffle(a){ for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i];a[i]=a[j];a[j]=t; } return a; }
+/* ---------- login identity & session (reconnect) ----------
+   Login = nama + PIN. accountId is a hash of both, so the same
+   name+PIN on any phone reclaims the same seat from the host.
+   Session + host snapshot live on this device so an accidental
+   close / lost signal resumes instead of restarting. */
+var LS_PROFILE = "unoExpress.profile.v1";
+var LS_SESSION = "unoExpress.session.v1";
+var LS_HOST = "unoExpress.hostState.v1";
+var SESSION_MAX_AGE = 12 * 60 * 60 * 1000;
+function hashStr(str){
+  var h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+  for(var i=0;i<str.length;i++){
+    var ch = str.charCodeAt(i);
+    h1 = Math.imul(h1 ^ ch, 2654435761);
+    h2 = Math.imul(h2 ^ ch, 1597334677);
+  }
+  h1 = Math.imul(h1 ^ (h1>>>16), 2246822507) ^ Math.imul(h2 ^ (h2>>>13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2>>>16), 2246822507) ^ Math.imul(h1 ^ (h1>>>13), 3266489909);
+  return (h2>>>0).toString(16).padStart(8,"0") + (h1>>>0).toString(16).padStart(8,"0");
+}
+function accountIdFor(name, pin){
+  var h = "uno:" + name.trim().toLowerCase() + ":" + pin;
+  for(var i=0;i<20000;i++) h = hashStr(h + ":" + i);
+  return h;
+}
+/* Only a room-scoped token ever leaves this device, so a host
+   cannot replay it as a login in another room. */
+function roomToken(){
+  return hashStr(myAccountId + ":" + roomCode);
+}
+function lsGet(key){
+  try{ var v = localStorage.getItem(key); return v ? JSON.parse(v) : null; }catch(e){ return null; }
+}
+function lsSet(key, val){
+  try{ localStorage.setItem(key, JSON.stringify(val)); }catch(e){}
+}
+function lsDel(key){ try{ localStorage.removeItem(key); }catch(e){} }
+function saveProfile(){
+  lsSet(LS_PROFILE, { name:myName, emoji:myEmoji, accountId:myAccountId });
+}
+function saveSession(role){
+  if(!roomCode || !myAccountId) return;
+  lsSet(LS_SESSION, { role:role, roomCode:roomCode, name:myName, emoji:myEmoji,
+                      accountId:myAccountId, mode:(H && H.mode) || (view && view.mode) || selectedMode,
+                      ts:Date.now() });
+}
+function clearSession(){ lsDel(LS_SESSION); lsDel(LS_HOST); }
+function freshSession(){
+  var ses = lsGet(LS_SESSION);
+  if(!ses || !ses.roomCode || !ses.accountId) return null;
+  if(Date.now() - (ses.ts||0) > SESSION_MAX_AGE){ clearSession(); return null; }
+  return ses;
+}
+function saveHostState(){
+  if(mode!=="host" || !H) return;
+  try{
+    var snap = JSON.parse(JSON.stringify(H, function(k,v){
+      return (k==="unoTimer" || k==="skipTimer") ? null : v;
+    }));
+    snap.players.forEach(function(pl){ pl.key = pl.isHost ? "host" : null; });
+    lsSet(LS_HOST, { roomCode:roomCode, ts:Date.now(), state:snap });
+  }catch(e){}
+}
 function makeCode(){
   var chars = "ABCDEFGHJKMNPQRSTUVWXYZ23456789", out = "";
   for(var i=0;i<6;i++) out += chars[Math.floor(Math.random()*chars.length)];
@@ -492,39 +647,121 @@ function sfx(name){
 }
 
 /* ---------- deck & cards ---------- */
-function buildDeck(){
+var DRAW_KINDS = { draw1:1, wild2:2, draw2:2, draw4:4, draw5:5, draw6:6, draw10:10, revdraw4:4 };
+function face(color, value, kind, pts){
+  return { color:color, value:value, kind:kind, pts:pts };
+}
+function buildDeck(mode){
   var deck = [], id = 0;
-  COLORS.forEach(function(c){
-    for(var n=0;n<=9;n++) deck.push({id:id++, color:c, value:String(n), kind:"num", pts:n});
-    deck.push({id:id++, color:c, value:"skip",    kind:"skip",    pts:20});
-    deck.push({id:id++, color:c, value:"reverse", kind:"reverse", pts:20});
-    deck.push({id:id++, color:c, value:"draw1",   kind:"draw1",   pts:20});
+  function add(color, value, kind, pts, n){
+    for(var i=0;i<(n||1);i++) deck.push({ id:id++, color:color, value:value, kind:kind, pts:pts });
+  }
+  if(mode==="flip"){
+    var light = [], dark = [];
+    LIGHT_COLORS.forEach(function(c){
+      for(var n=1;n<=9;n++){ light.push(face(c,String(n),"num",n)); light.push(face(c,String(n),"num",n)); }
+      light.push(face(c,"draw1","draw1",20), face(c,"draw1","draw1",20));
+      light.push(face(c,"reverse","reverse",20), face(c,"reverse","reverse",20));
+      light.push(face(c,"skip","skip",20), face(c,"skip","skip",20));
+      light.push(face(c,"flip","flip",20), face(c,"flip","flip",20));
+    });
+    for(var a=0;a<4;a++) light.push(face(null,"wild","wild",40));
+    for(var b=0;b<4;b++) light.push(face(null,"wild2","wild2",50));
+    DARK_COLORS.forEach(function(c){
+      for(var n=1;n<=9;n++){ dark.push(face(c,String(n),"num",n)); dark.push(face(c,String(n),"num",n)); }
+      dark.push(face(c,"draw5","draw5",20), face(c,"draw5","draw5",20));
+      dark.push(face(c,"reverse","reverse",20), face(c,"reverse","reverse",20));
+      dark.push(face(c,"skipall","skipall",30), face(c,"skipall","skipall",30));
+      dark.push(face(c,"flip","flip",20), face(c,"flip","flip",20));
+    });
+    for(var d=0;d<4;d++) dark.push(face(null,"wild","wild",40));
+    for(var e=0;e<4;e++) dark.push(face(null,"drawcolor","drawcolor",50));
+    shuffle(dark);
+    light.forEach(function(f,i){
+      deck.push({ id:id++, light:f, dark:dark[i],
+                  color:f.color, value:f.value, kind:f.kind, pts:f.pts });
+    });
+    return shuffle(deck); // 112 double-sided
+  }
+  if(mode==="wild"){
+    for(var n=0;n<=9;n++) add(null, String(n), "wildnum", n, 4);
+    add(null,"wild","wild",40,8);
+    add(null,"skip","skip",20,12);
+    add(null,"reverse","reverse",20,12);
+    add(null,"draw2","draw2",20,12);
+    add(null,"draw4","draw4",50,8);
+    add(null,"swap","swap",30,8);
+    add(null,"shuffle","shuffle",40,4);
+    add(null,"target2","target2",30,8);
+    return shuffle(deck); // 112 all wild
+  }
+  if(mode==="nomercy"){
+    LIGHT_COLORS.forEach(function(c){
+      for(var n=0;n<=9;n++) add(c, String(n), "num", n, 2);
+      add(c,"skip","skip",20,2);
+      add(c,"reverse","reverse",20,2);
+      add(c,"draw2","draw2",20,2);
+      add(c,"discardall","discardall",20,2);
+    });
+    add(null,"wild","wild",40,6);
+    add(null,"draw4","draw4",50,4);
+    add(null,"draw6","draw6",50,4);
+    add(null,"draw10","draw10",50,4);
+    add(null,"revdraw4","revdraw4",50,4);
+    add(null,"skipall","skipall",30,4);
+    add(null,"roulette","roulette",50,4);
+    return shuffle(deck);
+  }
+  LIGHT_COLORS.forEach(function(c){
+    for(var n=0;n<=9;n++) add(c, String(n), "num", n);
+    add(c,"skip","skip",20);
+    add(c,"reverse","reverse",20);
+    add(c,"draw1","draw1",20);
   });
-  for(var i=0;i<2;i++) deck.push({id:id++, color:null, value:"wild",  kind:"wild",  pts:50});
-  for(var j=0;j<2;j++) deck.push({id:id++, color:null, value:"wild2", kind:"wild2", pts:50});
-  return shuffle(deck); // 56 cards
+  add(null,"wild","wild",50,2);
+  add(null,"wild2","wild2",50,2);
+  return shuffle(deck); // 56 express
+}
+/* The face that counts right now (Flip: light or dark side). */
+function faceOf(card, side){
+  if(card && card.light && card.dark) return side==="dark" ? card.dark : card.light;
+  return card;
+}
+function displayCard(card, side){
+  var f = faceOf(card, side);
+  return { id:card.id, color:f.color, value:f.value, kind:f.kind, pts:f.pts };
+}
+function paletteFor(mode, side){
+  if(mode==="flip" && side==="dark") return DARK_COLORS;
+  return LIGHT_COLORS;
 }
 function faceText(card){
-  if(card.kind==="skip") return "⊘";
-  if(card.kind==="reverse") return "⇄";
-  if(card.kind==="draw1") return "+1";
-  if(card.kind==="wild") return "WILD";
-  if(card.kind==="wild2") return "+2";
-  return card.value;
+  var map = { skip:"⊘", reverse:"⇄", draw1:"+1", wild:"WILD", wild2:"+2",
+              draw2:"+2", draw4:"+4", draw5:"+5", draw6:"+6", draw10:"+10",
+              flip:"FLIP", skipall:"⊘⊘", drawcolor:"🎨+", roulette:"🎡",
+              discardall:"🗑", swap:"⇄👥", shuffle:"🔀", target2:"🎯+2",
+              revdraw4:"⇄+4" };
+  return map[card.kind] || card.value;
 }
+var KIND_ID = { skip:"Skip", reverse:"Reverse", draw1:"Ambil 1", draw2:"Ambil 2",
+  draw4:"Ambil 4", draw5:"Ambil 5", draw6:"Ambil 6", draw10:"Ambil 10",
+  flip:"Flip", skipall:"Skip Semua", discardall:"Buang Semua Warna",
+  wild:"Wild", wild2:"Wild Ambil 2", drawcolor:"Wild Ambil Warna",
+  roulette:"Roulette Warna", swap:"Tukar Tangan", shuffle:"Acak Tangan",
+  target2:"Ambil 2 Target", revdraw4:"Reverse Ambil 4", wildnum:"Wild" };
 function cardLabel(card){
-  if(card.kind==="wild") return "Wild";
-  if(card.kind==="wild2") return "Wild Draw 2";
-  var names = { skip:"Skip", reverse:"Reverse", draw1:"Draw 1" };
-  return COLOR_ID[card.color] + " " + (names[card.kind] || card.value);
+  var name = KIND_ID[card.kind] || card.value;
+  if(card.kind==="wildnum") return "Wild " + card.value;
+  return card.color ? COLOR_ID[card.color] + " " + name : name;
 }
 function cardEl(card, big){
   var d = document.createElement("div");
   d.className = "card " + (big ? "big " : "") + (card.color ? "c-"+card.color : "c-wild");
   var f = faceText(card);
   var corner = card.kind==="wild" ? "★" : f;
+  var small = f.length > 2 ? " small" : "";
   d.innerHTML = '<span class="oval"></span><span class="corner tl">'+esc(corner)+'</span>'+
-                '<span class="face">'+esc(f)+'</span><span class="corner br">'+esc(corner)+'</span>';
+                '<span class="face'+small+'">'+esc(f)+'</span><span class="corner br">'+esc(corner)+'</span>';
   d.setAttribute("aria-label", cardLabel(card));
   return d;
 }
@@ -543,25 +780,35 @@ function isPlayable(card, top, currentColor){
 /* ================================================================
    HOST: authoritative game state
    ================================================================ */
-function hostInit(){
+function hostInit(mode){
   H = {
+    mode: MODES[mode] ? mode : "express",
     phase:"lobby",
-    players:[{ key:"host", name:myName, emoji:myEmoji, connected:true, isHost:true }],
+    players:[{ key:"host", accountId:roomToken(), name:myName, emoji:myEmoji, connected:true, isHost:true }],
     scores:[0], round:0, starter:0,
     deck:[], hands:[], discard:[], currentColor:null, dir:1, turn:0, turnSeq:0,
+    side:"light", pendingDraw:0, eliminated:[],
     drawn:null, pendingUno:null, unoTimer:null, skipTimer:null,
     status:"Room dibuat. Nunggu teman masuk…",
     eventSeq:0, event:null, roundEnd:null, lastEmoteAt:{}
   };
 }
-function hostTop(){ return H.discard[H.discard.length-1]; }
+function hostTopCard(){ return H.discard[H.discard.length-1]; }
+function hostTop(){ var t = hostTopCard(); return t ? displayCard(t, H.side) : null; }
+function hostAlive(i){ return !H.eliminated[i]; }
+function hostAliveCount(){ return H.players.filter(function(_,i){ return hostAlive(i); }).length; }
 function hostNext(from, steps){
-  var n = H.players.length;
-  return ((from + H.dir*(steps||1)) % n + n) % n;
+  var n = H.players.length, idx = from, left = steps||1, guard = 0;
+  while(left > 0 && guard++ < 40){
+    idx = ((idx + H.dir) % n + n) % n;
+    if(hostAlive(idx)) left--;
+  }
+  return idx;
 }
 function hostEvent(type, player, card){
   H.eventSeq++;
-  H.event = { seq:H.eventSeq, type:type, player:player, card:card || null };
+  H.event = { seq:H.eventSeq, type:type, player:player,
+              card:card ? displayCard(card, H.side) : null };
 }
 function hostDrawCards(p, n){
   var got = [];
@@ -578,6 +825,26 @@ function hostDrawCards(p, n){
   if(H.pendingUno && H.pendingUno.player===p && H.hands[p].length!==1) hostClearUno();
   return got;
 }
+/* No Mercy: 25+ cards = eliminated. Returns winner index if match/round decided. */
+function hostCheckElimination(){
+  if(H.mode!=="nomercy" || H.phase!=="playing") return -1;
+  var changed = false;
+  H.players.forEach(function(pl,i){
+    if(hostAlive(i) && H.hands[i].length >= 25){
+      H.eliminated[i] = true;
+      changed = true;
+      H.status = "💀 " + pl.name + " pegang " + H.hands[i].length + " kartu — TERELIMINASI (No Mercy)!";
+      hostEvent("hit", i);
+      if(H.pendingUno && H.pendingUno.player===i) hostClearUno();
+    }
+  });
+  if(!changed) return -1;
+  if(hostAliveCount()===1){
+    var winner = H.players.findIndex(function(_,i){ return hostAlive(i); });
+    return winner;
+  }
+  return -2;
+}
 function hostClearUno(){
   if(H.unoTimer) clearTimeout(H.unoTimer);
   H.unoTimer = null; H.pendingUno = null;
@@ -593,6 +860,9 @@ function hostArmUno(p){
     hostDrawCards(target, 2);
     H.status = H.players[target].name + " telat teriak UNO! Ambil 2 kartu 😅";
     hostEvent("penalty", target);
+    var w = hostCheckElimination();
+    if(w>=0){ hostEndRound(w); return; }
+    if(!hostAlive(H.turn)) hostSetTurn(hostNext(H.turn,1));
     broadcast();
   }, 4000);
 }
@@ -609,12 +879,16 @@ function hostScheduleSkip(){
   H.skipTimer = setTimeout(function(){
     if(!H || H.phase!=="playing" || H.turnSeq!==seq || H.turn!==who) return;
     if(H.players[who].connected) return;
+    /* offline turn: take any pending stack, then pass — game never stalls */
+    if(H.pendingDraw>0){ hostDrawCards(who, H.pendingDraw); H.pendingDraw = 0; }
     H.drawn = null;
-    H.status = H.players[who].name + " lagi offline, gilirannya dilewati.";
+    H.status = H.players[who].name + " lagi offline, gilirannya dilewati. Dia bisa reconnect pakai login yang sama.";
     hostEvent("skip", who);
+    var w = hostCheckElimination();
+    if(w>=0){ hostEndRound(w); return; }
     hostSetTurn(hostNext(who,1));
     broadcast();
-  }, 1800);
+  }, 6000);
 }
 function hostStartMatch(){
   H.scores = H.players.map(function(){ return 0; });
@@ -622,7 +896,6 @@ function hostStartMatch(){
   hostStartRound();
 }
 function hostStartRound(){
-  // between rounds, drop players who left for good
   if(H.round > 0){
     var keep = [];
     H.players.forEach(function(p,i){ if(p.isHost || p.connected) keep.push(i); });
@@ -643,16 +916,25 @@ function hostStartRound(){
   H.round++;
   H.phase = "playing";
   H.roundEnd = null;
-  H.deck = buildDeck();
+  H.side = "light";
+  H.pendingDraw = 0;
+  H.eliminated = H.players.map(function(){ return false; });
+  H.deck = buildDeck(H.mode);
+  var handSize = MODES[H.mode].hand;
   H.hands = H.players.map(function(){ return []; });
-  for(var r=0;r<5;r++) for(var p=0;p<H.players.length;p++) H.hands[p].push(H.deck.pop());
-  var idx = H.deck.findIndex(function(c){ return c.kind==="num"; });
+  for(var r=0;r<handSize;r++) for(var p=0;p<H.players.length;p++) H.hands[p].push(H.deck.pop());
+  var idx = H.deck.findIndex(function(c){
+    var f = faceOf(c,"light");
+    return f.kind==="num" || f.kind==="wildnum";
+  });
   var first = H.deck.splice(idx,1)[0];
   H.discard = [first];
-  H.currentColor = first.color;
+  var ff = faceOf(first,"light");
+  H.currentColor = ff.color || "red";
   H.dir = 1;
   H.drawn = null;
-  H.status = "Ronde " + H.round + " mulai! " + H.players[H.starter].name + " duluan.";
+  H.status = "Ronde " + H.round + " · mode " + MODES[H.mode].label + " mulai! " +
+             H.players[H.starter].name + " duluan.";
   hostEvent("deal", H.starter);
   hostSetTurn(H.starter);
   broadcast();
@@ -660,21 +942,44 @@ function hostStartRound(){
 function hostEndRound(winner){
   hostClearUno();
   H.drawn = null;
+  H.pendingDraw = 0;
   var gained = 0, leftovers = [];
   H.players.forEach(function(pl,i){
     if(i===winner) return;
-    var pts = H.hands[i].reduce(function(s,c){ return s + c.pts; }, 0);
+    var pts = H.hands[i].reduce(function(sum,c){ return sum + faceOf(c,H.side).pts; }, 0);
     gained += pts;
-    leftovers.push({ player:i, cards:H.hands[i].slice(), pts:pts });
+    leftovers.push({ player:i,
+      cards:H.hands[i].map(function(c){ return displayCard(c,H.side); }), pts:pts });
   });
   H.scores[winner] += gained;
-  var matchOver = H.scores[winner] >= TARGET;
+  var matchOver = H.scores[winner] >= MODES[H.mode].target ||
+                  (H.mode==="nomercy" && hostAliveCount()<=1 && H.round>0 && H.eliminated.some(Boolean));
   H.phase = matchOver ? "matchEnd" : "roundEnd";
   H.roundEnd = { winner:winner, gained:gained, leftovers:leftovers, matchOver:matchOver };
   H.starter = (H.starter + 1) % H.players.length;
   H.status = H.players[winner].name + " menang " + (matchOver ? "match" : "ronde") + "! +" + gained + " poin 🏆";
   hostEvent("win", winner);
   broadcast();
+}
+function hostPlayableIds(idx){
+  if(H.phase!=="playing" || H.turn!==idx || !hostAlive(idx)) return [];
+  var top = hostTop();
+  return H.hands[idx].filter(function(card){
+    var f = faceOf(card, H.side);
+    if(H.pendingDraw>0) return !!DRAW_KINDS[f.kind];
+    if(H.drawn && (H.drawn.player!==idx || H.drawn.cardId!==card.id)) return false;
+    return isPlayable(f, top, H.currentColor);
+  }).map(function(c){ return c.id; });
+}
+function hostDrawUntilColor(victim, color){
+  var count = 0;
+  while(count < 30){
+    var got = hostDrawCards(victim,1)[0];
+    if(!got) break;
+    count++;
+    if(faceOf(got,H.side).color === color) break;
+  }
+  return count;
 }
 function hostApplyAction(idx, action){
   if(!H || !action || !H.players[idx]) return;
@@ -703,10 +1008,12 @@ function hostApplyAction(idx, action){
                  " lupa UNO — ambil 2 kartu 😂";
       hostEvent("catch", target);
     }
+    var wu = hostCheckElimination();
+    if(wu>=0){ hostEndRound(wu); return; }
     broadcast();
     return;
   }
-  if(H.phase!=="playing") return;
+  if(H.phase!=="playing" || !hostAlive(idx)) return;
 
   if(action.type==="play"){
     if(H.turn!==idx) return;
@@ -714,45 +1021,113 @@ function hostApplyAction(idx, action){
     var ci = hand.findIndex(function(c){ return c.id===action.cardId; });
     if(ci<0) return;
     var card = hand[ci];
-    if(!isPlayable(card, hostTop(), H.currentColor)) return;
-    if(H.drawn && (H.drawn.player!==idx || H.drawn.cardId!==card.id)) return;
-    if(!card.color && COLORS.indexOf(action.color)<0) return;
+    var f = faceOf(card, H.side);
+    if(hostPlayableIds(idx).indexOf(card.id) < 0) return;
+    var palette = paletteFor(H.mode, H.side);
+    if(!f.color && palette.indexOf(action.color)<0) return;
     hand.splice(ci,1);
     H.drawn = null;
     H.discard.push(card);
-    H.currentColor = card.color || action.color;
+    H.currentColor = f.color || action.color;
 
     var n = H.players.length;
     var victim = hostNext(idx,1);
     var advance = 1;
-    var msg = me.name + " main " + cardLabel(card) +
-              (!card.color ? " → " + COLOR_ID[H.currentColor] : "") + ".";
-    if(card.kind==="skip"){
+    var msg = me.name + " main " + cardLabel(f) +
+              (!f.color ? " → " + COLOR_ID[H.currentColor] : "") + ".";
+    var stacking = H.mode==="nomercy" && DRAW_KINDS[f.kind];
+
+    if(f.kind==="skip"){
       msg += " " + H.players[victim].name + " ke-skip! 🚫";
       advance = 2;
-    } else if(card.kind==="reverse"){
-      if(n===2){ msg += " Reverse! " + me.name + " main lagi 🔁"; advance = 2; }
+    } else if(f.kind==="skipall"){
+      msg += " SKIP SEMUA! " + me.name + " main lagi 😈";
+      advance = 0;
+    } else if(f.kind==="reverse"){
+      if(hostAliveCount()===2){ msg += " Reverse! " + me.name + " main lagi 🔁"; advance = 2; }
       else { H.dir *= -1; msg += " Arah balik! 🔁"; }
-    } else if(card.kind==="draw1" || card.kind==="wild2"){
-      var dn = card.kind==="draw1" ? 1 : 2;
+    } else if(f.kind==="flip"){
+      H.side = H.side==="light" ? "dark" : "light";
+      var flipped = faceOf(card, H.side);
+      if(flipped.color) H.currentColor = flipped.color;
+      else H.currentColor = paletteFor(H.mode,H.side)[LIGHT_COLORS.indexOf(H.currentColor)] || paletteFor(H.mode,H.side)[0];
+      msg += H.side==="dark" ? " FLIP! Sekarang sisi GELAP 🌑" : " FLIP! Balik ke sisi terang ☀️";
+    } else if(f.kind==="discardall"){
+      var thrown = [];
+      H.hands[idx] = H.hands[idx].filter(function(c){
+        if(faceOf(c,H.side).color===f.color){ thrown.push(c); return false; }
+        return true;
+      });
+      thrown.forEach(function(c){ H.discard.push(c); });
+      if(thrown.length) msg += " Sekalian buang " + thrown.length + " kartu " + COLOR_ID[f.color] + "! 🗑";
+    } else if(f.kind==="swap" || (H.mode==="nomercy" && f.kind==="num" && f.value==="7")){
+      var targetIdx = -1, fewest = 999;
+      H.players.forEach(function(pl,i){
+        if(i!==idx && hostAlive(i) && H.hands[i].length<fewest){ fewest = H.hands[i].length; targetIdx = i; }
+      });
+      if(targetIdx>=0){
+        var tmp = H.hands[idx]; H.hands[idx] = H.hands[targetIdx]; H.hands[targetIdx] = tmp;
+        msg += " Tukar tangan sama " + H.players[targetIdx].name + " (paling sedikit kartunya)! ⇄";
+      }
+    } else if(f.kind==="shuffle"){
+      var counts = H.hands.map(function(h){ return h.length; });
+      var all = shuffle([].concat.apply([], H.hands));
+      H.hands = counts.map(function(c){ return all.splice(0,c); });
+      msg += " Semua tangan diacak & dibagi ulang! 🔀";
+    } else if(H.mode==="nomercy" && f.kind==="num" && f.value==="0"){
+      var old = H.hands.slice();
+      H.players.forEach(function(pl,i){
+        if(hostAlive(i)) H.hands[hostNext(i,1)] = old[i];
+      });
+      msg += " Kartu 0! Semua oper tangan searah panah 🔁";
+    } else if(f.kind==="drawcolor" || f.kind==="roulette"){
+      var drew = hostDrawUntilColor(victim, H.currentColor);
+      msg += " " + H.players[victim].name + " ambil terus sampai dapat " +
+             COLOR_ID[H.currentColor] + " — total " + drew + " kartu! 🎨";
+      advance = 2;
+    } else if(stacking){
+      if(f.kind==="revdraw4") H.dir *= -1;
+      H.pendingDraw += DRAW_KINDS[f.kind];
+      victim = hostNext(idx,1);
+      msg += " Tumpukan jadi +" + H.pendingDraw + " buat " + H.players[victim].name +
+             " — tumpuk balik atau ambil semua! 💀";
+    } else if(DRAW_KINDS[f.kind] || f.kind==="target2"){
+      var dn = f.kind==="target2" ? 2 : DRAW_KINDS[f.kind];
       hostDrawCards(victim, dn);
       msg += " " + H.players[victim].name + " ambil " + dn + " & ke-skip! 😵";
       advance = 2;
     }
     H.status = msg;
-    hostEvent(card.kind==="draw1" || card.kind==="wild2" ? "hit" : "play", idx, card);
+    hostEvent(DRAW_KINDS[f.kind] || f.kind==="drawcolor" || f.kind==="roulette" ? "hit" : "play", idx, card);
 
-    if(hand.length===0){ hostEndRound(idx); return; }
-    if(hand.length===1) hostArmUno(idx);
-    hostSetTurn(hostNext(idx, advance));
+    if(H.hands[idx].length===0){ hostEndRound(idx); return; }
+    var w = hostCheckElimination();
+    if(w>=0){ hostEndRound(w); return; }
+    if(H.hands[idx].length===1) hostArmUno(idx);
+    else if(H.pendingUno && H.pendingUno.player===idx) hostClearUno();
+    hostSetTurn(advance===0 ? idx : hostNext(idx, advance));
     broadcast();
     return;
   }
 
   if(action.type==="draw"){
-    if(H.turn!==idx || H.drawn) return;
+    if(H.turn!==idx) return;
+    if(H.pendingDraw>0){
+      var total = H.pendingDraw;
+      H.pendingDraw = 0;
+      hostDrawCards(idx, total);
+      H.status = me.name + " ambil tumpukan +" + total + " kartu! 😱";
+      hostEvent("penalty", idx);
+      var wd = hostCheckElimination();
+      if(wd>=0){ hostEndRound(wd); return; }
+      hostSetTurn(hostNext(idx,1));
+      broadcast();
+      return;
+    }
+    if(H.drawn) return;
     var got = hostDrawCards(idx,1)[0];
-    if(got && isPlayable(got, hostTop(), H.currentColor)){
+    var gf = got ? faceOf(got,H.side) : null;
+    if(got && isPlayable(gf, hostTop(), H.currentColor)){
       H.drawn = { player:idx, cardId:got.id };
       H.status = me.name + " ambil kartu — eh, bisa langsung dimainkan!";
       hostEvent("draw", idx);
@@ -760,6 +1135,8 @@ function hostApplyAction(idx, action){
     } else {
       H.status = me.name + " ambil kartu, belum cocok. Lewat.";
       hostEvent("draw", idx);
+      var w2 = hostCheckElimination();
+      if(w2>=0){ hostEndRound(w2); return; }
       hostSetTurn(hostNext(idx,1));
       broadcast();
     }
@@ -781,16 +1158,20 @@ function hostApplyAction(idx, action){
 function viewFor(i){
   return {
     phase:H.phase, roomCode:roomCode, myIndex:i, isHost:i===0,
+    mode:H.mode, side:H.side, pendingDraw:H.pendingDraw,
+    target:MODES[H.mode].target,
+    playableIds:hostPlayableIds(i),
     players:H.players.map(function(p,idx){
       return { name:p.name, emoji:p.emoji, connected:p.connected, isHost:!!p.isHost,
+               eliminated:!!H.eliminated[idx],
                count:H.hands[idx] ? H.hands[idx].length : 0,
                score:H.scores[idx] || 0 };
     }),
     round:H.round, turn:H.turn, dir:H.dir, currentColor:H.currentColor,
     deckCount:H.deck.length,
     discardTop:H.discard.length ? hostTop() : null,
-    discardUnder:H.discard.length>1 ? H.discard[H.discard.length-2] : null,
-    myHand:H.hands[i] ? H.hands[i].slice() : [],
+    discardUnder:H.discard.length>1 ? displayCard(H.discard[H.discard.length-2], H.side) : null,
+    myHand:H.hands[i] ? H.hands[i].map(function(c){ return displayCard(c,H.side); }) : [],
     drawnCardId:(H.drawn && H.drawn.player===i) ? H.drawn.cardId : null,
     pendingUno:H.pendingUno ? { player:H.pendingUno.player } : null,
     status:H.status, event:H.event, roundEnd:H.roundEnd
@@ -798,6 +1179,8 @@ function viewFor(i){
 }
 function broadcast(){
   if(mode!=="host" || !H) return;
+  saveHostState();
+  saveSession("host");
   applyView(viewFor(0));
   H.players.forEach(function(p,i){
     if(i===0) return;
@@ -810,25 +1193,39 @@ function broadcast(){
 function hostHandleHello(conn, data){
   var name = String(data.name || "Pemain").trim().slice(0,14) || "Pemain";
   var emoji = EMOJI_CHOICES.indexOf(data.emoji)>=0 ? data.emoji : "😎";
+  var accountId = String(data.accountId || "").slice(0,64);
 
-  // reclaim a disconnected seat with the same name (rejoin after drop)
+  /* Login reconnect: same name+PIN (accountId) reclaims the seat,
+     even mid-game, even from another phone. */
   var reclaim = -1;
   H.players.forEach(function(p,i){
-    if(i>0 && !p.connected && p.name.toLowerCase()===name.toLowerCase()) reclaim = i;
+    if(i>0 && accountId && p.accountId===accountId) reclaim = i;
   });
+  if(reclaim<0){
+    H.players.forEach(function(p,i){
+      if(i>0 && !p.connected && !p.accountId &&
+         p.name.toLowerCase()===name.toLowerCase()) reclaim = i;
+    });
+  }
   if(reclaim>0){
+    var oldKey = H.players[reclaim].key;
+    if(oldKey && oldKey!==conn.peer && conns[oldKey]){
+      try{ conns[oldKey].close(); }catch(e){}
+      delete conns[oldKey];
+    }
     H.players[reclaim].key = conn.peer;
     H.players[reclaim].connected = true;
     H.players[reclaim].emoji = emoji;
+    if(accountId) H.players[reclaim].accountId = accountId;
     conns[conn.peer] = conn;
-    H.status = name + " nyambung lagi! 🎉";
+    H.status = H.players[reclaim].name + " login lagi & nyambung ke kursinya! 🎉";
     hostEvent("join", reclaim);
     broadcast();
     hostScheduleSkip();
     return;
   }
   if(H.phase!=="lobby"){
-    try{ conn.send({ type:"reject", reason:"Game di room " + roomCode + " sudah mulai. Minta host bikin room baru, atau tunggu match selesai." }); }catch(e){}
+    try{ conn.send({ type:"reject", reason:"Game di room " + roomCode + " sudah mulai. Kalau kamu pemain di game ini, login pakai nama + PIN yang sama persis buat balik ke kursimu." }); }catch(e){}
     setTimeout(function(){ try{ conn.close(); }catch(e){} }, 350);
     return;
   }
@@ -841,9 +1238,10 @@ function hostHandleHello(conn, data){
   while(H.players.some(function(p){ return p.name.toLowerCase()===name.toLowerCase(); })){
     name = base + " " + suffix; suffix++;
   }
-  H.players.push({ key:conn.peer, name:name, emoji:emoji, connected:true, isHost:false });
+  H.players.push({ key:conn.peer, accountId:accountId, name:name, emoji:emoji, connected:true, isHost:false });
   H.scores.push(0);
   H.hands.push([]);
+  H.eliminated.push(false);
   conns[conn.peer] = conn;
   H.status = name + " masuk room! (" + H.players.length + "/4)";
   hostEvent("join", H.players.length-1);
@@ -856,15 +1254,13 @@ function hostHandleDisconnect(peerId){
   if(idx<=0) return;
   var name = H.players[idx].name;
   if(H.phase==="lobby"){
-    H.players.splice(idx,1);
-    H.scores.splice(idx,1);
-    H.hands.splice(idx,1);
-    H.status = name + " keluar room. (" + H.players.length + "/4)";
-    hostEvent("leave", 0);
+    H.players[idx].connected = false;
+    H.status = name + " terputus dari lobby — login lagi nama+PIN yang sama buat balik.";
+    hostEvent("leave", idx);
     broadcast();
   } else {
     H.players[idx].connected = false;
-    H.status = name + " terputus… kalau dia masuk lagi pakai nama & kode yang sama, kursinya balik.";
+    H.status = name + " terputus… kursinya disimpan. Login nama+PIN yang sama buat reconnect.";
     hostEvent("leave", idx);
     broadcast();
     hostScheduleSkip();
@@ -889,17 +1285,51 @@ function setBusy(msg){
 }
 function readIdentity(){
   myName = $("nameInput").value.trim().slice(0,14);
+  var pin = $("pinInput").value.trim();
   if(!myName){
     showError("Isi nama kamu dulu ya, biar temanmu tahu lagi lawan siapa.");
     $("nameInput").focus();
     return false;
   }
+  if(!/^\d{4,6}$/.test(pin)){
+    showError("PIN login itu 4–6 digit angka. PIN ini kunci kursimu buat reconnect — ingat-ingat ya.");
+    $("pinInput").focus();
+    return false;
+  }
+  var id = accountIdFor(myName, pin);
+  var profile = lsGet(LS_PROFILE);
+  if(profile && profile.name && profile.name.toLowerCase()===myName.toLowerCase() &&
+     profile.accountId && profile.accountId!==id){
+    showError("PIN salah buat nama \"" + myName + "\" di HP ini. Pakai PIN yang sama kayak login sebelumnya, atau ganti nama.");
+    $("pinInput").focus();
+    return false;
+  }
+  myAccountId = id;
+  saveProfile();
+  refreshProfileUI();
   clearError();
   return true;
 }
 function peerUnavailable(){
   return typeof Peer === "undefined";
 }
+
+/* ---------- reconnect banner ---------- */
+var intentionalLeave = false;
+var reconnectTimer = null;
+var reconnectDeadline = 0;
+var lastHostMsgAt = 0;
+var heartbeatTimer = null;
+function showReconnect(msg){
+  var bar = $("reconnectBar");
+  bar.innerHTML = '<span class="spin">🔄</span> ' + esc(msg) +
+    '<small>Game kamu aman — nyambung lagi otomatis, nggak ngulang dari awal.</small>' +
+    '<button id="reconnectLeaveBtn">Keluar aja</button>';
+  bar.classList.add("show");
+  var btn = $("reconnectLeaveBtn");
+  if(btn) btn.addEventListener("click", function(){ leaveRoom(); });
+}
+function hideReconnect(){ $("reconnectBar").classList.remove("show"); }
 
 function createRoom(){
   if(connecting) return;
@@ -908,21 +1338,50 @@ function createRoom(){
     showError("Modul koneksi online gagal dimuat. Cek internet kamu, lalu refresh halaman ini.");
     return;
   }
+  intentionalLeave = false;
   connecting = true;
   createAttempts = 0;
-  setBusy("Bikin room…");
-  attemptCreate();
+  setBusy("Bikin room mode " + MODES[selectedMode].label + "…");
+  attemptCreate(null);
 }
-function attemptCreate(){
+/* Resume a host room after the page was closed: same code, same state. */
+function resumeHostRoom(ses){
+  var saved = lsGet(LS_HOST);
+  if(!saved || !saved.state || saved.roomCode!==ses.roomCode){
+    showError("Data room host-nya sudah nggak ada di HP ini. Bikin room baru aja ya.");
+    clearSession();
+    refreshResumeBox();
+    return;
+  }
+  if(peerUnavailable()){
+    showError("Modul koneksi online gagal dimuat. Cek internet kamu, lalu refresh halaman ini.");
+    return;
+  }
+  myName = ses.name; myEmoji = ses.emoji; myAccountId = ses.accountId;
+  selectedMode = ses.mode || saved.state.mode || "express";
+  intentionalLeave = false;
+  connecting = true;
+  createAttempts = 0;
+  setBusy("Nyalain lagi room " + ses.roomCode + "…");
+  showReconnect("Nyalain lagi room " + ses.roomCode + " dari posisi terakhir…");
+  attemptCreate({ code:ses.roomCode, state:saved.state });
+}
+function attemptCreate(resume){
   createAttempts++;
-  roomCode = makeCode();
+  roomCode = resume ? resume.code : makeCode();
   peer = new Peer(PEER_PREFIX + roomCode.toLowerCase());
   var settled = false;
   connectTimer = setTimeout(function(){
     if(settled) return;
     settled = true;
+    if(resume && createAttempts < 8){
+      try{ peer.destroy(); }catch(e){}
+      reconnectTimer = setTimeout(function(){ attemptCreate(resume); }, 2500);
+      return;
+    }
+    hideReconnect();
     failConnect("Koneksi ke server room timeout. Cek internet kamu, lalu coba lagi.");
-  }, 15000);
+  }, 12000);
 
   peer.on("open", function(){
     if(settled) return;
@@ -930,10 +1389,31 @@ function attemptCreate(){
     clearTimeout(connectTimer);
     connecting = false;
     setBusy("");
+    hideReconnect();
     mode = "host";
-    hostInit();
-    lastEventSeq = 0;
-    broadcast();
+    if(resume){
+      H = resume.state;
+      H.unoTimer = null; H.skipTimer = null;
+      if(!MODES[H.mode]) H.mode = "express";
+      if(!Array.isArray(H.eliminated)) H.eliminated = H.players.map(function(){ return false; });
+      if(typeof H.pendingDraw!=="number") H.pendingDraw = 0;
+      if(H.side!=="dark") H.side = "light";
+      H.pendingUno = null;
+      H.players.forEach(function(pl,i){
+        pl.connected = i===0;
+        if(i>0) pl.key = null;
+      });
+      H.status = "Room " + roomCode + " nyala lagi dari posisi terakhir! Nunggu teman reconnect (login nama+PIN yang sama)…";
+      lastEventSeq = H.eventSeq || 0;
+      hostEvent("join", 0);
+      if(H.phase==="playing") hostScheduleSkip();
+      broadcast();
+    } else {
+      hostInit(selectedMode);
+      lastEventSeq = 0;
+      broadcast();
+    }
+    startHeartbeat();
     sfx("join");
   });
   peer.on("connection", function(conn){
@@ -958,6 +1438,12 @@ function attemptCreate(){
     conn.on("close", function(){ clearTimeout(helloTimer); hostHandleDisconnect(conn.peer); });
     conn.on("error", function(){ hostHandleDisconnect(conn.peer); });
   });
+  peer.on("disconnected", function(){
+    if(mode==="host" && !intentionalLeave){
+      showReconnect("Internet host putus… nyambung lagi otomatis.");
+      try{ peer.reconnect(); }catch(e){}
+    }
+  });
   peer.on("error", function(err){
     if(settled){
       if(err && (err.type==="network" || err.type==="server-error" || err.type==="socket-error")){
@@ -966,16 +1452,19 @@ function attemptCreate(){
       }
       return;
     }
-    if(err && err.type==="unavailable-id" && createAttempts<6){
-      // code collision with another room somewhere: roll a new code
+    if(err && err.type==="unavailable-id" && createAttempts<8){
       settled = true;
       clearTimeout(connectTimer);
       try{ peer.destroy(); }catch(e){}
-      attemptCreate();
+      if(resume){
+        /* old registration not expired yet — wait and reclaim the same code */
+        reconnectTimer = setTimeout(function(){ attemptCreate(resume); }, 2500);
+      } else attemptCreate(null);
       return;
     }
     settled = true;
     clearTimeout(connectTimer);
+    hideReconnect();
     failConnect("Gagal bikin room (" + (err && err.type ? err.type : "koneksi") + "). Cek internet kamu, lalu coba lagi.");
   });
 }
@@ -993,77 +1482,148 @@ function joinRoom(){
     showError("Modul koneksi online gagal dimuat. Cek internet kamu, lalu refresh halaman ini.");
     return;
   }
-  connecting = true;
+  intentionalLeave = false;
   roomCode = code;
-  setBusy("Nyambung ke room " + code + "…");
+  attemptJoin(false);
+}
+/* One join attempt. In reconnect mode it keeps retrying quietly
+   until the host is back or the deadline passes. */
+function attemptJoin(isReconnect){
+  connecting = true;
+  if(!isReconnect) setBusy("Nyambung ke room " + roomCode + "…");
+  if(peer){ try{ peer.destroy(); }catch(e){} }
   peer = new Peer();
   var settled = false;
+  var code = roomCode;
   connectTimer = setTimeout(function(){
     if(settled) return;
     settled = true;
-    failConnect("Nggak bisa nyambung ke room " + code + ". Pastikan host masih membuka halaman ini dan kodenya benar, lalu coba lagi.");
-  }, 15000);
+    retryOrFail(isReconnect,
+      "Nggak bisa nyambung ke room " + code + ". Pastikan host masih membuka halaman ini dan kodenya benar, lalu coba lagi.");
+  }, 12000);
 
   peer.on("open", function(){
     hostConn = peer.connect(PEER_PREFIX + code.toLowerCase(), { reliable:true });
     hostConn.on("open", function(){
-      try{ hostConn.send({ type:"hello", name:myName, emoji:myEmoji }); }catch(e){}
+      try{ hostConn.send({ type:"hello", name:myName, emoji:myEmoji, accountId:roomToken() }); }catch(e){}
     });
     hostConn.on("data", function(data){
       if(!data) return;
+      lastHostMsgAt = Date.now();
       if(data.type==="view"){
         if(!settled){
           settled = true;
           clearTimeout(connectTimer);
           connecting = false;
           setBusy("");
+          hideReconnect();
           mode = "guest";
           lastEventSeq = data.view.event ? data.view.event.seq : 0;
+          saveSession("guest");
+          startHeartbeat();
           sfx("join");
         }
         applyView(data.view);
+      } else if(data.type==="ping"){
+        /* heartbeat from host */
       } else if(data.type==="reject"){
         if(!settled){
           settled = true;
           clearTimeout(connectTimer);
+          hideReconnect();
           failConnect(data.reason || "Nggak bisa masuk room itu.");
         }
       } else if(data.type==="roomClosed"){
+        intentionalLeave = true;
+        clearSession();
         resetToHome("Host keluar, room " + code + " ditutup. Minta host bikin room baru ya.");
       }
     });
     hostConn.on("close", function(){
-      if(mode==="guest"){
-        resetToHome("Koneksi ke host putus. Kalau host masih main, masuk lagi pakai nama & kode yang sama — kursimu balik.");
-      }
+      if(mode==="guest" && !intentionalLeave) startGuestReconnect();
     });
     hostConn.on("error", function(){});
   });
+  peer.on("disconnected", function(){
+    if(mode==="guest" && !intentionalLeave) startGuestReconnect();
+  });
   peer.on("error", function(err){
-    if(settled){
-      if(err && (err.type==="network" || err.type==="server-error" || err.type==="socket-error")){
-        try{ peer.reconnect(); }catch(e){}
-      }
-      return;
-    }
+    if(settled) return;
     settled = true;
     clearTimeout(connectTimer);
     if(err && err.type==="peer-unavailable"){
-      failConnect("Room " + code + " nggak ketemu. Host-nya mungkin sudah keluar, atau kodenya salah ketik.");
+      retryOrFail(isReconnect,
+        "Room " + code + " nggak ketemu. Host-nya mungkin sudah keluar, atau kodenya salah ketik.");
     } else {
-      failConnect("Gagal nyambung (" + (err && err.type ? err.type : "koneksi") + "). Cek internet kamu, lalu coba lagi.");
+      retryOrFail(isReconnect,
+        "Gagal nyambung (" + (err && err.type ? err.type : "koneksi") + "). Cek internet kamu, lalu coba lagi.");
     }
   });
 }
+function retryOrFail(isReconnect, msg){
+  if(isReconnect && !intentionalLeave && Date.now() < reconnectDeadline){
+    reconnectTimer = setTimeout(function(){ attemptJoin(true); }, 3000);
+    return;
+  }
+  hideReconnect();
+  failConnect(msg);
+}
+function startGuestReconnect(){
+  if(intentionalLeave || mode!=="guest") return;
+  if(reconnectTimer) return;
+  reconnectDeadline = Date.now() + 5 * 60 * 1000;
+  showReconnect("Koneksi ke room " + roomCode + " putus…");
+  reconnectTimer = setTimeout(function(){
+    reconnectTimer = null;
+    if(!intentionalLeave && mode==="guest") attemptJoin(true);
+  }, 1200);
+}
+/* Heartbeat: host pings guests; guest watchdog detects a dead host
+   connection even when the socket never formally closes. */
+function startHeartbeat(){
+  if(heartbeatTimer) clearInterval(heartbeatTimer);
+  lastHostMsgAt = Date.now();
+  heartbeatTimer = setInterval(function(){
+    if(mode==="host" && H){
+      Object.keys(conns).forEach(function(k){
+        var c = conns[k];
+        if(c && c.open){ try{ c.send({ type:"ping" }); }catch(e){} }
+      });
+    } else if(mode==="guest" && !intentionalLeave){
+      if(Date.now() - lastHostMsgAt > 14000 && !connecting) startGuestReconnect();
+    }
+  }, 4000);
+}
+window.addEventListener("offline", function(){
+  if(mode==="guest" || mode==="host") showReconnect("Internet putus…");
+});
+window.addEventListener("online", function(){
+  if(intentionalLeave) return;
+  if(mode==="guest"){ hideReconnect(); startGuestReconnect(); }
+  else if(mode==="host" && peer){ try{ peer.reconnect(); }catch(e){} hideReconnect(); }
+  else hideReconnect();
+});
+document.addEventListener("visibilitychange", function(){
+  if(document.visibilityState==="hidden") saveHostState();
+  if(document.visibilityState==="visible" && mode==="guest" && !intentionalLeave &&
+     Date.now() - lastHostMsgAt > 14000 && !connecting) startGuestReconnect();
+});
+window.addEventListener("pagehide", function(){ saveHostState(); });
+
 function failConnect(msg){
   connecting = false;
   setBusy("");
   if(peer){ try{ peer.destroy(); }catch(e){} peer = null; }
   hostConn = null;
-  mode = "home";
+  if(mode!=="guest") mode = "home";
+  else mode = "home";
   showError(msg);
+  refreshResumeBox();
 }
 function leaveRoom(){
+  intentionalLeave = true;
+  hideReconnect();
+  if(reconnectTimer){ clearTimeout(reconnectTimer); reconnectTimer = null; }
   if(mode==="host" && H){
     H.players.forEach(function(p){
       var conn = conns[p.key];
@@ -1072,16 +1632,20 @@ function leaveRoom(){
   } else if(mode==="guest" && hostConn && hostConn.open){
     try{ hostConn.send({ type:"leave" }); }catch(e){}
   }
+  clearSession();
   setTimeout(function(){ resetToHome(""); }, mode==="home" ? 0 : 250);
 }
 function resetToHome(msg){
   if(connectTimer) clearTimeout(connectTimer);
+  if(reconnectTimer){ clearTimeout(reconnectTimer); reconnectTimer = null; }
+  if(heartbeatTimer){ clearInterval(heartbeatTimer); heartbeatTimer = null; }
   if(endOverlayTimer) clearTimeout(endOverlayTimer);
   if(H){ hostClearUno(); if(H.skipTimer) clearTimeout(H.skipTimer); }
   if(peer){ try{ peer.destroy(); }catch(e){} }
   peer = null; hostConn = null; conns = {};
   H = null; view = null; mode = "home"; roomCode = "";
   connecting = false; pendingAction = false; lastEventSeq = 0; localEmotes = {};
+  hideReconnect();
   setBusy("");
   $("endOverlay").classList.remove("show");
   $("colorOverlay").classList.remove("show");
@@ -1089,11 +1653,9 @@ function resetToHome(msg){
   $("lobbyView").style.display = "none";
   $("homeOverlay").classList.add("show");
   if(msg) showError(msg); else clearError();
+  refreshResumeBox();
   renderAll();
 }
-window.addEventListener("beforeunload", function(){
-  if(peer){ try{ peer.destroy(); }catch(e){} }
-});
 
 /* ---------- sending actions ---------- */
 function sendAction(action){
@@ -1125,7 +1687,9 @@ function cleanInt(x, min, max){
 }
 function cleanCard(c){
   if(!c || typeof c!=="object") return null;
-  var kinds = ["num","skip","reverse","draw1","wild","wild2"];
+  var kinds = ["num","skip","reverse","draw1","wild","wild2","draw2","draw4","draw5",
+                 "draw6","draw10","flip","skipall","drawcolor","roulette","discardall",
+                 "swap","shuffle","target2","revdraw4","wildnum"];
   return {
     id:cleanInt(c.id, 0, 100000),
     color:COLORS.indexOf(c.color)>=0 ? c.color : null,
@@ -1138,6 +1702,12 @@ function sanitizeView(v){
   if(!v || typeof v!=="object") return v;
   var phases = ["lobby","playing","roundEnd","matchEnd"];
   v.phase = phases.indexOf(v.phase)>=0 ? v.phase : "lobby";
+  v.mode = MODES[v.mode] ? v.mode : "express";
+  v.side = v.side==="dark" ? "dark" : "light";
+  v.pendingDraw = cleanInt(v.pendingDraw, 0, 60);
+  v.target = cleanInt(v.target, 50, 5000);
+  v.playableIds = (Array.isArray(v.playableIds) ? v.playableIds.slice(0,56) : [])
+    .map(function(x){ return cleanInt(x,0,100000); });
   v.roomCode = String(v.roomCode||"").replace(/[^A-Za-z0-9]/g,"").slice(0,6).toUpperCase();
   v.myIndex = cleanInt(v.myIndex, 0, 3);
   v.isHost = !!v.isHost;
@@ -1146,8 +1716,8 @@ function sanitizeView(v){
     return {
       name:String(p.name||"Pemain").slice(0,14),
       emoji:EMOJI_CHOICES.indexOf(p.emoji)>=0 ? p.emoji : "😎",
-      connected:!!p.connected, isHost:!!p.isHost,
-      count:cleanInt(p.count, 0, 56),
+      connected:!!p.connected, isHost:!!p.isHost, eliminated:!!p.eliminated,
+      count:cleanInt(p.count, 0, 80),
       score:cleanInt(p.score, 0, 100000)
     };
   });
@@ -1155,10 +1725,10 @@ function sanitizeView(v){
   v.turn = cleanInt(v.turn, 0, 3);
   v.dir = v.dir===-1 ? -1 : 1;
   v.currentColor = COLORS.indexOf(v.currentColor)>=0 ? v.currentColor : null;
-  v.deckCount = cleanInt(v.deckCount, 0, 56);
+  v.deckCount = cleanInt(v.deckCount, 0, 160);
   v.discardTop = cleanCard(v.discardTop);
   v.discardUnder = cleanCard(v.discardUnder);
-  v.myHand = (Array.isArray(v.myHand) ? v.myHand.slice(0,56) : [])
+  v.myHand = (Array.isArray(v.myHand) ? v.myHand.slice(0,80) : [])
     .map(cleanCard).filter(function(c){ return !!c; });
   v.drawnCardId = v.drawnCardId==null ? null : cleanInt(v.drawnCardId, 0, 100000);
   v.pendingUno = (v.pendingUno && typeof v.pendingUno==="object")
@@ -1186,7 +1756,7 @@ function sanitizeView(v){
         return {
           player:cleanInt(l.player, 0, 3),
           pts:cleanInt(l.pts, 0, 100000),
-          cards:(Array.isArray(l.cards) ? l.cards.slice(0,56) : [])
+          cards:(Array.isArray(l.cards) ? l.cards.slice(0,80) : [])
             .map(cleanCard).filter(function(c){ return !!c; })
         };
       })
@@ -1197,6 +1767,7 @@ function sanitizeView(v){
 function applyView(v){
   v = sanitizeView(v);
   view = v;
+  if(mode==="guest") saveSession("guest");
   roomCode = v.roomCode || roomCode;
   pendingAction = false;
   if(pendingTimer) clearTimeout(pendingTimer);
@@ -1256,15 +1827,18 @@ function renderAll(){
   var scores = $("scores");
   scores.style.gridTemplateColumns = "repeat(" + view.players.length + ",1fr)";
   scores.innerHTML = view.players.map(function(p,i){
-    var pct = Math.min(100, p.score/TARGET*100);
+    var pct = Math.min(100, p.score/view.target*100);
     return '<div class="score'+(view.turn===i && view.phase==="playing" ? " turn":"")+(p.connected ? "" : " off")+'">'+
-      '<div class="who"><span class="nm">'+esc(p.emoji)+" "+esc(p.name)+(i===view.myIndex ? " (kamu)" : "")+'</span><span style="color:var(--muted)">/ '+TARGET+'</span></div>'+
+      '<div class="who"><span class="nm">'+esc(p.emoji)+" "+esc(p.name)+(i===view.myIndex ? " (kamu)" : "")+'</span><span style="color:var(--muted)">/ '+view.target+'</span></div>'+
       '<div class="pts">'+p.score+' <span style="font-size:12px;color:var(--muted)">poin</span></div>'+
       '<div class="bar"><i style="width:'+pct+'%;background:'+SEAT_BAR[i]+'"></i></div></div>';
   }).join("");
   $("roundTag").textContent = view.phase==="lobby"
-    ? "ROOM " + roomCode + " · NUNGGU PEMAIN"
-    : "RONDE " + view.round + " · DULUAN " + TARGET + " POIN MENANG";
+    ? "ROOM " + roomCode + " · MODE " + MODES[view.mode].label.toUpperCase() + " · NUNGGU PEMAIN"
+    : MODES[view.mode].icon + " " + MODES[view.mode].label.toUpperCase() +
+      " · RONDE " + view.round + " · DULUAN " + view.target + " POIN" +
+      (view.mode==="flip" ? (view.side==="dark" ? " · 🌑 SISI GELAP" : " · ☀️ SISI TERANG") : "") +
+      (view.pendingDraw>0 ? " · 💀 TUMPUKAN +" + view.pendingDraw : "");
 
   renderOpponents();
   renderPiles(view);
@@ -1277,6 +1851,8 @@ function renderAll(){
 }
 function renderLobby(){
   $("roomCodeBig").textContent = roomCode;
+  $("lobbyMode").textContent = MODES[view.mode].icon + " Mode: " + MODES[view.mode].label +
+    " · tangan " + MODES[view.mode].hand + " · target " + MODES[view.mode].target + " poin";
   $("lobbyTitle").textContent = view.isHost ? "Room kamu 🏠" : "Room " + view.players[0].name;
   $("lobbySub").textContent = view.isHost
     ? "Kasih kode ini ke temanmu. Mereka buka halaman ini, isi nama, lalu masuk pakai kode:"
@@ -1286,7 +1862,7 @@ function renderLobby(){
     var p = view.players[i];
     if(p){
       seats += '<div class="seat"><span class="avatar" style="background:'+SEAT_BG[i]+'">'+esc(p.emoji)+"</span>"+
-        "<span>"+esc(p.name)+"</span>"+
+        "<span>"+esc(p.name)+(p.connected ? "" : " (offline 📴)")+"</span>"+
         (p.isHost ? '<span class="tag">HOST</span>' : "")+
         (i===view.myIndex && !p.isHost ? '<span class="tag you">KAMU</span>' : "")+
         "</div>";
@@ -1298,11 +1874,12 @@ function renderLobby(){
   var startBtn = $("startGameBtn");
   if(view.isHost){
     startBtn.style.display = "";
-    startBtn.disabled = view.players.length < 2;
-    startBtn.textContent = view.players.length < 2
+    var online = view.players.filter(function(p){ return p.connected; }).length;
+    startBtn.disabled = online < 2;
+    startBtn.textContent = online < 2
       ? "NUNGGU TEMAN MASUK DULU…"
-      : "▶  MULAI MAIN (" + view.players.length + " ORANG)";
-    $("lobbyHint").textContent = "Host jangan tutup halaman ini selama main ya — room-nya jalan dari HP kamu.";
+      : "▶  MULAI MAIN (" + online + " ORANG)";
+    $("lobbyHint").textContent = "Putus/ketutup di tengah jalan? Login nama+PIN yang sama, kamu balik ke kursi yang sama. 🔐";
   } else {
     startBtn.style.display = "none";
     $("lobbyHint").textContent = "Nunggu " + view.players[0].name + " (host) mulai… siap-siap! 🃏";
@@ -1318,7 +1895,8 @@ function renderOpponents(){
     var fan = "";
     var shown = Math.min(p.count, 9);
     for(var k=0;k<shown;k++) fan += '<span class="mini-back" style="--tilt:'+((k-(shown-1)/2)*4)+'deg"></span>';
-    var sub = !p.connected ? "offline 📴"
+    var sub = p.eliminated ? "tereliminasi 💀"
+      : !p.connected ? "offline 📴 reconnect…"
       : (view.phase==="playing" && view.turn===i ? "lagi jalan…"
       : (p.isHost ? "host" : "nunggu giliran"));
     var em = localEmotes[i];
@@ -1341,7 +1919,7 @@ function renderPiles(v){
   var s2 = backEl(true); s2.classList.add("stack","stack2"); dp.appendChild(s2);
   var s1 = backEl(true); s1.classList.add("stack"); dp.appendChild(s1);
   dp.appendChild(backEl(true));
-  dp.classList.toggle("ready", !!(v && myTurn() && !pendingAction && v.drawnCardId===null));
+  dp.classList.toggle("ready", !!(v && myTurn() && !pendingAction && (v.drawnCardId===null || v.pendingDraw>0)));
 
   var dw = $("discardWrap");
   dw.innerHTML = "";
@@ -1358,7 +1936,9 @@ function renderPiles(v){
     }
     dw.appendChild(top);
     $("colorDot").style.background = COLOR_HEX[v.currentColor];
-    $("colorName").textContent = "Warna jalan: " + COLOR_ID[v.currentColor];
+    $("colorName").textContent = (v.mode==="flip" ? (v.side==="dark" ? "🌑 Gelap · " : "☀️ Terang · ") : "") +
+      "Warna jalan: " + COLOR_ID[v.currentColor] +
+      (v.pendingDraw>0 ? " · tumpukan +" + v.pendingDraw : "");
     $("dirArrow").classList.toggle("flip", v.dir===-1);
   } else {
     var ph = backEl(true);
@@ -1370,7 +1950,7 @@ function renderPiles(v){
   }
 }
 function sortedHand(cards){
-  var order = { red:0, yellow:1, green:2, blue:3 };
+  var order = { red:0, yellow:1, green:2, blue:3, pink:0, teal:1, orange:2, purple:3 };
   return cards.slice().sort(function(a,b){
     var ca = a.color ? order[a.color] : 4, cb = b.color ? order[b.color] : 4;
     if(ca!==cb) return ca-cb;
@@ -1389,8 +1969,7 @@ function renderHand(){
     btn.className = base.className;
     btn.innerHTML = base.innerHTML;
     btn.setAttribute("aria-label", "Mainkan " + cardLabel(card));
-    var can = mine && isPlayable(card, view.discardTop, view.currentColor) &&
-              (view.drawnCardId===null || view.drawnCardId===card.id);
+    var can = mine && view.playableIds.indexOf(card.id) >= 0;
     if(can){ btn.classList.add("playable"); anyPlayable = true; }
     else if(mine){ btn.classList.add("dim"); }
     btn.disabled = !can;
@@ -1416,6 +1995,9 @@ function renderHand(){
     var cur = view.players[view.turn];
     hint = cur.connected ? "Giliran " + cur.name + "…" : cur.name + " offline, gilirannya bakal dilewati…";
   }
+  else if(view.pendingDraw>0) hint = anyPlayable
+      ? "Kena tumpukan +" + view.pendingDraw + "! Tumpuk balik kartu +, atau tap AMBIL buat ambil semuanya."
+      : "Kena tumpukan +" + view.pendingDraw + " dan nggak punya kartu + — tap AMBIL, ambil semuanya 😱";
   else if(view.drawnCardId!==null) hint = "Kartu barusan bisa dimainkan — tap kartunya, atau lewat aja.";
   else if(anyPlayable) hint = "Giliranmu! Kartu menyala bisa dimainkan.";
   else hint = "Nggak ada yang cocok — tap tumpukan AMBIL.";
@@ -1579,6 +2161,63 @@ function confetti(){
 /* ================================================================
    UI wiring
    ================================================================ */
+function refreshProfileUI(){
+  $("profileAvatar").textContent = myEmoji;
+  $("profileName").textContent = myName || $("nameInput").value.trim() || "Pemain";
+  var st = $("loginState");
+  if(myAccountId){ st.textContent = "🔐 login tersimpan"; st.classList.remove("off"); }
+  else { st.textContent = "belum login"; st.classList.add("off"); }
+}
+function renderModeGrid(){
+  var grid = $("modeGrid");
+  grid.innerHTML = "";
+  Object.keys(MODES).forEach(function(key){
+    var m = MODES[key];
+    var b = document.createElement("button");
+    b.className = "mode-card" + (key===selectedMode ? " sel" : "");
+    b.innerHTML = "<b>" + m.icon + " " + esc(m.label) + "</b><span>" + esc(m.desc) + "</span>";
+    b.setAttribute("aria-pressed", key===selectedMode ? "true" : "false");
+    b.addEventListener("click", function(){
+      selectedMode = key;
+      renderModeGrid();
+      sfx("emote");
+    });
+    grid.appendChild(b);
+  });
+}
+function refreshResumeBox(){
+  var box = $("resumeBox");
+  var ses = freshSession();
+  if(!ses || mode!=="home"){ box.classList.remove("show"); box.innerHTML=""; return; }
+  var modeLabel = MODES[ses.mode] ? MODES[ses.mode].label : "Express";
+  box.innerHTML = "🔄 <b>Sesi terakhir masih ada:</b> room <b>" + esc(ses.roomCode) + "</b> · mode " +
+    esc(modeLabel) + " · sebagai <b>" + esc(ses.name) + "</b> (" +
+    (ses.role==="host" ? "host" : "pemain") + "). Lanjut dari posisi terakhir?" +
+    '<div class="row"><button class="resume-go" id="resumeGoBtn">Lanjutkan sesi</button>' +
+    '<button class="resume-drop" id="resumeDropBtn">Hapus</button></div>';
+  box.classList.add("show");
+  $("resumeGoBtn").addEventListener("click", function(){ resumeSession(ses); });
+  $("resumeDropBtn").addEventListener("click", function(){
+    clearSession();
+    refreshResumeBox();
+  });
+}
+function resumeSession(ses){
+  myName = ses.name; myEmoji = ses.emoji; myAccountId = ses.accountId;
+  $("nameInput").value = ses.name;
+  refreshProfileUI();
+  if(ses.role==="host"){ resumeHostRoom(ses); return; }
+  if(peerUnavailable()){
+    showError("Modul koneksi online gagal dimuat. Cek internet kamu, lalu refresh halaman ini.");
+    return;
+  }
+  intentionalLeave = false;
+  roomCode = ses.roomCode;
+  reconnectDeadline = Date.now() + 5 * 60 * 1000;
+  showReconnect("Nyambung lagi ke room " + ses.roomCode + " sebagai " + ses.name + "…");
+  attemptJoin(true);
+}
+
 var emojiRow = $("emojiRow");
 EMOJI_CHOICES.forEach(function(e){
   var b = document.createElement("button");
@@ -1589,6 +2228,7 @@ EMOJI_CHOICES.forEach(function(e){
     myEmoji = e;
     emojiRow.querySelectorAll(".emoji-pick").forEach(function(x){ x.classList.remove("sel"); });
     b.classList.add("sel");
+    refreshProfileUI();
     sfx("emote");
   });
   emojiRow.appendChild(b);
@@ -1601,7 +2241,16 @@ $("nameInput").addEventListener("keydown", function(e){
   if(e.key==="Enter"){ if($("codeInput").value.trim()) joinRoom(); else createRoom(); }
 });
 $("startGameBtn").addEventListener("click", function(){
-  if(mode==="host" && H && H.phase==="lobby" && H.players.length>=2){
+  if(mode==="host" && H && H.phase==="lobby"){
+    var keep = [];
+    H.players.forEach(function(p,i){ if(i===0 || p.connected) keep.push(i); });
+    if(keep.length < 2) return;
+    if(keep.length < H.players.length){
+      H.players = keep.map(function(i){ return H.players[i]; });
+      H.scores = keep.map(function(i){ return H.scores[i] || 0; });
+      H.hands = keep.map(function(i){ return H.hands[i] || []; });
+      H.eliminated = keep.map(function(i){ return !!H.eliminated[i]; });
+    }
     sfx("play");
     hostStartMatch();
   }
@@ -1610,10 +2259,21 @@ $("leaveLobbyBtn").addEventListener("click", leaveRoom);
 $("leaveBtn").addEventListener("click", leaveRoom);
 $("rulesBtn").addEventListener("click", function(){ $("rulesOverlay").classList.add("show"); });
 $("closeRulesBtn").addEventListener("click", function(){ $("rulesOverlay").classList.remove("show"); });
-$("soundBtn").addEventListener("click", function(){
+function toggleSound(){
   soundOn = !soundOn;
-  this.textContent = soundOn ? "🔊" : "🔇";
+  $("soundBtn").textContent = soundOn ? "🔊" : "🔇";
   if(soundOn) sfx("play");
+}
+$("soundBtn").addEventListener("click", toggleSound);
+$("soundLink").addEventListener("click", toggleSound);
+$("editProfileLink").addEventListener("click", function(){
+  var form = $("profileForm");
+  form.style.display = form.style.display==="none" ? "" : "none";
+  if(form.style.display!=="none") $("nameInput").focus();
+});
+$("nameInput").addEventListener("input", refreshProfileUI);
+$("pinInput").addEventListener("keydown", function(e){
+  if(e.key==="Enter"){ if($("codeInput").value.trim()) joinRoom(); else createRoom(); }
 });
 
 function copyCode(btn){
@@ -1643,26 +2303,42 @@ function onCardTap(card){
   if(!myTurn() || pendingAction) return;
   if(!card.color){
     pendingWildCardId = card.id;
+    var palette = paletteFor(view.mode, view.side);
+    $("colorTitle").textContent =
+      (card.kind==="drawcolor" || card.kind==="roulette")
+        ? "Ambil sampai warna apa? 🎨" : "Pilih warna 🎨";
+    $("colorSub").textContent =
+      (card.kind==="drawcolor" || card.kind==="roulette")
+        ? "Lawan ambil kartu terus sampai dapat warna ini."
+        : cardLabel(card) + " dimainkan — warna apa yang lanjut?";
+    var grid = $("colorGrid");
+    grid.innerHTML = "";
+    palette.forEach(function(c){
+      var b = document.createElement("button");
+      b.className = "color-pick";
+      b.style.background = COLOR_HEX[c];
+      b.textContent = COLOR_ID[c].toUpperCase();
+      b.addEventListener("click", function(){
+        $("colorOverlay").classList.remove("show");
+        if(pendingWildCardId!==null){
+          sendAction({ type:"play", cardId:pendingWildCardId, color:c });
+          pendingWildCardId = null;
+        }
+      });
+      grid.appendChild(b);
+    });
     $("colorOverlay").classList.add("show");
     return;
   }
   sendAction({ type:"play", cardId:card.id });
 }
-document.querySelectorAll(".color-pick").forEach(function(btn){
-  btn.addEventListener("click", function(){
-    $("colorOverlay").classList.remove("show");
-    if(pendingWildCardId!==null){
-      sendAction({ type:"play", cardId:pendingWildCardId, color:btn.dataset.color });
-      pendingWildCardId = null;
-    }
-  });
-});
 $("cancelWildBtn").addEventListener("click", function(){
   $("colorOverlay").classList.remove("show");
   pendingWildCardId = null;
 });
 $("drawPile").addEventListener("click", function(){
-  if(!myTurn() || pendingAction || view.drawnCardId!==null) return;
+  if(!myTurn() || pendingAction) return;
+  if(view.drawnCardId!==null && view.pendingDraw===0) return;
   sendAction({ type:"draw" });
 });
 $("passBtn").addEventListener("click", function(){
@@ -1679,7 +2355,27 @@ document.querySelectorAll(".emote-btn").forEach(function(btn){
   });
 });
 
-renderAll();
+renderModeGrid();
+(function initLogin(){
+  var profile = lsGet(LS_PROFILE);
+  if(profile && profile.name){
+    myName = profile.name;
+    myEmoji = EMOJI_CHOICES.indexOf(profile.emoji)>=0 ? profile.emoji : "😎";
+    myAccountId = profile.accountId || "";
+    $("nameInput").value = myName;
+    emojiRow.querySelectorAll(".emoji-pick").forEach(function(x){
+      x.classList.toggle("sel", x.textContent===myEmoji);
+    });
+  }
+  refreshProfileUI();
+  refreshResumeBox();
+  renderAll();
+  /* Accidental close / refresh mid-game: jump straight back in. */
+  var ses = freshSession();
+  if(ses && Date.now() - (ses.ts||0) < 2 * 60 * 60 * 1000 && !peerUnavailable()){
+    setTimeout(function(){ if(mode==="home" && !connecting) resumeSession(ses); }, 600);
+  }
+})();
 </script>
 </body>
 </html>
