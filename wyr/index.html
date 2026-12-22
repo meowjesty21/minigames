@@ -211,7 +211,7 @@ input.pin{text-align:center;font-size:28px;font-weight:800;letter-spacing:.55em;
       <p class="status" id="status-label"></p>
       <div class="banner" id="banner"></div>
       <div class="actions">
-        <button class="btn btn-ghost" id="btn-skip">Lewati</button>
+        <button class="btn btn-ghost hidden" id="btn-skip" style="display:none">Lewati</button>
         <button class="btn btn-primary btn-next hidden" id="btn-next">Pertanyaan Berikutnya →</button>
       </div>
       <p class="err" id="game-err"></p>
@@ -431,7 +431,7 @@ var S = freshState();
 function validSession(x){
   if (!x || typeof x !== "object" || !x.started) return null;
   var out = freshState();
-  out.cat = CAT_KEYS_VALID[x.cat] ? x.cat : "campur";
+  out.cat = "campur"; // always random, nobody picks category/card
   out.current = BY_ID[x.current] ? x.current : null;
   out.started = true;
   out.phase = (x.phase === "reveal" || x.phase === "empty") ? x.phase : "answer";
@@ -507,7 +507,7 @@ function pool(cat){
 function remaining(cat){ return pool(cat).length; }
 
 function draw(){
-  var p = pool(S.cat);
+  S.cat = "campur"; var p = pool("campur");
   S.answers = [null, null];
   handover = false;
   if (!p.length){ S.current = null; S.phase = "empty"; return; }
@@ -535,15 +535,13 @@ function catLabel(cat){
 }
 function renderChips(containerId){
   var box = $(containerId);
+  if (!box) return;
   box.innerHTML = "";
-  CAT_KEYS.forEach(function(cat){
-    var b = document.createElement("button");
-    b.className = "chip" + (S.cat === cat ? " on" : "");
-    b.setAttribute("data-cat", cat);
-    b.textContent = catLabel(cat) + " · " + remaining(cat);
-    b.onclick = function(){ action("cat", cat); };
-    box.appendChild(b);
-  });
+  var b = document.createElement("button");
+  b.className = "chip on";
+  b.disabled = true;
+  b.textContent = "🎲 Acak semua kategori · sisa " + remaining("campur");
+  box.appendChild(b);
 }
 function renderAllChips(){ ["lobby-cats","game-cats"].forEach(renderChips); }
 
@@ -571,14 +569,14 @@ function render(){
       : '<span class="pulse"></span>Menunggu pasanganmu join…';
     $("btn-start").disabled = !guestConnected;
     $("btn-start").textContent = "Mulai Main";
-    $("lobby-cat-hint").textContent = "Kamu yang memilih kategori. Pasanganmu bisa ganti kategori juga saat main.";
+    $("lobby-cat-hint").textContent = "Kartu/pertanyaan selalu acak — tidak ada yang bisa memilih.";
   } else if (mode === "guest"){
     $("lobby-status").innerHTML = guestConnected
       ? "Sudah tersambung. Menunggu Pais memulai…"
       : '<span class="pulse"></span>Menyambung ke room…';
     $("btn-start").disabled = true;
-    $("btn-start").textContent = "Menunggu Pais memulai…";
-    $("lobby-cat-hint").textContent = "Pais yang memulai. Kategori bisa diganti berdua saat main.";
+    $("btn-start").textContent = "Menunggu pasangan tersambung…";
+    $("lobby-cat-hint").textContent = "Kartu/pertanyaan selalu acak — tidak ada yang bisa memilih.";
   }
 
   if (!S.started){
@@ -716,13 +714,8 @@ function applyAction(a, v, fromIndex){
     }
   } else if (a === "next"){
     if (S.phase === "reveal") draw();
-  } else if (a === "skip"){
-    draw();
-  } else if (a === "cat"){
-    if (v !== S.cat){
-      S.cat = v;
-      if (S.started) draw();
-    }
+  } else if (a === "skip" || a === "cat"){
+    /* disabled: cards are fully random, nobody picks/skips to choose */
   } else if (a === "reset"){
     seen.clear();
     epoch += 1;
@@ -837,6 +830,7 @@ function handleConn(c){
       guestConnected = true;
       mergeRemote(msg.seen || [], msg.epoch || 0);
       adoptRemoteSession(msg.S);
+      if (mode === "host" && !S.started) applyAction("start"); // auto-start random, host cannot pick
       showErr("game-err", "");
       render(); broadcast();
       if (mode === "guest" && conn.open)

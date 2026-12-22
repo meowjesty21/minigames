@@ -217,7 +217,7 @@ input.pin{text-align:center;font-size:28px;font-weight:800;letter-spacing:.55em;
     </div></div>
     <div class="actions">
       <button class="btn btn-ghost iconbtn" id="btn-fav" aria-label="Simpan sebagai favorit">☆</button>
-      <button class="btn btn-ghost" id="btn-skip">Lewati</button>
+      <button class="btn btn-ghost hidden" id="btn-skip" style="display:none">Lewati</button>
       <button class="btn btn-primary btn-next" id="btn-next">Kartu Berikutnya →</button>
     </div>
     <div class="reacts" id="reacts">
@@ -564,7 +564,7 @@ var CAT_KEYS_VALID = {campur:1,ringan:1,lucu:1,dalam:1,romantis:1};
 function validSession(x){
   if (!x || typeof x !== "object" || !x.started) return null;
   var out = freshState();
-  out.cat = CAT_KEYS_VALID[x.cat] ? x.cat : "campur";
+  out.cat = "campur"; // always random, nobody picks category/card
   out.current = BY_ID[x.current] ? x.current : null;
   out.turn = x.turn === 1 ? 1 : 0;
   out.started = true;
@@ -605,7 +605,7 @@ function pool(cat){
 function remaining(cat){ return pool(cat).length; }
 
 function draw(){
-  var p = pool(S.cat);
+  S.cat = "campur"; var p = pool("campur");
   if (!p.length){ S.current = null; S.empty = true; return; }
   var card = p[Math.floor(Math.random() * p.length)];
   S.current = card.id; S.empty = false;
@@ -633,15 +633,13 @@ function catLabel(cat){
 }
 function renderChips(containerId){
   var box = $(containerId);
+  if (!box) return;
   box.innerHTML = "";
-  CAT_KEYS.forEach(function(cat){
-    var b = document.createElement("button");
-    b.className = "chip" + (S.cat === cat ? " on" : "");
-    b.setAttribute("data-cat", cat);
-    b.textContent = catLabel(cat) + " · " + remaining(cat);
-    b.onclick = function(){ action("cat", cat); };
-    box.appendChild(b);
-  });
+  var b = document.createElement("button");
+  b.className = "chip on";
+  b.disabled = true;
+  b.textContent = "🎲 Acak semua kategori · sisa " + remaining("campur");
+  box.appendChild(b);
 }
 function renderAllChips(){
   ["local-cats","lobby-cats","game-cats","empty-cats"].forEach(renderChips);
@@ -660,10 +658,10 @@ function render(){
       ? "Pasanganmu sudah join 💗"
       : '<span class="pulse"></span>Menunggu pasanganmu join…';
     $("lobby-cat-hint").textContent = mode === "host"
-      ? "Kamu yang memilih kategori. Sisa kartu yang belum pernah muncul: " + remaining("campur") + " dari " + TOTAL + "."
-      : "Pembuat room yang memilih kategori dan memulai. Sisa kartu: " + remaining("campur") + " dari " + TOTAL + ".";
+      ? "Kartu selalu acak — tidak ada yang bisa memilih. Sisa kartu yang belum pernah muncul: " + remaining("campur") + " dari " + TOTAL + "."
+      : "Kartu selalu acak — pembuat room tidak bisa memilih kartu. Sisa kartu: " + remaining("campur") + " dari " + TOTAL + ".";
     $("btn-start").disabled = !(mode === "host" && guestConnected);
-    $("btn-start").textContent = mode === "host" ? "Mulai Main" : "Menunggu Pais memulai…";
+    $("btn-start").textContent = mode === "host" ? "Mulai Main" : "Menunggu pasangan tersambung…";
   }
   if (!S.started){
     if (mode === "host" || mode === "guest") show("screen-lobby");
@@ -724,18 +722,8 @@ function applyAction(a, v){
   } else if (a === "next"){
     S.turn = 1 - S.turn;
     draw();
-  } else if (a === "skip"){
-    draw();
-  } else if (a === "fav"){
-    if (S.current){
-      if (favs.has(S.current)) favs.delete(S.current); else favs.add(S.current);
-      save();
-    }
-  } else if (a === "cat"){
-    if (v !== S.cat){
-      S.cat = v;
-      if (S.started) draw();
-    }
+  } else if (a === "skip" || a === "cat"){
+    /* disabled: cards are fully random, nobody picks/skips to choose */
   } else if (a === "reset"){
     seen.clear();
     epoch += 1;
@@ -856,6 +844,7 @@ function handleConn(c){
       guestConnected = true;
       mergeRemote(msg.seen || [], msg.favs || [], msg.epoch || 0);
       adoptRemoteSession(msg.S);
+      if (mode === "host" && !S.started) applyAction("start"); // auto-start random, host cannot pick
       showErr("game-err", "");
       render(); broadcast();
       if (mode === "guest" && conn.open)
