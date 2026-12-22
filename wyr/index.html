@@ -390,6 +390,37 @@ absurd: [
 ]
 };
 
+/* Expanding pool: deterministic unique batches, same on both phones.
+   When unseen <= 50, next batch unlocks. Seen IDs persist, so no repeats. */
+var GEN_CTX = ["selama seminggu","selama sebulan","setiap akhir pekan","tanpa boleh mengeluh","bareng pasanganmu","di depan teman-temanmu","sambil direkam","tanpa persiapan","setiap pagi","setiap malam sebelum tidur"];
+var GEN_WYR = {
+  lucu: ["Makan nasi padang","Makan mie instan","Minum kopi pahit","Minum es teh manis","Nyanyi di kamar mandi","Joget di dapur","Pakai kaos kaki beda warna","Tidur pakai bantal guling dua","Makan kerupuk paling berisik","Ngobrol sama tanaman","Pakai topi di dalam rumah","Makan buah pakai sambal","Minum air putih pakai sedotan kecil","Jalan mundur di rumah","Tertawa sebelum punchline","Pakai piyama ke minimarket","Makan nasi pakai sendok teh","Duduk bersila di kursi","Ngemil tengah malam","Pakai kacamata hitam di rumah","Bicara pakai aksen sinetron","Makan gorengan tanpa cabai","Minum jamu","Tidur tanpa selimut"],
+  dalam: ["Tahu semua kenangan pasanganmu","Tahu semua rencanamu sendiri lima tahun lagi","Hidup tenang tapi biasa saja","Hidup seru tapi penuh risiko","Selalu jujur walau menyakitkan","Selalu lembut walau tidak sepenuhnya jujur","Punya banyak waktu tapi uang pas-pasan","Punya banyak uang tapi waktu sedikit","Tinggal dekat keluarga","Tinggal jauh tapi mandiri penuh","Mengulang satu hari terbaik","Menghapus satu hari terburuk","Dikenal karena karya","Dikenal karena kebaikan","Kerja sesuai passion","Kerja stabil dan aman","Punya rumah kecil tapi lunas","Ngontrak rumah besar","Belajar satu hal sampai ahli","Belajar banyak hal secukupnya","Selalu tahu jawaban benar","Selalu berani mencoba","Menua di kota","Menua di desa"],
+  romantis: ["Kencan piknik di taman","Kencan nonton di rumah","Masak bareng menu baru","Jalan sore tanpa tujuan","Sarapan bareng di balkon","Tukar surat tulisan tangan","Dengar lagu lama berdua","Foto-foto di tempat pertama ketemu","Main game berdua sampai larut","Baca buku bergantian","Bikin playlist buat pasangan","Kasih bunga tanpa alasan","Pelukan lama tanpa ngomong","Bintang-bintangan di atap","Makan dessert berdua satu piring","Dansa pelan di dapur","Tulis daftar mimpi berdua","Nonton matahari terbit","Nonton matahari terbenam","Bikin scrapbook kenangan","Teleponan sampai ketiduran","Sarapan dibuatkan pasangan","Jalan hujan-hujanan pakai payung satu","Kencan ke pasar malam"],
+  absurd: ["Bisa terbang tapi cuma setinggi lutut","Bisa teleport tapi selalu telat lima menit","Bisa baca pikiran kucing","Bisa bicara sama tanaman","Punya ekor yang bergoyang saat senang","Rambut berubah warna sesuai mood","Bisa melompat sangat tinggi sekali sehari","Punya kantong ajaib isi camilan","Bisa berhentiin waktu buat tidur siang","Suara jadi seperti robot saat gugup","Bisa jalan di dinding","Punya bayangan yang suka bercanda","Bisa mengecil sebesar kucing","Bisa membesar sebesar pintu","Setiap bersin keluar confetti","Bisa dengar bisikan dari jauh","Punya sayap kupu-kupu","Bisa berenang secepat ikan","Jari bisa jadi senter","Bisa hafal semua lagu sekali dengar","Punya rumah di awan","Bisa ngobrol sama bulan","Langkah kaki berbunyi musik","Bisa jadi tidak terlihat saat malu"]
+};
+function genBatchItems(batch){
+  var items = [];
+  Object.keys(GEN_WYR).forEach(function(cat){
+    var list = GEN_WYR[cat], n = list.length;
+    for (var i = 0; i < 30; i++){
+      var g = (batch - 1) * 30 + i;
+      var a = g % n;
+      var off = Math.floor(g / n) % (n - 1);
+      var b = (a + 1 + off) % n;
+      var ctx = GEN_CTX[Math.floor(g / (n * (n - 1))) % GEN_CTX.length];
+      items.push({id:"G" + batch + "-" + CATS[cat].prefix + (i+1), cat:cat,
+        a:list[a] + " " + ctx, b:list[b] + " " + ctx, num:1000 + g});
+    }
+  });
+  return items;
+}
+
+var batches = Math.max(0, parseInt(loadJSON("wyr_batches_v1", 0),10) || 0);
+function addBatch(batch){
+  genBatchItems(batch).forEach(function(it){ if (!BY_ID[it.id]){ ALL.push(it); BY_ID[it.id] = it; } });
+  TOTAL = ALL.length;
+}
 var ALL = [], BY_ID = {};
 Object.keys(CATS).forEach(function(cat){
   QUESTIONS[cat].forEach(function(pair,i){
@@ -397,7 +428,8 @@ Object.keys(CATS).forEach(function(cat){
     ALL.push(q); BY_ID[q.id] = q;
   });
 });
-var TOTAL = ALL.length; // 120
+var TOTAL = ALL.length;
+for (var _b = 1; _b <= batches; _b++) addBatch(_b);
 
 function $(id){ return document.getElementById(id); }
 function loadJSON(key, fallback){
@@ -410,6 +442,7 @@ function save(){
   try {
     localStorage.setItem("wyr_seen_v1", JSON.stringify(Array.from(seen)));
     localStorage.setItem("wyr_epoch_v1", JSON.stringify(epoch));
+    localStorage.setItem("wyr_batches_v1", JSON.stringify(batches));
     if (typeof S !== "undefined" && typeof persistSession === "function") persistSession();
   } catch(e){}
 }
@@ -505,8 +538,17 @@ function pool(cat){
   });
 }
 function remaining(cat){ return pool(cat).length; }
+function ensurePool(){
+  var guard = 0;
+  while (remaining("campur") <= 50 && guard++ < 20){
+    batches += 1;
+    addBatch(batches);
+    save();
+  }
+}
 
 function draw(){
+  ensurePool();
   S.cat = "campur"; var p = pool("campur");
   S.answers = [null, null];
   handover = false;
@@ -548,6 +590,7 @@ function renderAllChips(){ ["lobby-cats","game-cats"].forEach(renderChips); }
 function myIndex(){ return mode === "guest" ? 1 : 0; }
 
 function render(){
+  ensurePool();
   persistSession();
   renderAllChips();
   // lobby
@@ -733,10 +776,11 @@ function broadcast(){
     if (copy.phase === "answer" && copy.answers[0] !== null){
       copy.answers[0] = "hidden"; // guest only learns host answered, not what
     }
-    conn.send({t:"state", S:copy, names:names, seen:Array.from(seen), epoch:epoch});
+    conn.send({t:"state", S:copy, names:names, seen:Array.from(seen), epoch:epoch, batches:batches});
   }
 }
-function mergeRemote(remoteSeen, remoteEpoch){
+function mergeRemote(remoteSeen, remoteEpoch, remoteBatches){
+  if ((remoteBatches||0) > batches){ for (var b = batches+1; b <= remoteBatches; b++) addBatch(b); batches = remoteBatches; }
   if (remoteEpoch > epoch){
     epoch = remoteEpoch;
     seen = new Set((remoteSeen || []).filter(function(id){ return BY_ID[id]; }));
@@ -744,6 +788,7 @@ function mergeRemote(remoteSeen, remoteEpoch){
     (remoteSeen || []).forEach(function(id){ if (BY_ID[id]) seen.add(id); });
   }
   if (S.current) seen.add(S.current);
+  ensurePool();
   save();
 }
 
@@ -818,7 +863,7 @@ function handleConn(c){
   if (conn && conn.open && conn !== c){ try { c.close(); } catch(e){} return; }
   conn = c;
   conn.on("open", function(){
-    try { conn.send({t:"hello", name:me, seen:Array.from(seen), epoch:epoch, S:S}); } catch(e){}
+    try { conn.send({t:"hello", name:me, seen:Array.from(seen), epoch:epoch, batches:batches, S:S}); } catch(e){}
   });
   conn.on("data", function(msg){
     if (msg.t === "hello"){
@@ -828,19 +873,19 @@ function handleConn(c){
         return;
       }
       guestConnected = true;
-      mergeRemote(msg.seen || [], msg.epoch || 0);
+      mergeRemote(msg.seen || [], msg.epoch || 0, msg.batches || 0);
       adoptRemoteSession(msg.S);
       if (mode === "host" && !S.started) applyAction("start"); // auto-start random, host cannot pick
       showErr("game-err", "");
       render(); broadcast();
       if (mode === "guest" && conn.open)
-        conn.send({t:"resume", S:S, seen:Array.from(seen), epoch:epoch});
+        conn.send({t:"resume", S:S, seen:Array.from(seen), epoch:epoch, batches:batches});
     } else if (msg.t === "resume"){
       if (mode === "host"){ adoptRemoteSession(msg.S); render(); broadcast(); }
     } else if (msg.t === "intent"){
       if (mode === "host"){ applyAction(msg.a, msg.v, 1); render(); broadcast(); }
     } else if (msg.t === "state"){
-      if (mode === "guest"){ names = ["Pais","Fia"]; mergeRemote(msg.seen || [], msg.epoch || 0); adoptRemoteSession(msg.S); showErr("game-err",""); render(); }
+      if (mode === "guest"){ names = ["Pais","Fia"]; mergeRemote(msg.seen || [], msg.epoch || 0, msg.batches || 0); adoptRemoteSession(msg.S); showErr("game-err",""); render(); }
     } else if (msg.t === "reject"){
       showErr("game-err", "Room ini khusus Pais & Fia. Pastikan kamu masuk sebagai " + me + " dan pasanganmu sebagai " + otherName() + ".");
     }
