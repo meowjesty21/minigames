@@ -300,6 +300,15 @@
   .mode-card.sel{ border-color:#16303f; background:#fff3d6; box-shadow:0 4px 0 #f5a623; }
   .mode-card:disabled{ opacity:.55; cursor:default; }
   .mode-card.sel:disabled{ opacity:1; }
+
+  .guide-btn{ border:2px solid #f5a623; background:#fff3d6; color:#8a5c00; font-family:"Fredoka";
+    font-weight:700; font-size:15px; padding:10px 24px; border-radius:999px; min-height:48px; width:100%; margin-top:10px; }
+  .guide{ text-align:left; margin:14px 0; }
+  .guide h3{ font-family:"Fredoka"; font-size:18px; margin:18px 0 6px; color:#16303f; }
+  .guide h3:first-child{ margin-top:2px; }
+  .guide .rules{ margin:0 0 8px; }
+  .guide ol,.guide ul{ margin:4px 0 4px 20px; padding:0; }
+  .guide li{ margin:3px 0; }
   .mode-switch-note{ font-size:12.5px; font-weight:800; color:#5b7488; margin:6px 0 0; }
   .resume-box{ display:none; background:#e9f7ee; border:2px solid #8fd6a8; border-radius:16px;
     padding:12px 14px; margin-top:14px; text-align:left; color:#1e4630; font-weight:800; font-size:13.5px; line-height:1.5; }
@@ -445,6 +454,7 @@
       <div class="vis-grid" id="visGrid"></div>
 
       <button class="big-btn" id="createBtn">Buat room baru</button>
+      <button class="guide-btn guide-open">📖 Panduan / Cara main</button>
 
       <div class="field-label">🌐 Public Lobby — join langsung</div>
       <div class="public-list" id="publicList"><div class="public-empty">Nyari room public…</div></div>
@@ -479,24 +489,71 @@
       <p class="mode-switch-note" id="lobbyModeNote"></p>
       <button class="big-btn" id="startGameBtn">▶&nbsp; MULAI MAIN</button>
       <p id="lobbyHint" style="margin-bottom:0"></p>
+      <button class="guide-btn guide-open">📖 Panduan / Cara main</button>
       <button class="ghost-btn" id="leaveLobbyBtn">Keluar room</button>
     </div>
   </div>
 </div>
 
-<!-- rules -->
+<!-- rules / guide -->
 <div class="overlay" id="rulesOverlay">
   <div class="sheet">
-    <h2>Cara main 🃏</h2>
-    <div class="rules">
-      🃏 <b>Express</b> — samakan warna/angka/simbol. Dek 56, tangan 5, duluan 250 poin. Skip · Reverse · +1 · Wild · Wild +2.<br>
-      🔄 <b>Flip</b> — kartu dua sisi! Sisi terang (merah/kuning/hijau/biru) vs sisi gelap (pink/teal/oranye/ungu). Kartu <b>Flip</b> membalik semua tangan. Sisi gelap lebih kejam: +5, Skip Semua, Wild Ambil Warna. Tangan 7, target 500.<br>
-      🌈 <b>Wild</b> — semua kartu wild! Tiap main, kamu pilih warna. Ada Tukar Tangan, Acak Tangan, +2 Target, +4. Tangan 7, target 1000.<br>
-      💀 <b>No Mercy</b> — +2/+4/+6/+10 bisa <b>ditumpuk</b> (stacking), Skip Semua, Buang Semua Warna, Roulette Warna, kartu 7 tukar tangan, 0 oper tangan. Pegang <b>25 kartu = tereliminasi!</b> Tangan 7, target 1000.<br>
-      🙌 Nggak bisa main? Tap tumpukan <b>AMBIL</b>. Kartu barunya bisa langsung dimainkan, atau lewat aja. Kena tumpukan +? Tap AMBIL buat ambil semuanya, atau tumpuk balik.<br>
-      📣 Sisa 1 kartu? Cepat tap <b>UNO!</b> sebelum ditangkap lawan — ketangkap/telat = ambil 2.<br>
-      🔀 <b>Host bisa ganti mode</b> setelah room dibuat — di lobby sebelum mulai, atau antar ronde. Semua pemain langsung lihat update-nya.<br>
-      🔐 <b>Login nama+PIN</b> yang sama buat balik ke kursi yang sama kalau ketutup / internet putus.
+    <h2>📖 Panduan Uno</h2>
+    <p>Main bareng teman beneran, 2–4 orang, tiap HP cuma lihat kartunya sendiri. Scroll ke bawah ya.</p>
+    <div class="guide">
+      <h3>🚀 Mulai main (langkah demi langkah)</h3>
+      <div class="rules"><ol>
+        <li><b>Login</b> nama + PIN 4–6 digit, pilih avatar.</li>
+        <li><b>Host</b> pilih mode + Private/Public, tap <b>Buat room baru</b>.</li>
+        <li>Bagikan <b>kode room</b> atau tap <b>🔗 Salin link invite</b> lalu kirim ke teman.</li>
+        <li>Teman buka link yang sama, login, lalu gabung. Kalau semua sudah masuk, host tap <b>MULAI MAIN</b>.</li>
+        <li>Giliranmu: tap kartu yang menyala. Nggak ada yang bisa dimainkan? Tap tumpukan <b>AMBIL</b>.</li>
+      </ol></div>
+
+      <h3>🔒 Private vs 🌐 Public lobby</h3>
+      <div class="rules">
+        🔒 <b>Private</b> — room nggak muncul di daftar. Cuma yang punya <b>kode 6 karakter</b> atau <b>link invite</b> yang bisa gabung. Cocok main sama teman sendiri.<br>
+        🌐 <b>Public</b> — room muncul di <b>Public Lobby</b> di halaman awal. Siapa pun bisa lihat host, mode, dan jumlah pemain, lalu tap <b>Gabung</b> langsung tanpa kode. Room yang sudah mulai / penuh nggak bisa digabung.<br>
+        🔗 <b>Link invite</b> — di lobby tap <b>Salin link invite</b>. Teman yang buka link itu kodenya sudah terisi otomatis, tinggal login + Gabung.
+      </div>
+
+      <h3>🃏 Aturan dasar (semua mode)</h3>
+      <div class="rules"><ul>
+        <li>Samakan <b>warna, angka, atau simbol</b> dengan kartu teratas di buangan. Kartu yang bisa dimainkan akan <b>menyala / naik</b>.</li>
+        <li><b>Skip</b> lewati pemain berikutnya · <b>Reverse</b> balik arah (main 2 orang = skip) · <b>Wild</b> bebas, kamu pilih warna lanjutannya.</li>
+        <li>Nggak bisa main? Tap <b>AMBIL</b>. Kartu barunya bisa langsung dimainkan, atau tap <b>Lewat aja</b>.</li>
+        <li>Kena kartu ambil (+1/+2/dst)? Di mode yang mendukung, kamu bisa <b>tumpuk balik</b> kartu ambil, atau tap AMBIL buat ambil semuanya dan giliranmu lewat.</li>
+        <li>Menang ronde = habiskan kartu duluan. Poin dari kartu sisa lawan masuk ke skormu. Duluan capai <b>target poin mode</b> = menang match.</li>
+      </ul></div>
+
+      <h3>⚡ Express — klasik cepat</h3>
+      <div class="rules">Tangan <b>5 kartu</b>, dek 56, target <b>250 poin</b>. Kartu spesial: Skip, Reverse, <b>+1</b>, Wild, <b>Wild +2</b>. Ronde paling singkat, cocok pemanasan.</div>
+
+      <h3>🔄 Flip — dua sisi</h3>
+      <div class="rules">Tangan <b>7 kartu</b>, target <b>500 poin</b>. Tiap kartu punya sisi <b>terang</b> (merah/kuning/hijau/biru) dan sisi <b>gelap</b> (pink/teal/oranye/ungu). Kartu <b>Flip</b> membalik <b>semua</b> tangan + buangan ke sisi satunya. Sisi gelap lebih kejam: <b>+5</b>, <b>Skip Semua</b> (giliran balik ke kamu), <b>Wild Ambil Warna</b> (pemain berikutnya ambil terus sampai dapat warna pilihanmu), Reverse Ambil 4. Hati-hati: kartu bagus di sisi terang bisa jadi beban di sisi gelap!</div>
+
+      <h3>🌈 Wild — semua wild</h3>
+      <div class="rules">Tangan <b>7 kartu</b>, target <b>1000 poin</b>. Semua kartu wild, jadi tiap main kamu <b>pilih warna</b> lanjutannya — nggak pernah macet warna. Kartu spesial: <b>Tukar Tangan</b>, <b>Acak Tangan</b> semua pemain, <b>+2 Target</b> (pilih siapa yang kena), <b>+4</b>. Permainan soal timing: simpan kartu jahat buat yang kartunya sisa sedikit.</div>
+
+      <h3>💀 No Mercy — tanpa ampun</h3>
+      <div class="rules">Tangan <b>7 kartu</b>, target <b>1000 poin</b>. <b>+2/+4/+6/+10 bisa ditumpuk</b> (stacking) — yang nggak bisa tumpuk balik ambil <b>semuanya</b>. Ada <b>Skip Semua</b>, <b>Buang Semua Warna</b> (buang semua kartu sewarna dari tanganmu), <b>Roulette Warna</b> (korban ambil sampai dapat warna pilihanmu), kartu <b>7 = tukar tangan</b>, kartu <b>0 = oper tangan</b> searah permainan. Pegang <b>25 kartu = tereliminasi</b> dari ronde!</div>
+
+      <h3>🔀 Ganti mode</h3>
+      <div class="rules"><b>Host</b> bisa ganti mode setelah room dibuat: di <b>lobby sebelum mulai</b>, atau <b>antar ronde / setelah match</b> sebelum tap ronde berikutnya. Jadi ronde ini Express, ronde berikutnya bisa Flip/Wild/No Mercy. Semua pemain langsung lihat update-nya. Mode nggak bisa diganti di tengah ronde yang lagi jalan. Skor lanjut terus antar ronde.</div>
+
+      <h3>📣 UNO! dan Tangkap</h3>
+      <div class="rules">Sisa <b>1 kartu</b>? Cepat tap tombol <b>UNO!</b> sebelum pemain lain menekan <b>Tangkap!</b> Ketangkap / telat teriak = <b>ambil 2 kartu</b>. Sebaliknya, lihat lawan sisa 1 dan belum teriak? Tap <b>Tangkap!</b> secepatnya buat menghukum dia.</div>
+
+      <h3>🔐 Login, reconnect, internet putus</h3>
+      <div class="rules">Login = <b>nama + PIN yang sama persis</b> = kursi yang sama. Halaman ketutup nggak sengaja atau internet putus di tengah main? Buka lagi halaman ini, login nama+PIN itu, kamu <b>balik ke game yang sama</b> — nggak ngulang dari awal. Internet nyambung lagi juga otomatis reconnect. Host ketutup pun bisa buka lagi dan room lanjut dari posisi terakhir (kode room sama). Ingat PIN-mu ya, PIN beda = dianggap pemain baru.</div>
+
+      <h3>💡 Tips</h3>
+      <div class="rules"><ul>
+        <li>Host jangan tutup halaman selama main kalau bisa — room jalan dari HP host.</li>
+        <li>Simpan Wild buat momen kartu warnamu habis.</li>
+        <li>Perhatikan jumlah kartu lawan (badge angka) — jangan kasih warna enak ke yang sisa 1–2 kartu.</li>
+        <li>Kirim emote buat ngejek lawan. Itu wajib secara moral 😂</li>
+      </ul></div>
     </div>
     <button class="big-btn" id="closeRulesBtn">SIAP, GAS!</button>
   </div>
@@ -2590,6 +2647,7 @@ $("startGameBtn").addEventListener("click", function(){
 $("leaveLobbyBtn").addEventListener("click", leaveRoom);
 $("leaveBtn").addEventListener("click", leaveRoom);
 $("rulesBtn").addEventListener("click", function(){ $("rulesOverlay").classList.add("show"); });
+document.querySelectorAll(".guide-open").forEach(function(b){ b.addEventListener("click", function(){ $("rulesOverlay").classList.add("show"); }); });
 $("closeRulesBtn").addEventListener("click", function(){ $("rulesOverlay").classList.remove("show"); });
 function toggleSound(){
   soundOn = !soundOn;
