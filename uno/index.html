@@ -852,7 +852,7 @@
       <div class="rules">Tangan <b>7 kartu</b>, target <b>1000 poin</b>. Semua kartu wild, jadi tiap main kamu <b>pilih warna</b> lanjutannya — nggak pernah macet warna. Kartu spesial: <b>Tukar Tangan</b>, <b>Acak Tangan</b> semua pemain, <b>+2 Target</b> (pilih siapa yang kena), <b>+4</b>. Permainan soal timing: simpan kartu jahat buat yang kartunya sisa sedikit.</div>
 
       <h3>💀 No Mercy — tanpa ampun</h3>
-      <div class="rules">Tangan <b>7 kartu</b>, dek <b>168 kartu</b> ala UNO Show 'Em No Mercy, target <b>1000 poin</b>. <b>Nggak ada Wild biasa / Wild +4</b> — wild-nya cuma <b>Wild Reverse +4</b>, <b>Wild +6</b>, <b>Wild +10</b>, dan <b>Wild Roulette Warna</b> (korban yang pilih warna, lalu ambil terus sampai dapat warna itu). <b>+4 dan Skip Semua itu kartu berwarna</b>, bukan wild. <b>Stacking:</b> kartu + cuma bisa ditumpuk pakai kartu + yang <b>sama atau lebih besar</b> — yang nggak bisa, ambil <b>semuanya</b>. Nggak punya kartu cocok? <b>Ambil terus sampai dapat yang bisa dimainkan</b>, lalu wajib dimainkan. Ada <b>Buang Semua Warna</b>, kartu <b>7 = tukar tangan</b>, kartu <b>0 = oper tangan</b>. Pegang <b>25 kartu = tereliminasi</b> dari ronde!</div>
+      <div class="rules">Persis lembar resmi Mattel HWV18: tangan <b>7 kartu</b>, dek <b>168 kartu</b> (angka 0–9 ×2 per warna = 80; per warna Skip/Reverse/+2/Buang Semua ×3 dan +4 berwarna/Skip Semua ×2 = 64; wild 24), target <b>1000 poin</b>. Kartu awal buangan bukan kartu aksi. <b>Nggak ada Wild biasa / Wild +4</b> — wild-nya cuma <b>Wild Reverse +4 ×8</b>, <b>Wild +6 ×4</b>, <b>Wild +10 ×4</b>, dan <b>Wild Roulette Warna ×8</b> (korban yang pilih warna, lalu ambil satu-satu sampai dapat warna itu; wild nggak dihitung). <b>+4 dan Skip Semua itu kartu berwarna</b>, bukan wild. <b>Stacking:</b> kartu +2/+4/+6/+10 cuma bisa ditumpuk pakai kartu + yang <b>sama atau lebih besar</b> — yang nggak bisa, ambil <b>semuanya</b> dan giliran lewat. Main berdua, <b>Wild Reverse +4 malah kena diri sendiri</b> (lawan ke-skip) — tumpuk kartu + lain buat balikin. Punya kartu cocok wajib main; nggak punya? <b>Ambil terus sampai dapat yang bisa dimainkan</b>, lalu wajib dimainkan. <b>Buang Semua</b> = buang semua kartu sewarna di tangan (taruh di bawah kartu Buang Semua). <b>Skip Semua</b> = semua ke-skip, main lagi. Kartu <b>7 = wajib tukar tangan</b> sama pemain pilihanmu, kartu <b>0 = semua oper tangan</b> searah permainan (7/0 sebagai kartu terakhir = langsung menang). Pegang <b>25 kartu = tereliminasi</b>; tangannya disisihkan dan baru ikut dikocok lagi kalau dek habis. Skor: angka = nilainya, aksi berwarna <b>20</b>, wild <b>50</b>, bonus <b>+250</b> per pemain yang tereliminasi (kartu di tangannya nggak dihitung).</div>
 
       <h3>🔀 Ganti mode</h3>
       <div class="rules"><b>Host</b> bisa ganti mode setelah room dibuat: di <b>lobby sebelum mulai</b>, atau <b>antar ronde / setelah match</b> sebelum tap ronde berikutnya. Jadi ronde ini Express, ronde berikutnya bisa Flip/Wild/No Mercy. Semua pemain langsung lihat update-nya. Mode nggak bisa diganti di tengah ronde yang lagi jalan. Skor lanjut terus antar ronde.</div>
@@ -1193,6 +1193,8 @@ function cardEl(card, big){
   var corner = f;
   var size = f.length >= 4 ? " xsmall" : (f.length === 3 ? " small" : "");
   var tag = KIND_TAG[card.kind];
+  if(view && view.mode==="nomercy" && card.kind==="num" && card.value==="7") tag = "TUKAR TANGAN";
+  if(view && view.mode==="nomercy" && card.kind==="num" && card.value==="0") tag = "OPER TANGAN";
   d.innerHTML = '<span class="oval"></span>' +
                 (card.color ? "" : '<span class="wheel"></span>') +
                 '<span class="corner tl">'+esc(corner)+'</span>'+
@@ -1265,9 +1267,18 @@ function hostDrawCards(p, n){
   var got = [];
   for(var i=0;i<n;i++){
     if(H.deck.length===0){
-      if(H.discard.length<=1) break;
+      var setAside = [];
+      if(H.mode==="nomercy") H.players.forEach(function(pl,i){
+        if(!hostAlive(i) && H.hands[i] && H.hands[i].length) setAside = setAside.concat(H.hands[i]);
+      });
+      if(H.discard.length<=1 && !setAside.length) break;
       var top = H.discard.pop();
-      H.deck = shuffle(H.discard);
+      /* Mercy: tangan pemain tereliminasi disisihkan, baru ikut
+         dikocok lagi pas dek habis (lembar resmi HWV18). */
+      if(setAside.length) H.players.forEach(function(pl,i){
+        if(!hostAlive(i)) H.hands[i] = [];
+      });
+      H.deck = shuffle(H.discard.concat(setAside));
       H.discard = [top];
     }
     var c = H.deck.pop();
@@ -1410,11 +1421,21 @@ function hostStartRound(){
   var handSize = MODES[H.mode].hand;
   H.hands = H.players.map(function(){ return []; });
   for(var r=0;r<handSize;r++) for(var p=0;p<H.players.length;p++) H.hands[p].push(H.deck.pop());
-  var idx = H.deck.findIndex(function(c){
-    var f = faceOf(c,"light");
-    return f.kind==="num" || f.kind==="wildnum";
-  });
-  var first = H.deck.splice(idx,1)[0];
+  var first;
+  if(H.mode==="nomercy"){
+    /* Resmi: balik kartu teratas; kalau kartu aksi, abaikan dan
+       balik berikutnya (kartu aksi yang kelewat dikocok balik). */
+    var skipped = [];
+    do { first = H.deck.pop(); if(faceOf(first,"light").kind!=="num") skipped.push(first); }
+    while(faceOf(first,"light").kind!=="num" && H.deck.length);
+    if(skipped.length) H.deck = shuffle(H.deck.concat(skipped));
+  } else {
+    var idx = H.deck.findIndex(function(c){
+      var f = faceOf(c,"light");
+      return f.kind==="num" || f.kind==="wildnum";
+    });
+    first = H.deck.splice(idx,1)[0];
+  }
   H.discard = [first];
   var ff = faceOf(first,"light");
   H.currentColor = ff.color || "red";
@@ -1434,14 +1455,20 @@ function hostEndRound(winner){
   var gained = 0, leftovers = [];
   H.players.forEach(function(pl,i){
     if(i===winner) return;
+    if(H.mode==="nomercy" && !hostAlive(i)){
+      /* Resmi: bonus 250 per pemain tereliminasi, kartu di
+         tangannya diabaikan. */
+      gained += 250;
+      leftovers.push({ player:i, cards:[], pts:250, ko:true });
+      return;
+    }
     var pts = H.hands[i].reduce(function(sum,c){ return sum + faceOf(c,H.side).pts; }, 0);
     gained += pts;
     leftovers.push({ player:i,
       cards:H.hands[i].map(function(c){ return displayCard(c,H.side); }), pts:pts });
   });
   H.scores[winner] += gained;
-  var matchOver = H.scores[winner] >= MODES[H.mode].target ||
-                  (H.mode==="nomercy" && hostAliveCount()<=1 && H.round>0 && H.eliminated.some(Boolean));
+  var matchOver = H.scores[winner] >= MODES[H.mode].target;
   H.phase = matchOver ? "matchEnd" : "roundEnd";
   H.roundEnd = { winner:winner, gained:gained, leftovers:leftovers, matchOver:matchOver };
   H.starter = (H.starter + 1) % H.players.length;
@@ -1468,6 +1495,7 @@ function hostPlayableIds(idx){
 function hostDrawUntilColor(victim, color){
   var count = 0;
   while(count < 30){
+    if(H.mode==="nomercy" && H.hands[victim].length>=25) break; // Mercy: 25 = out, stop ambil
     var got = hostDrawCards(victim,1)[0];
     if(!got) break;
     count++;
@@ -1567,6 +1595,10 @@ function botCardScore(idx, card){
     case "shuffle": score += (hand.length>avgOpp || minOpp<=2) ? 65 : -45; break;
     case "target2": score += threat ? 90 : 55; break;
     case "drawcolor": case "roulette": score += threat ? 95 : 60; break;
+    case "revdraw4":
+      /* Berdua Wild Reverse +4 kena diri sendiri (resmi). */
+      score += (H.mode==="nomercy" && alive===2) ? -90 : (threat ? 90 : 55);
+      break;
     case "wild": score += threat ? 30 : 8; break;  // simpan wild kalau masih ada pilihan lain
     default:
       if(DRAW_KINDS[f.kind]) score += (threat ? 90 : 50) + DRAW_KINDS[f.kind]*2;
@@ -1574,6 +1606,13 @@ function botCardScore(idx, card){
   }
   if(!f.color && f.kind!=="wildnum") score -= 4;  // kartu warna dulu, wild belakangan
   return score;
+}
+function botSwapTarget(idx){
+  var targetIdx = -1, fewest = 999;
+  H.players.forEach(function(pl,i){
+    if(i!==idx && hostAlive(i) && H.hands[i].length<fewest){ fewest = H.hands[i].length; targetIdx = i; }
+  });
+  return targetIdx;
 }
 function botChooseAction(idx){
   var playable = hostPlayableIds(idx);
@@ -1583,7 +1622,7 @@ function botChooseAction(idx){
     if(playable.length){
       var dc = H.hands[idx].filter(function(c){ return c.id===playable[0]; })[0];
       if(dc && (H.mode==="nomercy" || botCardScore(idx,dc) > -20))
-        return { type:"play", cardId:dc.id, color:botColorChoice(idx,dc.id) };
+        return { type:"play", cardId:dc.id, color:botColorChoice(idx,dc.id), targetIdx:botSwapTarget(idx) };
     }
     return { type:"pass" };
   }
@@ -1591,7 +1630,10 @@ function botChooseAction(idx){
     if(playable.length && Math.random()<0.88){
       var stack = playable.map(function(id){
         return H.hands[idx].filter(function(c){ return c.id===id; })[0];
-      }).filter(Boolean).sort(function(a,b){
+      }).filter(Boolean).filter(function(c){
+        /* Berdua, tumpuk Wild Reverse +4 = nambah hukuman diri. */
+        return !(H.mode==="nomercy" && hostAliveCount()===2 && faceOf(c,H.side).kind==="revdraw4");
+      }).sort(function(a,b){
         return (DRAW_KINDS[faceOf(a,H.side).kind]||0) - (DRAW_KINDS[faceOf(b,H.side).kind]||0);
       })[0];
       if(stack) return { type:"play", cardId:stack.id, color:botColorChoice(idx,stack.id) };
@@ -1609,8 +1651,8 @@ function botChooseAction(idx){
   if(!best) return { type:"draw" };
   /* Satu-satunya pilihan ngerugiin diri (mis. tukar pas kartu sisa
      sedikit)? Mending ambil kartu baru. */
-  if(bestScore < -25 && H.hands[idx].length>1) return { type:"draw" };
-  return { type:"play", cardId:best.id, color:botColorChoice(idx,best.id) };
+  if(bestScore < -25 && H.hands[idx].length>1 && H.mode!=="nomercy") return { type:"draw" };
+  return { type:"play", cardId:best.id, color:botColorChoice(idx,best.id), targetIdx:botSwapTarget(idx) };
 }
 function hostClearBotTimer(){
   if(H && H.botTimer){ clearTimeout(H.botTimer); H.botTimer=null; }
@@ -1753,6 +1795,7 @@ function hostApplyAction(idx, action){
     var palette = paletteFor(H.mode, H.side);
     var isRoulette = H.mode==="nomercy" && f.kind==="roulette";
     if(!f.color && !isRoulette && palette.indexOf(action.color)<0) return;
+    var sizesBefore = H.hands.map(function(h){ return h.length; });
     hand.splice(ci,1);
     H.drawn = null;
     H.discard.push(card);
@@ -1787,16 +1830,28 @@ function hostApplyAction(idx, action){
         if(faceOf(c,H.side).color===f.color){ thrown.push(c); return false; }
         return true;
       });
-      thrown.forEach(function(c){ H.discard.push(c); });
+      /* Resmi: kartu ekstra ditaruh DI BAWAH kartu Buang Semua,
+         jadi kartu teratas tetap Buang Semua. */
+      thrown.forEach(function(c){ H.discard.splice(H.discard.length-1,0,c); });
       if(thrown.length) msg += " Sekalian buang " + thrown.length + " kartu " + COLOR_ID[f.color] + "! 🗑";
     } else if(f.kind==="swap" || (H.mode==="nomercy" && f.kind==="num" && f.value==="7")){
-      var targetIdx = -1, fewest = 999;
-      H.players.forEach(function(pl,i){
-        if(i!==idx && hostAlive(i) && H.hands[i].length<fewest){ fewest = H.hands[i].length; targetIdx = i; }
-      });
-      if(targetIdx>=0){
-        var tmp = H.hands[idx]; H.hands[idx] = H.hands[targetIdx]; H.hands[targetIdx] = tmp;
-        msg += " Tukar tangan sama " + H.players[targetIdx].name + " (paling sedikit kartunya)! ⇄";
+      if(H.mode==="nomercy" && H.hands[idx].length===0){
+        msg += " Kartu 7 terakhir — langsung menang, nggak jadi tukar! 🏆";
+      } else {
+        /* Resmi: tukar sama pemain PILIHAN yang main 7. */
+        var targetIdx = (typeof action.targetIdx==="number" && action.targetIdx!==idx &&
+                         H.players[action.targetIdx] && hostAlive(action.targetIdx))
+          ? action.targetIdx : -1;
+        if(targetIdx<0){ // bot / klien lama: pilihan paling masuk akal
+          var fewest = 999;
+          H.players.forEach(function(pl,i){
+            if(i!==idx && hostAlive(i) && H.hands[i].length<fewest){ fewest = H.hands[i].length; targetIdx = i; }
+          });
+        }
+        if(targetIdx>=0){
+          var tmp = H.hands[idx]; H.hands[idx] = H.hands[targetIdx]; H.hands[targetIdx] = tmp;
+          msg += " Tukar tangan sama " + H.players[targetIdx].name + "! ⇄";
+        }
       }
     } else if(f.kind==="shuffle"){
       var counts = H.hands.map(function(h){ return h.length; });
@@ -1804,11 +1859,15 @@ function hostApplyAction(idx, action){
       H.hands = counts.map(function(c){ return all.splice(0,c); });
       msg += " Semua tangan diacak & dibagi ulang! 🔀";
     } else if(H.mode==="nomercy" && f.kind==="num" && f.value==="0"){
-      var old = H.hands.slice();
-      H.players.forEach(function(pl,i){
-        if(hostAlive(i)) H.hands[hostNext(i,1)] = old[i];
-      });
-      msg += " Kartu 0! Semua oper tangan searah panah 🔁";
+      if(H.hands[idx].length===0){
+        msg += " Kartu 0 terakhir — langsung menang, nggak jadi oper! 🏆";
+      } else {
+        var old = H.hands.slice();
+        H.players.forEach(function(pl,i){
+          if(hostAlive(i)) H.hands[hostNext(i,1)] = old[i];
+        });
+        msg += " Kartu 0! Semua oper tangan searah panah 🔁";
+      }
     } else if(f.kind==="roulette"){
       /* korban yang pilih warna — giliran pindah ke korban buat
          milih, baru dia ambil sampai dapat warna pilihannya */
@@ -1824,9 +1883,17 @@ function hostApplyAction(idx, action){
     } else if(stacking){
       if(f.kind==="revdraw4") H.dir *= -1;
       H.pendingDraw += DRAW_KINDS[f.kind];
-      victim = hostNext(idx,1);
-      msg += " Tumpukan jadi +" + H.pendingDraw + " buat " + H.players[victim].name +
-             " — tumpuk balik atau ambil semua! 💀";
+      if(f.kind==="revdraw4" && hostAliveCount()===2){
+        /* Resmi berdua: lawan ke-skip, YOU yang kena +4.
+           Tumpuk kartu + lain buat kirim balik ke lawan. */
+        victim = idx; advance = 0;
+        msg += " Berdua! Wild Reverse +4 balik kena " + me.name + " sendiri — tumpukan +" +
+               H.pendingDraw + ", tumpuk kartu + lain buat balikin atau ambil semua! 💀";
+      } else {
+        victim = hostNext(idx,1);
+        msg += " Tumpukan jadi +" + H.pendingDraw + " buat " + H.players[victim].name +
+               " — tumpuk balik atau ambil semua! 💀";
+      }
     } else if(DRAW_KINDS[f.kind] || f.kind==="target2"){
       var dn = f.kind==="target2" ? 2 : DRAW_KINDS[f.kind];
       hostDrawCards(victim, dn);
@@ -1841,8 +1908,13 @@ function hostApplyAction(idx, action){
     if(H.hands[idx].length===0){ hostEndRound(idx); return; }
     var w = hostCheckElimination();
     if(w>=0){ hostEndRound(w); return; }
-    if(H.hands[idx].length===1) hostArmUno(idx);
-    else if(H.pendingUno && H.pendingUno.player===idx) hostClearUno();
+    var unoCand = -1;
+    H.players.forEach(function(pl,i){
+      if(hostAlive(i) && H.hands[i].length===1 && sizesBefore[i]!==1 &&
+         (unoCand<0 || i===idx)) unoCand = i;
+    });
+    if(unoCand>=0) hostArmUno(unoCand);
+    else if(H.pendingUno && H.hands[H.pendingUno.player].length!==1) hostClearUno();
     hostSetTurn(advance===0 ? idx : hostNext(idx, advance));
     hostPace(hitDrawPaceMs(victimDraws));
     broadcast();
@@ -1866,10 +1938,12 @@ function hostApplyAction(idx, action){
     }
     if(H.drawn) return;
     if(H.mode==="nomercy"){
-      /* resmi No Mercy: ambil terus sampai dapat kartu yang bisa
-         dimainkan, lalu kartu itu wajib dimainkan */
+      /* Resmi: punya kartu cocok = wajib main, nggak boleh ambil. */
+      if(hostPlayableIds(idx).length) return;
+      /* Ambil terus sampai dapat kartu yang bisa dimainkan,
+         lalu kartu itu wajib dimainkan. */
       var drewN = 0, gotCard = null;
-      while(drewN < 40){
+      while(drewN < 40 && H.hands[idx].length < 25){
         var cN = hostDrawCards(idx,1)[0];
         if(!cN) break;
         drewN++;
@@ -1877,6 +1951,14 @@ function hostApplyAction(idx, action){
       }
       var wN = hostCheckElimination();
       if(wN>=0){ hostEvent("draw", idx, null, drewN); hostEndRound(wN); return; }
+      if(!hostAlive(idx)){
+        H.status = me.name + " ambil sampai 25 kartu — TERELIMINASI (No Mercy)! 💀";
+        hostEvent("penalty", idx, null, drewN);
+        hostSetTurn(hostNext(idx,1));
+        hostPace(multiDrawPaceMs(drewN));
+        broadcast();
+        return;
+      }
       if(gotCard){
         H.drawn = { player:idx, cardId:gotCard.id };
         H.status = me.name + " ambil " + drewN + " kartu sampai dapat yang cocok — wajib dimainkan!";
@@ -2738,6 +2820,7 @@ function sanitizeView(v){
         return {
           player:cleanInt(l.player, 0, 3),
           pts:cleanInt(l.pts, 0, 100000),
+          ko:!!l.ko,
           cards:(Array.isArray(l.cards) ? l.cards.slice(0,80) : [])
             .map(cleanCard).filter(function(c){ return !!c; })
         };
@@ -3195,7 +3278,8 @@ function renderHand(){
   }
 
   $("passBtn").classList.toggle("show", !!(myTurn() && view.mode!=="nomercy" && view.drawnCardId!==null && !pendingAction && !isPacing()));
-  $("tarikBtn").disabled = !(myTurn() && view.pendingRoulette<0 && !pendingAction && !isPacing() && (view.drawnCardId===null || view.pendingDraw>0));
+  $("tarikBtn").disabled = !(myTurn() && view.pendingRoulette<0 && !pendingAction && !isPacing() && (view.drawnCardId===null || view.pendingDraw>0) &&
+    !(view.mode==="nomercy" && view.pendingDraw===0 && anyPlayable));
   var hint = "";
   if(view.phase==="lobby") hint = "";
   else if(view.phase!=="playing") hint = "";
@@ -3246,11 +3330,12 @@ function renderEnd(){
   var iWon = re.winner===view.myIndex;
   var title, sub;
   title = esc(winner.name) + " menang!";
-  sub = "Skor ronde: " + re.gained + " poin (angka = nilainya, aksi berwarna 20, kartu liar 50" +
+  sub = "Skor ronde: " + re.gained + " poin (angka = nilainya, aksi berwarna 20, wild 50" +
+        (view.mode==="nomercy" ? ", bonus KO +250 per pemain tereliminasi" : "") +
         (re.matchOver ? ", juara match " + winner.score + " poin" : "") + ").";
   var rows = re.leftovers.map(function(l){
     var p = view.players[l.player];
-    var minis = l.cards.map(function(c){
+    var minis = l.ko ? '<span class="mini-card" style="background:#141414">KO 💀</span>' : l.cards.map(function(c){
       var bg = c.color ? COLOR_HEX[c.color] : "#141414";
       return '<span class="mini-card" style="background:'+bg+'">'+esc(faceText(c))+'</span>';
     }).join("");
@@ -3731,9 +3816,39 @@ function maybeRoulettePrompt(){
     function(c){ roulettePromptFor = -1; sendAction({ type:"rouletteColor", color:c }); },
     false);
 }
+function showPlayerPicker(card){
+  var opps = view.players.map(function(p,i){ return { p:p, i:i }; })
+    .filter(function(x){ return x.i!==view.myIndex && !x.p.eliminated; });
+  if(opps.length<=1){
+    sendAction({ type:"play", cardId:card.id, targetIdx:opps.length ? opps[0].i : -1 });
+    return;
+  }
+  $("colorTitle").textContent = "Kartu 7 — tukar tangan sama siapa? ⇄";
+  $("colorSub").textContent = "Wajib tukar. Pilih pemainnya — tanganmu (" +
+    (view.myHand.length-1) + " kartu sisa) ditukar sama tangan dia.";
+  $("cancelWildBtn").style.display = "";
+  var grid = $("colorGrid");
+  grid.innerHTML = "";
+  opps.forEach(function(x){
+    var b = document.createElement("button");
+    b.className = "color-pick";
+    b.style.background = SEAT_BAR[x.i % SEAT_BAR.length];
+    b.textContent = x.p.emoji + " " + x.p.name + " · " + x.p.count + " kartu";
+    b.addEventListener("click", function(){
+      $("colorOverlay").classList.remove("show");
+      sendAction({ type:"play", cardId:card.id, targetIdx:x.i });
+    });
+    grid.appendChild(b);
+  });
+  $("colorOverlay").classList.add("show");
+}
 function onCardTap(card){
   if(!myTurn() || pendingAction || isPacing()) return;
   if(view.pendingRoulette>=0) return;
+  if(view.mode==="nomercy" && card.kind==="num" && card.value==="7" && view.myHand.length>1){
+    showPlayerPicker(card);
+    return;
+  }
   if(view.mode==="nomercy" && card.kind==="roulette"){
     sendAction({ type:"play", cardId:card.id }); // korban yang pilih warna
     return;
