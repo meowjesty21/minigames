@@ -745,6 +745,27 @@ var H = null;                 // authoritative state, host only
 var pendingAction = false;
 var paceUntil = 0; var paceTimer = null;
 var PACE_MS = 1250; // santai: jeda antar aksi biar sempat lihat kartu
+/* Pacing kartu keluar: bagi 7 kartu / ambil banyak kartu jangan
+   keluar sekaligus — satu-satu, sempat kebaca mata. */
+var DEAL_STAGGER_MS = 240;  // jeda antar kartu saat bagi kartu awal
+var DEAL_FLIGHT_MS = 620;   // lama terbang satu kartu bagi
+var DRAW_STAGGER_MS = 230;  // jeda antar kartu saat ambil +2/+4/denda
+var DRAW_FLIGHT_MS = 600;   // lama terbang satu kartu ambil
+function drawStaggerMs(n){
+  if(n<=7) return DRAW_STAGGER_MS;
+  return Math.max(110, Math.round(1600/(n-1))); // tumpukan besar tetap ringkas
+}
+function dealPaceMs(handSize){
+  return (handSize-1)*DEAL_STAGGER_MS + DEAL_FLIGHT_MS + 300;
+}
+function multiDrawPaceMs(n){
+  if(n<=1) return PACE_MS;
+  return Math.max(PACE_MS, (n-1)*drawStaggerMs(n) + DRAW_FLIGHT_MS + 250);
+}
+function hitDrawPaceMs(n){ // kartu main terbang dulu, baru korban ambil satu-satu
+  if(n<=0) return PACE_MS;
+  return Math.max(PACE_MS, 420 + (n-1)*drawStaggerMs(n) + DRAW_FLIGHT_MS + 200);
+}
 var pendingTimer = null;
 var lastEventSeq = 0;
 var localEmotes = {};         // playerIdx -> {emoji, until}
@@ -1017,10 +1038,12 @@ function hostNext(from, steps){
   }
   return idx;
 }
-function hostEvent(type, player, card){
+function hostEvent(type, player, card, count, drawPlayer){
   H.eventSeq++;
   H.event = { seq:H.eventSeq, type:type, player:player,
-              card:card ? displayCard(card, H.side) : null };
+              card:card ? displayCard(card, H.side) : null,
+              count:count||0,
+              drawPlayer:(drawPlayer==null ? -1 : drawPlayer) };
 }
 function hostPacing(){ return !!(H && H.phase==="playing" && Date.now() < (H.busyUntil||0)); }
 function hostPace(ms){
@@ -1082,7 +1105,8 @@ function hostArmUno(p){
     hostClearUno();
     hostDrawCards(target, 2);
     H.status = H.players[target].name + " telat teriak UNO! Ambil 2 kartu 😅";
-    hostEvent("penalty", target);
+    hostEvent("penalty", target, null, 2);
+    hostPace(multiDrawPaceMs(2));
     var w = hostCheckElimination();
     if(w>=0){ hostEndRound(w); return; }
     if(!hostAlive(H.turn)) hostSetTurn(hostNext(H.turn,1));
@@ -1103,10 +1127,12 @@ function hostScheduleSkip(){
     if(!H || H.phase!=="playing" || H.turnSeq!==seq || H.turn!==who) return;
     if(H.players[who].connected) return;
     /* offline turn: take any pending stack, then pass — game never stalls */
+    var tookStack = H.pendingDraw;
     if(H.pendingDraw>0){ hostDrawCards(who, H.pendingDraw); H.pendingDraw = 0; }
     H.drawn = null;
     H.status = H.players[who].name + " lagi offline, gilirannya dilewati. Dia bisa reconnect pakai login yang sama.";
-    hostEvent("skip", who);
+    hostEvent("skip", who, null, tookStack);
+    if(tookStack>0) hostPace(multiDrawPaceMs(tookStack));
     var w = hostCheckElimination();
     if(w>=0){ hostEndRound(w); return; }
     hostSetTurn(hostNext(who,1));
@@ -1187,9 +1213,9 @@ function hostStartRound(){
   H.drawn = null;
   H.status = "Ronde " + H.round + " · mode " + MODES[H.mode].label + " mulai! " +
              H.players[H.starter].name + " duluan.";
-  hostEvent("deal", H.starter);
+  hostEvent("deal", H.starter, null, handSize);
   hostSetTurn(H.starter);
-  hostPace(1000);
+  hostPace(dealPaceMs(handSize));
   broadcast();
 }
 function hostEndRound(winner){
@@ -1453,7 +1479,8 @@ function hostApplyAction(idx, action){
       hostDrawCards(target, 2);
       H.status = "Ketangkap! " + me.name + " nangkep " + H.players[target].name +
                  " lupa UNO — ambil 2 kartu 😂";
-      hostEvent("catch", target);
+      hostEvent("catch", target, null, 2);
+      hostPace(multiDrawPaceMs(2));
     }
     var wu = hostCheckElimination();
     if(wu>=0){ hostEndRound(wu); return; }
@@ -1484,6 +1511,7 @@ function hostApplyAction(idx, action){
     var msg = me.name + " main " + cardLabel(f) +
               (!f.color ? " → " + COLOR_ID[H.currentColor] : "") + ".";
     var stacking = H.mode==="nomercy" && DRAW_KINDS[f.kind];
+    var victimDraws = 0;
 
     if(f.kind==="skip"){
       msg += " " + H.players[victim].name + " ke-skip! 🚫";
@@ -1530,6 +1558,7 @@ function hostApplyAction(idx, action){
       msg += " Kartu 0! Semua oper tangan searah panah 🔁";
     } else if(f.kind==="drawcolor" || f.kind==="roulette"){
       var drew = hostDrawUntilColor(victim, H.currentColor);
+      victimDraws = drew;
       msg += " " + H.players[victim].name + " ambil terus sampai dapat " +
              COLOR_ID[H.currentColor] + " — total " + drew + " kartu! 🎨";
       advance = 2;
@@ -1542,11 +1571,13 @@ function hostApplyAction(idx, action){
     } else if(DRAW_KINDS[f.kind] || f.kind==="target2"){
       var dn = f.kind==="target2" ? 2 : DRAW_KINDS[f.kind];
       hostDrawCards(victim, dn);
+      victimDraws = dn;
       msg += " " + H.players[victim].name + " ambil " + dn + " & ke-skip! 😵";
       advance = 2;
     }
     H.status = msg;
-    hostEvent(DRAW_KINDS[f.kind] || f.kind==="drawcolor" || f.kind==="roulette" ? "hit" : "play", idx, card);
+    hostEvent(DRAW_KINDS[f.kind] || f.kind==="drawcolor" || f.kind==="roulette" ? "hit" : "play",
+              idx, card, victimDraws, victimDraws>0 ? victim : -1);
 
     if(H.hands[idx].length===0){ hostEndRound(idx); return; }
     var w = hostCheckElimination();
@@ -1554,7 +1585,7 @@ function hostApplyAction(idx, action){
     if(H.hands[idx].length===1) hostArmUno(idx);
     else if(H.pendingUno && H.pendingUno.player===idx) hostClearUno();
     hostSetTurn(advance===0 ? idx : hostNext(idx, advance));
-    hostPace();
+    hostPace(hitDrawPaceMs(victimDraws));
     broadcast();
     return;
   }
@@ -1566,11 +1597,11 @@ function hostApplyAction(idx, action){
       H.pendingDraw = 0;
       hostDrawCards(idx, total);
       H.status = me.name + " ambil tumpukan +" + total + " kartu! 😱";
-      hostEvent("penalty", idx);
+      hostEvent("penalty", idx, null, total);
       var wd = hostCheckElimination();
       if(wd>=0){ hostEndRound(wd); return; }
       hostSetTurn(hostNext(idx,1));
-      hostPace();
+      hostPace(multiDrawPaceMs(total));
       broadcast();
       return;
     }
@@ -1580,12 +1611,12 @@ function hostApplyAction(idx, action){
     if(got && isPlayable(gf, hostTop(), H.currentColor)){
       H.drawn = { player:idx, cardId:got.id };
       H.status = me.name + " ambil kartu — eh, bisa langsung dimainkan!";
-      hostEvent("draw", idx);
+      hostEvent("draw", idx, null, 1);
       hostPace(900);
       broadcast();
     } else {
       H.status = me.name + " ambil kartu, belum cocok. Lewat.";
-      hostEvent("draw", idx);
+      hostEvent("draw", idx, null, 1);
       var w2 = hostCheckElimination();
       if(w2>=0){ hostEndRound(w2); return; }
       hostSetTurn(hostNext(idx,1));
@@ -2399,6 +2430,9 @@ function sanitizeView(v){
       type:types.indexOf(v.event.type)>=0 ? v.event.type : "noop",
       player:cleanInt(v.event.player, 0, 3),
       card:cleanCard(v.event.card),
+      count:cleanInt(v.event.count, 0, 60),
+      drawPlayer:(typeof v.event.drawPlayer==="number" && v.event.drawPlayer>=0)
+        ? cleanInt(v.event.drawPlayer, 0, 3) : -1,
       emoji:EMOTES.indexOf(v.event.emoji)>=0 ? v.event.emoji : null
     };
     if(v.event.type==="emote" && !v.event.emoji) v.event.type = "noop";
@@ -2706,6 +2740,7 @@ function renderHand(){
   }
   hand.style.setProperty("--overlap", overlap + "px");
   if(!window.matchMedia("(prefers-reduced-motion: reduce)").matches && hand.animate){
+    var newIdx = 0;
     hand.querySelectorAll("[data-card-id]").forEach(function(el){
       var fin = "translateY(" + el.dataset.lift + "px) rotate(" + el.dataset.tilt +
                 "deg) translateY(" + el.dataset.arc + "px) scale(" + el.dataset.scale + ")";
@@ -2720,10 +2755,13 @@ function renderHand(){
           ], { duration:360, easing:"cubic-bezier(.22,.9,.26,1)" });
         }
       } else if(Object.keys(prevRects).length){
+        /* kartu baru muncul satu-satu ngikutin urutan terbangnya,
+           bukan nongol barengan semua */
         el.animate([
           { transform:fin + " translateY(14px) scale(.92)", opacity:0 },
           { transform:fin, opacity:1 }
-        ], { duration:340, delay:180, easing:"cubic-bezier(.22,.9,.26,1)", fill:"backwards" });
+        ], { duration:300, delay:400 + Math.min(newIdx++,6)*DRAW_STAGGER_MS,
+             easing:"cubic-bezier(.22,.9,.26,1)", fill:"backwards" });
       }
     });
   }
@@ -2838,7 +2876,7 @@ function playerSourceRect(idx, cardId){
   var r = fan.getBoundingClientRect();
   return cardSizedRect(r.left+r.width/2, r.top+r.height/2, w, h);
 }
-function flyCard(fromRect, toRect, el, kind){
+function flyCard(fromRect, toRect, el, kind, delayMs, durMs){
   if(!fromRect || !toRect || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   var w = fromRect.width, h = fromRect.height;
   el.classList.add("fly");
@@ -2852,22 +2890,39 @@ function flyCard(fromRect, toRect, el, kind){
   var scale = toRect.width / w;
   var lift = Math.min(70, Math.max(26, Math.abs(dy)*0.22));
   var endRot = kind==="play" ? 4 : (dx > 0 ? 5 : -5);
-  var dur = kind==="play" ? 460 : 520;
+  var dur = durMs || (kind==="play" ? 460 : DRAW_FLIGHT_MS);
+  var delay = delayMs || 0;
   var done = function(){ if(el.parentNode) el.remove(); };
   if(el.animate){
     var anim = el.animate([
       { transform:"translate(0,0) rotate(0deg) scale(1)", opacity:1 },
       { transform:"translate("+(dx*0.5)+"px,"+(dy*0.5-lift)+"px) rotate("+(endRot*0.6)+"deg) scale("+((1+scale)/2*1.05)+")", opacity:1, offset:0.55 },
       { transform:"translate("+dx+"px,"+dy+"px) rotate("+endRot+"deg) scale("+scale+")", opacity: kind==="draw" ? 0.92 : 1 }
-    ], { duration:dur, easing:"cubic-bezier(.22,.9,.26,1)", fill:"forwards" });
+    ], { duration:dur, delay:delay, easing:"cubic-bezier(.22,.9,.26,1)", fill:"both" });
     if(anim.finished && anim.finished.then) anim.finished.then(done).catch(done);
-    else setTimeout(done, dur+60);
+    else setTimeout(done, delay+dur+60);
   } else {
-    el.style.transition = "transform "+dur+"ms cubic-bezier(.22,.9,.26,1)";
+    el.style.transition = "transform "+dur+"ms cubic-bezier(.22,.9,.26,1) "+delay+"ms";
     requestAnimationFrame(function(){ requestAnimationFrame(function(){
       el.style.transform = "translate("+dx+"px,"+dy+"px) rotate("+endRot+"deg) scale("+scale+")";
     }); });
-    setTimeout(done, dur+60);
+    setTimeout(done, delay+dur+60);
+  }
+}
+function offsetRect(r, dx){
+  if(!r) return r;
+  return { left:r.left+dx, top:r.top, width:r.width, height:r.height };
+}
+/* Ambil banyak kartu: terbang satu-satu dari tumpukan, jeda
+   DRAW_STAGGER_MS per kartu, bukan keluar barengan. */
+function flyDrawStagger(playerIdx, n, baseDelay){
+  if(!view || n<=0) return;
+  var deck = $("drawPile").getBoundingClientRect();
+  var stagger = drawStaggerMs(n);
+  for(var i=0;i<n;i++){
+    var to = playerSourceRect(playerIdx, null);
+    to = offsetRect(to, (i-(n-1)/2)*16);
+    flyCard(deck, to, backEl(true), "draw", (baseDelay||0) + i*stagger, DRAW_FLIGHT_MS);
   }
 }
 function discardRect(){
@@ -2898,9 +2953,20 @@ function handleEvent(ev){
     sfx(ev.type==="hit" ? "hit" : "play");
     if(ev.card) flyCard(playerSourceRect(ev.player, ev.card.id), discardRect(), cardEl(ev.card, false), "play");
     // renderAll() already rendered piles; re-rendering here would kill the land animation
-  } else if(ev.type==="draw" || ev.type==="penalty" || ev.type==="catch"){
+    if(ev.type==="hit" && ev.count>0 && ev.drawPlayer>=0){
+      flyDrawStagger(ev.drawPlayer, ev.count, 420);
+    }
+  } else if(ev.type==="draw" || ev.type==="penalty" || ev.type==="catch" ||
+            (ev.type==="skip" && ev.count>0)){
     sfx(ev.type==="draw" ? "draw" : "bad");
-    flyCard($("drawPile").getBoundingClientRect(), playerSourceRect(ev.player, view ? view.drawnCardId : null), backEl(true), "draw");
+    var dn2 = ev.count || 1;
+    if(dn2===1 && ev.type==="draw"){
+      flyCard($("drawPile").getBoundingClientRect(),
+              playerSourceRect(ev.player, view ? view.drawnCardId : null),
+              backEl(true), "draw", 0, DRAW_FLIGHT_MS);
+    } else {
+      flyDrawStagger(ev.player, dn2, 0);
+    }
   } else if(ev.type==="uno"){
     sfx("uno");
   } else if(ev.type==="emote"){
@@ -2910,6 +2976,46 @@ function handleEvent(ev){
     sfx("join");
   } else if(ev.type==="deal"){
     sfx("play");
+    /* Bagi kartu awal (7 kartu di mode Flip/Wild/No Mercy, 5 di
+       Express): satu kartu per pemain per putaran, jeda
+       DEAL_STAGGER_MS antar putaran — keluarnya santai satu-satu,
+       total ~2,2 detik buat 7 kartu, bukan nongol sekaligus. */
+    if(view && !window.matchMedia("(prefers-reduced-motion: reduce)").matches){
+      var handSize = ev.count || (MODES[view.mode] ? MODES[view.mode].hand : 7);
+      var deckRect = $("drawPile").getBoundingClientRect();
+      for(var r=0;r<handSize;r++){
+        for(var p=0;p<view.players.length;p++){
+          flyCard(deckRect, playerSourceRect(p, null), backEl(true), "draw",
+                  r*DEAL_STAGGER_MS + p*50, DEAL_FLIGHT_MS);
+        }
+        (function(rr){
+          setTimeout(function(){ sfx("draw"); }, rr*DEAL_STAGGER_MS);
+        })(r);
+      }
+      /* kartu di tangan sendiri muncul satu-satu pas kartu
+         terbangnya nyampe, urut kiri ke kanan */
+      $("hand").querySelectorAll("[data-card-id]").forEach(function(el, i){
+        if(!el.animate) return;
+        var fin = "translateY(" + el.dataset.lift + "px) rotate(" + el.dataset.tilt +
+                  "deg) translateY(" + el.dataset.arc + "px) scale(" + el.dataset.scale + ")";
+        el.animate([
+          { opacity:0, transform:fin + " translateY(16px) scale(.92)" },
+          { opacity:1, transform:fin }
+        ], { duration:300, delay:i*DEAL_STAGGER_MS + DEAL_FLIGHT_MS - 140,
+             easing:"cubic-bezier(.22,.9,.26,1)", fill:"backwards" });
+      });
+      /* kipas kartu lawan juga nongol satu-satu */
+      document.querySelectorAll(".opp .fan").forEach(function(fan){
+        fan.querySelectorAll(".mini-back").forEach(function(el, i){
+          if(!el.animate) return;
+          el.animate([
+            { opacity:0 },
+            { opacity:1 }
+          ], { duration:260, delay:i*DEAL_STAGGER_MS + DEAL_FLIGHT_MS - 140,
+               easing:"ease-out", fill:"backwards" });
+        });
+      });
+    }
   } else if(ev.type==="win"){
     if(view && ev.player===view.myIndex){ sfx("win"); confetti(); }
     else sfx("lose");
