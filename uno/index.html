@@ -481,6 +481,63 @@
     .hand-head .me{font-size:12.5px;padding-right:10px;}
     .tarik-btn{padding:8px 13px;font-size:14px;}
   }
+
+  /* ===== Kacau-inspired card feel (own CSS, no copied assets) ===== */
+  .card{ border-width:4px; }
+  .card::before{ content:""; position:absolute; inset:-40%; z-index:0; pointer-events:none;
+    background:repeating-conic-gradient(from 0deg at 50% 50%, rgba(255,255,255,.20) 0 7deg, transparent 7deg 16deg); }
+  .card .oval{ inset:17% 12%; opacity:.92; }
+  .card .face{ color:#fff !important; font-size:64px;
+    -webkit-text-stroke:2.5px rgba(20,24,32,.85);
+    text-shadow:3px 3px 0 rgba(20,24,32,.55); }
+  .card.big .face{ font-size:78px; }
+  .card .face.small{ font-size:40px; } .card.big .face.small{ font-size:48px; }
+  .card .face.xsmall{ font-size:29px; } .card.big .face.xsmall{ font-size:36px; }
+  .card .corner{ font-size:19px; -webkit-text-stroke:1px rgba(20,24,32,.6); text-shadow:1.5px 1.5px 0 rgba(20,24,32,.55); }
+  .card .wheel{ border-radius:20%; transform:translate(-50%,-50%) rotate(45deg); }
+  .card.back .face{ color:#ffd94d !important; }
+  .draw-count{ display:grid !important; }
+  .discard-wrap{ --ring:#ffd94d; }
+  .discard-wrap::after{ content:""; position:absolute; inset:-13px; border-radius:24px; pointer-events:none;
+    border:3.5px dashed var(--ring); opacity:.9; animation:ringPulse 1.6s ease-in-out infinite alternate; }
+  @keyframes ringPulse{ from{ transform:scale(.985) rotate(-1deg); opacity:.55; } to{ transform:scale(1.02) rotate(1deg); opacity:1; } }
+  .discard-wrap .under{ transform:rotate(var(--under-rot,-9deg)) translate(-7px,3px); }
+  .discard-wrap .top{ transform:rotate(var(--top-rot,4deg)); }
+  .land{ animation:land2 .38s cubic-bezier(.2,1.35,.35,1) .38s both; }
+  @keyframes land2{ from{ transform:rotate(var(--top-rot,4deg)) scale(1.16); opacity:.3; }
+    60%{ transform:rotate(var(--top-rot,4deg)) scale(.96); opacity:1; }
+    to{ transform:rotate(var(--top-rot,4deg)) scale(1); opacity:1; } }
+  .hand .card{ touch-action:pan-x; }
+  .hand .card.selected{ transform:translateY(-46px) rotate(0deg) scale(1.22) !important; z-index:60 !important;
+    box-shadow:0 22px 34px rgba(0,0,0,.55), 0 0 0 3.5px #fff, 0 0 26px rgba(255,217,77,.9); }
+  .hand .card.drawn-pop{ box-shadow:0 18px 28px rgba(0,0,0,.5), 0 0 0 3px #ff5f8f, 0 0 24px rgba(255,95,143,.8); }
+  .hand .card.drag-src{ opacity:.35; }
+  .drag-clone{ position:fixed; z-index:70; pointer-events:none; margin:0 !important; will-change:transform;
+    box-shadow:0 26px 40px rgba(0,0,0,.55); }
+  .discard-wrap.drop-ready::after{ border-style:solid; border-width:5px; }
+  .opp.turn{ animation:oppGlow 1.1s ease-in-out infinite alternate; }
+  @keyframes oppGlow{ from{ box-shadow:0 0 0 3px #ff5f8f,0 8px 22px rgba(20,70,110,.25); }
+    to{ box-shadow:0 0 0 5px #ff5f8f,0 0 26px rgba(255,95,143,.75),0 8px 22px rgba(20,70,110,.25); } }
+  .opp .turn-pill{ display:none; margin:4px auto 0; width:max-content; background:#ff5f8f; color:#fff;
+    font-size:10.5px; font-weight:900; letter-spacing:1px; padding:2px 10px; border-radius:999px; }
+  .opp.turn .turn-pill{ display:block; }
+  .opp .turn-bar{ height:5px; border-radius:99px; background:rgba(22,48,63,.12); margin-top:6px; overflow:hidden; display:none; }
+  .opp.turn .turn-bar{ display:block; }
+  .opp .turn-bar i{ display:block; height:100%; width:40%; border-radius:99px; background:#ff5f8f;
+    animation:turnSlide 1.15s ease-in-out infinite alternate; }
+  @keyframes turnSlide{ from{ transform:translateX(-30%);} to{ transform:translateX(190%);} }
+  .hand-head.my-turn .me{ box-shadow:0 0 0 3px #2ea84f,0 0 22px rgba(46,168,79,.65); }
+  .fx-banner{ position:fixed; left:50%; top:38%; transform:translate(-50%,-50%); z-index:75;
+    pointer-events:none; font-family:"Fredoka"; font-weight:700; font-size:clamp(38px,11vw,68px);
+    color:#fff; -webkit-text-stroke:2.5px #16303f; text-shadow:4px 4px 0 #16303f;
+    opacity:0; text-align:center; white-space:nowrap; }
+  .fx-banner small{ display:block; font-size:clamp(14px,4vw,20px); -webkit-text-stroke:1px #16303f; letter-spacing:1px; }
+  .plus-badge{ position:fixed; z-index:74; pointer-events:none; background:#e5342b; color:#fff;
+    font-family:"Fredoka"; font-weight:700; font-size:24px; padding:3px 16px; border-radius:999px;
+    border:3px solid #fff; box-shadow:0 10px 22px rgba(0,0,0,.45); transform:translate(-50%,-50%); }
+  @media (prefers-reduced-motion: reduce){
+    .discard-wrap::after,.opp.turn,.opp .turn-bar i,.land{ animation:none; }
+  }
 </style>
 </head>
 <body>
@@ -507,7 +564,7 @@
   <div class="table">
     <div class="dir-arrow" id="dirArrow" aria-hidden="true">↻</div>
     <div class="piles">
-      <div class="mascot" aria-hidden="true">😊</div>
+      <div class="mascot" id="mascot" aria-hidden="true">😊</div>
       <div>
         <button class="draw-pile" id="drawPile" aria-label="Tarik kartu dari tumpukan"></button>
         <div class="pile-label" id="drawLabel">0 sisa</div>
@@ -520,6 +577,7 @@
     <div class="color-now"><span class="color-dot" id="colorDot"></span><span id="colorName">Warna: —</span></div>
   </div>
 
+  <div class="fx-banner" id="fxBanner" aria-hidden="true"></div>
   <div class="hand-zone">
     <div class="hand-head">
       <div class="bubble my-bubble" id="myBubble"></div>
@@ -2677,6 +2735,8 @@ function renderAll(){
   var me = view.players[view.myIndex];
   $("meLabel").innerHTML = '<span class="avatar" style="background:'+SEAT_BG[view.myIndex]+'">'+esc(me.emoji)+
     '</span><span class="me-meta"><span>'+esc(me.name)+'</span><small>'+me.count+' kartu</small></span>';
+  document.querySelector(".hand-head").classList.toggle("my-turn",
+    !!(view.phase==="playing" && view.turn===view.myIndex));
   renderHand();
   renderUnoButton();
   maybeRoulettePrompt();
@@ -2761,6 +2821,7 @@ function renderOpponents(){
       '<div class="opp-head"><div class="avatar" style="background:'+SEAT_BG[i]+'">'+esc(p.emoji)+'</div>'+
       '<div class="opp-meta"><div class="opp-name">'+esc(p.name)+'</div><div class="opp-sub">'+sub+'</div></div>'+
       '<span class="count-badge'+(p.count===1 && view.phase==="playing" ? " danger":"")+'">'+p.count+' 🃏</span></div>'+
+      '<div class="turn-pill">● GILIRAN</div><div class="turn-bar"><i></i></div>'+
       '<div class="fan">'+fan+'</div></div>';
   }).join("");
 }
@@ -2779,6 +2840,10 @@ function renderPiles(v){
 
   var dw = $("discardWrap");
   dw.innerHTML = "";
+  dw.style.setProperty("--ring", (v && COLOR_HEX[v.currentColor]) || "#ffd94d");
+  var rotSeed = v && v.discardTop ? (v.discardTop.id || 0) : 0;
+  dw.style.setProperty("--top-rot", (((rotSeed*37)%13)-6) + "deg");
+  dw.style.setProperty("--under-rot", (((rotSeed*53)%15)-11) + "deg");
   if(v && v.discardTop){
     if(v.discardUnder){
       var under = cardEl(v.discardUnder, true);
@@ -2815,6 +2880,111 @@ function sortedHand(cards){
   });
 }
 var lastTapRect = null, lastTapCardId = null;
+var selectedCardId = null;   // tap 1 = pilih (naik), tap 2 / drag ke buangan = main
+var suppressClickUntil = 0;
+function reducedMotion(){ return window.matchMedia("(prefers-reduced-motion: reduce)").matches; }
+function showFx(big, small){
+  var b = $("fxBanner"); if(!b) return;
+  b.innerHTML = esc(big) + (small ? "<small>"+esc(small)+"</small>" : "");
+  if(reducedMotion() || !b.animate){ b.style.opacity = 1;
+    setTimeout(function(){ b.style.opacity = 0; }, 900); return; }
+  b.animate([
+    { opacity:0, transform:"translate(-50%,-50%) scale(.4) rotate(-7deg)" },
+    { opacity:1, transform:"translate(-50%,-50%) scale(1.14) rotate(2deg)", offset:.32 },
+    { opacity:1, transform:"translate(-50%,-50%) scale(1) rotate(0deg)", offset:.55 },
+    { opacity:1, transform:"translate(-50%,-54%) scale(1)", offset:.8 },
+    { opacity:0, transform:"translate(-50%,-72%) scale(.94)" }
+  ], { duration:1150, easing:"cubic-bezier(.22,.9,.26,1)", fill:"both" });
+}
+function popBadge(playerIdx, text){
+  if(!view) return;
+  var r = playerIdx===view.myIndex
+    ? $("meLabel").getBoundingClientRect()
+    : ($("opp"+playerIdx) ? $("opp"+playerIdx).getBoundingClientRect() : null);
+  if(!r) return;
+  var el = document.createElement("div");
+  el.className = "plus-badge"; el.textContent = text;
+  el.style.left = (r.left + r.width/2) + "px";
+  el.style.top = (r.top + 6) + "px";
+  document.body.appendChild(el);
+  var done = function(){ if(el.parentNode) el.remove(); };
+  if(reducedMotion() || !el.animate){ setTimeout(done, 950); return; }
+  var a = el.animate([
+    { opacity:0, transform:"translate(-50%,-50%) scale(.4) rotate(-8deg)" },
+    { opacity:1, transform:"translate(-50%,-90%) scale(1.18) rotate(3deg)", offset:.35 },
+    { opacity:1, transform:"translate(-50%,-120%) scale(1)", offset:.7 },
+    { opacity:0, transform:"translate(-50%,-175%) scale(.95)" }
+  ], { duration:1250, easing:"cubic-bezier(.22,.9,.26,1)", fill:"both" });
+  if(a.finished && a.finished.then) a.finished.then(done).catch(done);
+  else setTimeout(done, 1350);
+}
+function mascotReact(emoji){
+  var m = $("mascot"); if(!m) return;
+  m.textContent = emoji;
+  if(!reducedMotion() && m.animate) m.animate([
+    { transform:"rotate(-3deg) scale(1)" },
+    { transform:"rotate(4deg) scale(1.16) translateY(-7px)", offset:.45 },
+    { transform:"rotate(-3deg) scale(1)" }
+  ], { duration:520, easing:"cubic-bezier(.22,.9,.26,1)" });
+  setTimeout(function(){ if(m.textContent===emoji) m.textContent = "😊"; }, 1600);
+}
+var SPECIAL_FX = { draw1:"+1", draw2:"+2", draw4:"+4", draw5:"+5", draw6:"+6", draw10:"+10",
+  revdraw4:"⇄ +4", target2:"+2", wild2:"+2", skip:"⊘ SKIP", skipall:"⊘⊘ SKIP SEMUA",
+  reverse:"⇄ REVERSE", flip:"FLIP!", roulette:"🎡 ROULETTE", drawcolor:"🎨 AMBIL WARNA",
+  discardall:"⧉ BUANG SEMUA", swap:"⇄ TUKAR TANGAN", shuffle:"⟳ ACAK TANGAN", wild:"★ WILD" };
+function attachCardDrag(btn, card){
+  btn.addEventListener("pointerdown", function(e){
+    if(e.pointerType==="mouse" && e.button!==0) return;
+    var sx = e.clientX, sy = e.clientY, clone = null, r0 = btn.getBoundingClientRect();
+    function move(ev){
+      var dx = ev.clientX-sx, dy = ev.clientY-sy;
+      if(!clone){
+        if(Math.abs(dy) < 14 || Math.abs(dy) < Math.abs(dx)) return;
+        clone = btn.cloneNode(true);
+        clone.classList.remove("selected","playable");
+        clone.classList.add("drag-clone");
+        clone.style.left = r0.left+"px"; clone.style.top = r0.top+"px";
+        clone.style.width = r0.width+"px"; clone.style.height = r0.height+"px";
+        document.body.appendChild(clone);
+        btn.classList.add("drag-src");
+        selectedCardId = card.id;
+      }
+      clone.style.transform = "translate("+dx+"px,"+dy+"px) rotate("+(dx*0.04)+"deg) scale(1.12)";
+      var dr = discardRect();
+      var over = dr && ev.clientX>dr.left-46 && ev.clientX<dr.right+46 &&
+                 ev.clientY>dr.top-56 && ev.clientY<dr.bottom+46;
+      $("discardWrap").classList.toggle("drop-ready", !!over);
+      clone.dataset.over = over ? "1" : "";
+      if(ev.cancelable) ev.preventDefault();
+    }
+    function up(ev){
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", up);
+      window.removeEventListener("pointercancel", up);
+      $("discardWrap").classList.remove("drop-ready");
+      if(!clone) return;
+      suppressClickUntil = Date.now() + 350;
+      var over = clone.dataset.over==="1";
+      var c = clone; clone = null;
+      btn.classList.remove("drag-src");
+      if(over){
+        lastTapRect = c.getBoundingClientRect(); lastTapCardId = card.id;
+        selectedCardId = null; c.remove(); onCardTap(card);
+      } else if(c.animate && !reducedMotion()){
+        var a = c.animate([{ transform:c.style.transform },
+                           { transform:"translate(0,0) rotate(0deg) scale(1)" }],
+                          { duration:260, easing:"cubic-bezier(.22,.9,.26,1)", fill:"both" });
+        var done = function(){ if(c.parentNode) c.remove(); };
+        if(a.finished && a.finished.then) a.finished.then(done).catch(done);
+        else setTimeout(done, 320);
+        renderHand();
+      } else { c.remove(); renderHand(); }
+    }
+    window.addEventListener("pointermove", move, { passive:false });
+    window.addEventListener("pointerup", up);
+    window.addEventListener("pointercancel", up);
+  });
+}
 function renderHand(){
   var hand = $("hand");
   if(!view){ hand.innerHTML = ""; return; }
@@ -2824,6 +2994,8 @@ function renderHand(){
   });
   hand.innerHTML = "";
   var mine = myTurn() && !pendingAction && !isPacing();
+  if(selectedCardId!==null &&
+     (!mine || view.playableIds.indexOf(selectedCardId)<0)) selectedCardId = null;
   var anyPlayable = false;
   var handCards = sortedHand(view.myHand);
   handCards.forEach(function(card, ci){
@@ -2835,6 +3007,8 @@ function renderHand(){
     btn.setAttribute("data-card-id", card.id);
     var can = mine && view.playableIds.indexOf(card.id) >= 0;
     if(can){ btn.classList.add("playable"); anyPlayable = true; }
+    if(can && card.id===selectedCardId) btn.classList.add("selected");
+    if(card.id===view.drawnCardId && can) btn.classList.add("drawn-pop");
     else if(mine){ btn.classList.add("dim"); }
     btn.disabled = !can;
     var mid = (handCards.length - 1) / 2;
@@ -2842,10 +3016,22 @@ function renderHand(){
     btn.style.setProperty("--arc", (Math.abs(ci - mid) * 3) + "px");
     btn.dataset.tilt = ((ci - mid) * 3.2);
     btn.dataset.arc = (Math.abs(ci - mid) * 3);
-    btn.dataset.lift = can ? -24 : 0;
-    btn.dataset.scale = can ? 1.04 : 1;
+    btn.dataset.lift = (can && card.id===selectedCardId) ? -46
+      : (can && card.id===view.drawnCardId) ? -40 : (can ? -24 : 0);
+    btn.dataset.scale = (can && card.id===selectedCardId) ? 1.22
+      : (can && card.id===view.drawnCardId) ? 1.13 : (can ? 1.04 : 1);
+    if(can && card.id===view.drawnCardId)
+      btn.style.transform = "translateY(-40px) rotate(" + ((ci-mid)*3.2 - 4) + "deg) scale(1.13)";
     btn.style.zIndex = can ? 30 : ci + 1;
-    btn.addEventListener("click", function(){ lastTapRect = btn.getBoundingClientRect(); lastTapCardId = card.id; onCardTap(card); });
+    btn.addEventListener("click", function(){
+      if(Date.now() < suppressClickUntil) return;
+      lastTapRect = btn.getBoundingClientRect(); lastTapCardId = card.id;
+      if(selectedCardId !== card.id){
+        selectedCardId = card.id; sfx("draw"); renderHand(); return;
+      }
+      selectedCardId = null; onCardTap(card);
+    });
+    if(can) attachCardDrag(btn, card);
     hand.appendChild(btn);
   });
   var n = view.myHand.length;
@@ -2906,8 +3092,8 @@ function renderHand(){
       : "Kena tumpukan +" + view.pendingDraw + " dan nggak punya kartu + yang cukup besar — tap AMBIL, ambil semuanya 😱";
   else if(view.drawnCardId!==null) hint = view.mode==="nomercy"
       ? "Kartu hasil ambil wajib dimainkan — tap kartunya!"
-      : "Kartu barusan bisa dimainkan — tap kartunya, atau lewat aja.";
-  else if(anyPlayable) hint = "Giliranmu! Kartu menyala bisa dimainkan.";
+      : "Kartu barusan bisa dimainkan — tap dua kali / seret buat main, atau lewat aja.";
+  else if(anyPlayable) hint = "Giliranmu! Tap kartu buat pilih, tap lagi / seret ke buangan buat main.";
   else hint = view.mode==="nomercy"
       ? "Nggak ada yang cocok — tap AMBIL, ambil terus sampai dapat yang cocok."
       : "Nggak ada yang cocok — tap tumpukan AMBIL.";
@@ -3079,6 +3265,13 @@ function handleEvent(ev){
   if(ev.type==="play" || ev.type==="hit"){
     sfx(ev.type==="hit" ? "hit" : "play");
     if(ev.card) flyCard(playerSourceRect(ev.player, ev.card.id), discardRect(), cardEl(ev.card, false), "play");
+    if(ev.card && SPECIAL_FX[ev.card.kind]){
+      showFx(SPECIAL_FX[ev.card.kind],
+             view && ev.player!==view.myIndex ? view.players[ev.player].name + " main kartu ini!" : "");
+      mascotReact(ev.type==="hit" ? "😱" : "🔥");
+    }
+    if(ev.type==="hit" && ev.count>0 && ev.drawPlayer>=0)
+      setTimeout(function(){ popBadge(ev.drawPlayer, "+" + ev.count); }, 430);
     // renderAll() already rendered piles; re-rendering here would kill the land animation
     if(ev.type==="hit" && ev.count>0 && ev.drawPlayer>=0){
       flyDrawStagger(ev.drawPlayer, ev.count, 420);
@@ -3087,6 +3280,7 @@ function handleEvent(ev){
             (ev.type==="skip" && ev.count>0)){
     sfx(ev.type==="draw" ? "draw" : "bad");
     var dn2 = ev.count || 1;
+    if(dn2>1 || ev.type!=="draw") popBadge(ev.player, "+" + dn2);
     if(dn2===1 && ev.type==="draw"){
       flyCard($("drawPile").getBoundingClientRect(),
               playerSourceRect(ev.player, view ? view.drawnCardId : null),
@@ -3095,14 +3289,14 @@ function handleEvent(ev){
       flyDrawStagger(ev.player, dn2, 0);
     }
   } else if(ev.type==="uno"){
-    sfx("uno");
+    sfx("uno"); showFx("UNO!", view && ev.player!==view.myIndex ? view.players[ev.player].name : ""); mascotReact("😲");
   } else if(ev.type==="emote"){
     sfx("emote");
     showEmote(ev.player, ev.emoji);
   } else if(ev.type==="join" || ev.type==="mode"){
     sfx("join");
   } else if(ev.type==="deal"){
-    sfx("play");
+    sfx("play"); mascotReact("🃏");
     /* Bagi kartu awal (7 kartu di mode Flip/Wild/No Mercy, 5 di
        Express): satu kartu per pemain per putaran, jeda
        DEAL_STAGGER_MS antar putaran — keluarnya santai satu-satu,
@@ -3144,6 +3338,9 @@ function handleEvent(ev){
       });
     }
   } else if(ev.type==="win"){
+    if(view) showFx("🏆 " + view.players[ev.player].name + " MENANG!",
+                    ev.player===view.myIndex ? "Juara ronde ini!" : "");
+    mascotReact("🏆");
     if(view && ev.player===view.myIndex){ sfx("win"); confetti(); }
     else sfx("lose");
   }
@@ -3439,7 +3636,7 @@ function onCardTap(card){
 }
 $("cancelWildBtn").addEventListener("click", function(){
   $("colorOverlay").classList.remove("show");
-  pendingWildCardId = null;
+  pendingWildCardId = null; selectedCardId = null; renderHand();
 });
 $("drawPile").addEventListener("click", function(){
   if(!myTurn() || pendingAction || isPacing()) return;
