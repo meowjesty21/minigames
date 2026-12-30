@@ -538,6 +538,82 @@
   @media (prefers-reduced-motion: reduce){
     .discard-wrap::after,.opp.turn,.opp .turn-bar i,.land{ animation:none; }
   }
+
+  /* ===== Desktop fit + turn highlight (30 Dec) =====
+     Board scales with viewport height so 1366x768 fits without
+     scrolling; hand gets top padding so lifted playable/selected
+     cards are never clipped by overflow-x:auto. */
+  .hand{ padding-top:58px; min-height:calc(var(--card-h) + 64px); }
+  .hand.my-turn .card.playable{
+    transform:translateY(-30px) rotate(var(--tilt,0deg)) scale(1.07);
+    filter:saturate(1.18) brightness(1.09);
+    box-shadow:0 16px 26px rgba(0,0,0,.55), 0 0 0 3.5px #ffd94d,
+      0 0 0 6px rgba(255,217,77,.35), 0 0 30px rgba(255,217,77,.85);
+    animation:playablePulse 1.15s ease-in-out infinite alternate; z-index:40; }
+  @keyframes playablePulse{
+    from{ box-shadow:0 14px 22px rgba(0,0,0,.5),0 0 0 3px #ffd94d,0 0 16px rgba(255,217,77,.55); }
+    to{ box-shadow:0 18px 30px rgba(0,0,0,.55),0 0 0 4px #ffe985,0 0 36px rgba(255,217,77,.95); } }
+  .hand.my-turn .card.playable:hover{
+    transform:translateY(-42px) rotate(var(--tilt,0deg)) scale(1.12); }
+  .hand.my-turn .card.dim{
+    transform:rotate(var(--tilt,0deg)) translateY(calc(var(--arc,0px) + 8px)) scale(.955);
+    filter:grayscale(.5) saturate(.45) brightness(.6); }
+  .hand .card.selected{
+    transform:translateY(-52px) rotate(0deg) scale(1.24) !important; animation:none;
+    box-shadow:0 24px 38px rgba(0,0,0,.6),0 0 0 3.5px #fff,
+      0 0 0 7px #ff5f8f,0 0 34px rgba(255,95,143,.9); }
+  .hand-head.my-turn .me{ background:#e9f7ee;
+    box-shadow:0 0 0 3.5px #2ea84f,0 0 28px rgba(46,168,79,.8); }
+  .status.my-turn{ background:#2ea84f; color:#fff;
+    box-shadow:0 0 0 3px rgba(46,168,79,.4),0 6px 18px rgba(20,70,110,.3); }
+  @media (min-width:721px){
+    html,body{ height:100dvh; overflow:hidden; }
+    :root{ --card-w:clamp(60px,9.2dvh,80px); --card-h:calc(var(--card-w)*1.44); }
+    .card.big{ --card-w:clamp(74px,11.4dvh,96px); --card-h:calc(var(--card-w)*1.44); }
+    .card .face{ font-size:calc(var(--card-w)*.8); }
+    .card.big .face{ font-size:calc(var(--card-w)*.8); }
+    .card .face.small{ font-size:calc(var(--card-w)*.5); }
+    .card.big .face.small{ font-size:calc(var(--card-w)*.5); }
+    .card .face.xsmall{ font-size:calc(var(--card-w)*.36); }
+    .card.big .face.xsmall{ font-size:calc(var(--card-w)*.36); }
+    .card .corner{ font-size:calc(var(--card-w)*.24); }
+    .card .wheel{ width:calc(var(--card-w)*.78); height:calc(var(--card-w)*.78); }
+    .wrap{ max-width:min(840px,97vw); height:100dvh; min-height:0;
+      padding:6px 12px 6px; }
+    .island{ top:33%; width:min(820px,94vw); height:min(250px,33dvh); }
+    .topbar .icon-btn{ min-height:32px; }
+    .opps{ margin-top:20px; }
+    .opp{ padding:6px 14px 8px; border-radius:22px; }
+    .opp .avatar{ width:40px; height:40px; font-size:22px; margin-top:-20px; }
+    .opp-name{ font-size:14px; } .opp-sub{ font-size:10.5px; }
+    .fan{ min-height:34px; margin-top:3px; }
+    .mini-back{ width:24px; height:34px; margin-left:-9px; }
+    .table{ margin-top:1.2dvh; min-height:0; }
+    .piles{ gap:18px; }
+    .mascot{ width:calc(var(--card-w)*.92); height:calc(var(--card-w)*1.24);
+      font-size:calc(var(--card-w)*.44); }
+    .pile-label{ margin-top:3px; font-size:10.5px; }
+    .hand-head .me{ padding:4px 12px 4px 5px; font-size:13.5px; }
+    .hand-head .me .avatar{ width:34px; height:34px; font-size:18px; }
+    .status{ font-size:13px; padding:7px 13px; }
+    .hand{ padding:56px 2px 2px; min-height:calc(var(--card-h) + 60px); }
+    .emotes{ margin-top:0; padding-bottom:2px; }
+    .emote-btn{ height:32px; min-width:38px; font-size:11.5px; }
+    .sheet{ max-height:92dvh; }
+  }
+  @media (min-width:721px) and (min-height:951px){
+    :root{ --card-w:86px; }
+    .card.big{ --card-w:104px; }
+    .wrap{ max-width:min(900px,97vw); }
+  }
+  @media (min-width:721px) and (max-height:700px){
+    .emotes{ display:none; }
+    .fan{ display:none; }
+    .table{ margin-top:.6dvh; }
+  }
+  @media (prefers-reduced-motion: reduce){
+    .hand.my-turn .card.playable{ animation:none; }
+  }
 </style>
 </head>
 <body>
@@ -2737,6 +2813,8 @@ function renderAll(){
     '</span><span class="me-meta"><span>'+esc(me.name)+'</span><small>'+me.count+' kartu</small></span>';
   document.querySelector(".hand-head").classList.toggle("my-turn",
     !!(view.phase==="playing" && view.turn===view.myIndex));
+  statusEl.classList.toggle("my-turn",
+    !!(view.phase==="playing" && view.turn===view.myIndex));
   renderHand();
   renderUnoButton();
   maybeRoulettePrompt();
@@ -2994,6 +3072,7 @@ function renderHand(){
   });
   hand.innerHTML = "";
   var mine = myTurn() && !pendingAction && !isPacing();
+  hand.classList.toggle("my-turn", mine);
   if(selectedCardId!==null &&
      (!mine || view.playableIds.indexOf(selectedCardId)<0)) selectedCardId = null;
   var anyPlayable = false;
@@ -3016,12 +3095,12 @@ function renderHand(){
     btn.style.setProperty("--arc", (Math.abs(ci - mid) * 3) + "px");
     btn.dataset.tilt = ((ci - mid) * 3.2);
     btn.dataset.arc = (Math.abs(ci - mid) * 3);
-    btn.dataset.lift = (can && card.id===selectedCardId) ? -46
-      : (can && card.id===view.drawnCardId) ? -40 : (can ? -24 : 0);
-    btn.dataset.scale = (can && card.id===selectedCardId) ? 1.22
-      : (can && card.id===view.drawnCardId) ? 1.13 : (can ? 1.04 : 1);
+    btn.dataset.lift = (can && card.id===selectedCardId) ? -52
+      : (can && card.id===view.drawnCardId) ? -44 : (can ? -30 : (mine ? 8 : 0));
+    btn.dataset.scale = (can && card.id===selectedCardId) ? 1.24
+      : (can && card.id===view.drawnCardId) ? 1.15 : (can ? 1.07 : (mine ? .955 : 1));
     if(can && card.id===view.drawnCardId)
-      btn.style.transform = "translateY(-40px) rotate(" + ((ci-mid)*3.2 - 4) + "deg) scale(1.13)";
+      btn.style.transform = "translateY(-44px) rotate(" + ((ci-mid)*3.2 - 4) + "deg) scale(1.15)";
     btn.style.zIndex = can ? 30 : ci + 1;
     btn.addEventListener("click", function(){
       if(Date.now() < suppressClickUntil) return;
@@ -3035,8 +3114,8 @@ function renderHand(){
     hand.appendChild(btn);
   });
   var n = view.myHand.length;
-  var cardW = window.innerWidth <= 420 ? 76 : 80;
-  var avail = Math.min(612, window.innerWidth - 28);
+  var cardW = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--card-w")) || 80;
+  var avail = Math.max(280, hand.clientWidth - 8);
   var overlap = 6;
   if(n > 1){
     // keep at least ~42px of each card visible (corner number readable);
