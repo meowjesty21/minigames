@@ -131,35 +131,53 @@
   .status{ position:relative; z-index:2; background:rgba(6,38,30,.62); border:1.5px solid rgba(255,248,236,.18); border-radius:999px; padding:6px 16px; min-height:34px; text-align:center; font-weight:900; font-size:17px; line-height:1.35; text-shadow:0 2px 8px rgba(0,0,0,.35); margin-top:10px; padding:0 6px; }
 
   /* ---------- cards ---------- */
-  .card{ width:var(--card-w); height:var(--card-h); border-radius:11px; position:relative; flex:none; overflow:hidden;
-    border:3px solid #fff; box-shadow:0 5px 12px rgba(0,0,0,.42); color:#fff; user-select:none; }
-  .card.big{ --card-w:98px; --card-h:141px; border-radius:14px; }
-  .card .oval{ position:absolute; inset:9% 7%; border-radius:50%; transform:rotate(-24deg); background:rgba(255,255,255,.96); }
+  /* Kartu: desain bersih ala kartu UNO generik (gambar sendiri,
+     bukan aset Mattel) — warna solid, elips putih miring ramping,
+     angka/simbol besar kontras, sudut putih kebaca, label kecil
+     buat kartu spesial, roda 4 warna buat wild. */
+  .card{ width:var(--card-w); height:var(--card-h); border-radius:12px; position:relative; flex:none; overflow:hidden;
+    border:3px solid #fff; color:#fff; user-select:none;
+    box-shadow:0 5px 12px rgba(0,0,0,.42), inset 0 0 0 2px rgba(255,255,255,.28), inset 0 -14px 22px rgba(0,0,0,.16); }
+  .card.big{ --card-w:98px; --card-h:141px; border-radius:15px; }
+  .card .oval{ position:absolute; inset:15% 10%; border-radius:50%; transform:rotate(-26deg);
+    background:#fff; box-shadow:inset 0 0 0 2px rgba(0,0,0,.05); }
   .card .face{ position:absolute; inset:0; display:grid; place-items:center; font-family:"Fredoka"; font-weight:700;
-    font-size:50px; text-shadow:3px 3px 0 rgba(0,0,0,.28); z-index:2; }
-  .card.big .face{ font-size:62px; }
-  .card .corner{ position:absolute; font-family:"Fredoka"; font-weight:700; font-size:19px; z-index:2;
-    text-shadow:1.5px 1.5px 0 rgba(0,0,0,.3); line-height:1; }
-  .card.big .corner{ font-size:23px; }
-  .card .corner.tl{ top:5px; left:7px; }
-  .card .corner.br{ bottom:5px; right:7px; transform:rotate(180deg); }
-  .card.c-red{ background:linear-gradient(150deg,#f04438,var(--red) 55%,#c2231b); }
-  .card.c-yellow{ background:linear-gradient(150deg,#ffc61a,var(--yellow) 55%,#dd9a00); }
-  .card.c-green{ background:linear-gradient(150deg,#37bd5e,var(--green) 55%,#1f7f3a); }
-  .card.c-blue{ background:linear-gradient(150deg,#2f8ded,var(--blue) 55%,#155fae); }
-  .card.c-red .face,.card.c-red .corner{ color:var(--red); }
-  .card.c-yellow .face,.card.c-yellow .corner{ color:#e09c00; }
-  .card.c-green .face,.card.c-green .corner{ color:var(--green); }
-  .card.c-blue .face,.card.c-blue .corner{ color:var(--blue); }
-  .card.c-wild{ background:linear-gradient(150deg,#2b2b2b,#111); }
-  .card.c-wild .oval{ background:conic-gradient(var(--red) 0 25%, var(--blue) 0 50%, var(--green) 0 75%, var(--yellow) 0); }
-  .card.c-wild .face{ color:#fff; font-size:24px; letter-spacing:0; transform:rotate(-14deg); }
-  .card.big.c-wild .face{ font-size:29px; }
-  .card.c-wild .corner{ color:#fff; }
-  .card.back{ background:#141414; }
-  .card.back .oval{ background:var(--red); }
-  .card.back .face{ color:#ffd94d; font-size:26px; letter-spacing:1px; transform:rotate(-14deg); text-shadow:2px 2px 0 rgba(0,0,0,.45); }
-  .card.big.back .face{ font-size:32px; }
+    font-size:56px; letter-spacing:-1px; z-index:2; transform:rotate(-6deg); }
+  .card.big .face{ font-size:68px; }
+  .card .face.small{ font-size:34px; letter-spacing:0; }
+  .card.big .face.small{ font-size:42px; }
+  .card .face.xsmall{ font-size:25px; letter-spacing:0; }
+  .card.big .face.xsmall{ font-size:31px; }
+  .card .corner{ position:absolute; font-family:"Fredoka"; font-weight:700; font-size:17px; z-index:3;
+    color:#fff; text-shadow:1px 1px 0 rgba(0,0,0,.4); line-height:1; }
+  .card.big .corner{ font-size:20px; }
+  .card .corner.tl{ top:6px; left:8px; }
+  .card .corner.br{ bottom:6px; right:8px; transform:rotate(180deg); }
+  .card .tag{ position:absolute; left:50%; bottom:7px; transform:translateX(-50%); z-index:3;
+    background:rgba(0,0,0,.32); color:#fff; font-family:"Fredoka"; font-weight:600;
+    font-size:8.5px; letter-spacing:1.2px; padding:2px 7px; border-radius:999px; white-space:nowrap; }
+  .card.big .tag{ font-size:10px; bottom:9px; }
+  .card.c-red{ background:linear-gradient(160deg,#f04438,#dd2a20 60%,#c2231b); }
+  .card.c-yellow{ background:linear-gradient(160deg,#ffc61a,#f5ae00 60%,#dd9a00); }
+  .card.c-green{ background:linear-gradient(160deg,#37bd5e,#25a244 60%,#1f7f3a); }
+  .card.c-blue{ background:linear-gradient(160deg,#2f8ded,#1c72d6 60%,#155fae); }
+  .card.c-red .face{ color:#d92318; }
+  .card.c-yellow .face{ color:#d98e00; }
+  .card.c-green .face{ color:#1c9440; }
+  .card.c-blue .face{ color:#1473d9; }
+  .card.c-wild{ background:linear-gradient(160deg,#26282e,#101114 65%); }
+  .card.c-wild .oval{ display:none; }
+  .card .wheel{ position:absolute; left:50%; top:46%; width:62px; height:62px; z-index:1;
+    transform:translate(-50%,-50%) rotate(-14deg); border-radius:50%;
+    border:4px solid #fff; box-shadow:0 4px 12px rgba(0,0,0,.5);
+    background:conic-gradient(var(--red) 0 25%, var(--yellow) 0 50%, var(--green) 0 75%, var(--blue) 0); }
+  .card.big .wheel{ width:76px; height:76px; }
+  .card.c-wild .face{ color:#fff; text-shadow:2px 2px 0 rgba(0,0,0,.55); padding-bottom:12px; }
+  .card.back{ background:linear-gradient(160deg,#26282e,#101114 65%); }
+  .card.back .oval{ inset:16% 9%; background:linear-gradient(160deg,#f04438,#c2231b); }
+  .card.back .face{ color:#ffd94d; font-size:27px; font-style:italic; letter-spacing:.5px;
+    transform:rotate(-14deg); text-shadow:2px 2px 0 rgba(0,0,0,.5); }
+  .card.big.back .face{ font-size:33px; }
   .discard-wrap{ position:relative; }
   .discard-wrap .under{ position:absolute; inset:0; transform:rotate(-9deg) translate(-5px,2px); opacity:.85; }
   .discard-wrap .top{ position:relative; transform:rotate(4deg); }
@@ -352,12 +370,10 @@
   .card.c-teal{ background:linear-gradient(150deg,#2fd4c4,#12a594 55%,#0b7c6e); }
   .card.c-orange{ background:linear-gradient(150deg,#ffab4a,#f07d16 55%,#c95f06); }
   .card.c-purple{ background:linear-gradient(150deg,#a678f0,#7c4dd6 55%,#5c34ad); }
-  .card.c-pink .face,.card.c-pink .corner{ color:#d63373; }
-  .card.c-teal .face,.card.c-teal .corner{ color:#0b8577; }
-  .card.c-orange .face,.card.c-orange .corner{ color:#dd6f08; }
-  .card.c-purple .face,.card.c-purple .corner{ color:#6d3fc4; }
-  .card .face.small{ font-size:24px; letter-spacing:0; }
-  .card.big .face.small{ font-size:29px; }
+  .card.c-pink .face{ color:#d63373; }
+  .card.c-teal .face{ color:#0b8577; }
+  .card.c-orange .face{ color:#dd6f08; }
+  .card.c-purple .face{ color:#6d3fc4; }
   .mode-tag{ display:inline-block; background:#fff3d6; border:2px solid #f5a623; color:#8a5c00;
     font-family:"Fredoka"; font-weight:700; font-size:13px; border-radius:999px; padding:3px 14px; margin-top:4px; }
 
@@ -661,7 +677,7 @@
       <div class="rules">Tangan <b>7 kartu</b>, target <b>1000 poin</b>. Semua kartu wild, jadi tiap main kamu <b>pilih warna</b> lanjutannya — nggak pernah macet warna. Kartu spesial: <b>Tukar Tangan</b>, <b>Acak Tangan</b> semua pemain, <b>+2 Target</b> (pilih siapa yang kena), <b>+4</b>. Permainan soal timing: simpan kartu jahat buat yang kartunya sisa sedikit.</div>
 
       <h3>💀 No Mercy — tanpa ampun</h3>
-      <div class="rules">Tangan <b>7 kartu</b>, target <b>1000 poin</b>. <b>+2/+4/+6/+10 bisa ditumpuk</b> (stacking) — yang nggak bisa tumpuk balik ambil <b>semuanya</b>. Ada <b>Skip Semua</b>, <b>Buang Semua Warna</b> (buang semua kartu sewarna dari tanganmu), <b>Roulette Warna</b> (korban ambil sampai dapat warna pilihanmu), kartu <b>7 = tukar tangan</b>, kartu <b>0 = oper tangan</b> searah permainan. Pegang <b>25 kartu = tereliminasi</b> dari ronde!</div>
+      <div class="rules">Tangan <b>7 kartu</b>, dek <b>168 kartu</b> ala UNO Show 'Em No Mercy, target <b>1000 poin</b>. <b>Nggak ada Wild biasa / Wild +4</b> — wild-nya cuma <b>Wild Reverse +4</b>, <b>Wild +6</b>, <b>Wild +10</b>, dan <b>Wild Roulette Warna</b> (korban yang pilih warna, lalu ambil terus sampai dapat warna itu). <b>+4 dan Skip Semua itu kartu berwarna</b>, bukan wild. <b>Stacking:</b> kartu + cuma bisa ditumpuk pakai kartu + yang <b>sama atau lebih besar</b> — yang nggak bisa, ambil <b>semuanya</b>. Nggak punya kartu cocok? <b>Ambil terus sampai dapat yang bisa dimainkan</b>, lalu wajib dimainkan. Ada <b>Buang Semua Warna</b>, kartu <b>7 = tukar tangan</b>, kartu <b>0 = oper tangan</b>. Pegang <b>25 kartu = tereliminasi</b> dari ronde!</div>
 
       <h3>🔀 Ganti mode</h3>
       <div class="rules"><b>Host</b> bisa ganti mode setelah room dibuat: di <b>lobby sebelum mulai</b>, atau <b>antar ronde / setelah match</b> sebelum tap ronde berikutnya. Jadi ronde ini Express, ronde berikutnya bisa Flip/Wild/No Mercy. Semua pemain langsung lihat update-nya. Mode nggak bisa diganti di tengah ronde yang lagi jalan. Skor lanjut terus antar ronde.</div>
@@ -719,7 +735,7 @@ var MODES = {
   wild:{ label:"Wild", icon:"🌈", hand:7, target:1000,
          desc:"Semua kartu wild — tiap main pilih warna." },
   nomercy:{ label:"No Mercy", icon:"💀", hand:7, target:1000,
-            desc:"+6/+10 ditumpuk, 25 kartu = tereliminasi." }
+            desc:"Dek 168 ala Show 'Em No Mercy: Wild +6/+10/Roulette, 25 kartu = out." }
 };
 var selectedMode = "express";
 var selectedVisibility = "private"; // private | public
@@ -928,21 +944,25 @@ function buildDeck(mode){
     return shuffle(deck); // 112 all wild
   }
   if(mode==="nomercy"){
+    /* Dek resmi UNO Show 'Em No Mercy: 168 kartu.
+       Per warna: angka 0-9 x2, Skip x3, Reverse x3, +2 x3,
+       Buang Semua x3, +4 berwarna x2, Skip Semua berwarna x2.
+       Wild (tanpa warna) HANYA: Reverse +4 x8, +6 x4, +10 x4,
+       Roulette Warna x8. Nggak ada Wild biasa / Wild +4. */
     LIGHT_COLORS.forEach(function(c){
       for(var n=0;n<=9;n++) add(c, String(n), "num", n, 2);
-      add(c,"skip","skip",20,2);
-      add(c,"reverse","reverse",20,2);
-      add(c,"draw2","draw2",20,2);
-      add(c,"discardall","discardall",20,2);
+      add(c,"skip","skip",20,3);
+      add(c,"reverse","reverse",20,3);
+      add(c,"draw2","draw2",20,3);
+      add(c,"discardall","discardall",20,3);
+      add(c,"draw4","draw4",20,2);
+      add(c,"skipall","skipall",20,2);
     });
-    add(null,"wild","wild",40,6);
-    add(null,"draw4","draw4",50,4);
+    add(null,"revdraw4","revdraw4",50,8);
     add(null,"draw6","draw6",50,4);
     add(null,"draw10","draw10",50,4);
-    add(null,"revdraw4","revdraw4",50,4);
-    add(null,"skipall","skipall",30,4);
-    add(null,"roulette","roulette",50,4);
-    return shuffle(deck);
+    add(null,"roulette","roulette",50,8);
+    return shuffle(deck); // 168
   }
   LIGHT_COLORS.forEach(function(c){
     for(var n=0;n<=9;n++) add(c, String(n), "num", n);
@@ -968,19 +988,24 @@ function paletteFor(mode, side){
   return LIGHT_COLORS;
 }
 function faceText(card){
-  var map = { skip:"⊘", reverse:"⇄", draw1:"+1", wild:"WILD", wild2:"+2",
+  var map = { skip:"⊘", reverse:"⇄", draw1:"+1", wild:"★", wild2:"+2",
               draw2:"+2", draw4:"+4", draw5:"+5", draw6:"+6", draw10:"+10",
-              flip:"FLIP", skipall:"⊘⊘", drawcolor:"🎨+", roulette:"🎡",
-              discardall:"🗑", swap:"⇄👥", shuffle:"🔀", target2:"🎯+2",
+              flip:"FLIP", skipall:"⊘⊘", drawcolor:"+", roulette:"?",
+              discardall:"⧉", swap:"⇄", shuffle:"⟳", target2:"+2",
               revdraw4:"⇄+4" };
   return map[card.kind] || card.value;
 }
 var KIND_ID = { skip:"Skip", reverse:"Reverse", draw1:"Ambil 1", draw2:"Ambil 2",
-  draw4:"Ambil 4", draw5:"Ambil 5", draw6:"Ambil 6", draw10:"Ambil 10",
+  draw4:"Ambil 4", draw5:"Ambil 5", draw6:"Wild Ambil 6", draw10:"Wild Ambil 10",
   flip:"Flip", skipall:"Skip Semua", discardall:"Buang Semua Warna",
   wild:"Wild", wild2:"Wild Ambil 2", drawcolor:"Wild Ambil Warna",
-  roulette:"Roulette Warna", swap:"Tukar Tangan", shuffle:"Acak Tangan",
-  target2:"Ambil 2 Target", revdraw4:"Reverse Ambil 4", wildnum:"Wild" };
+  roulette:"Wild Roulette Warna", swap:"Tukar Tangan", shuffle:"Acak Tangan",
+  target2:"Ambil 2 Target", revdraw4:"Wild Reverse Ambil 4", wildnum:"Wild" };
+var KIND_TAG = { skip:"SKIP", skipall:"SKIP SEMUA", reverse:"REVERSE",
+  discardall:"BUANG SEMUA", flip:"FLIP", wild:"WILD", wild2:"WILD",
+  draw6:"WILD", draw10:"WILD", revdraw4:"WILD REVERSE",
+  roulette:"ROULETTE", drawcolor:"AMBIL WARNA", swap:"TUKAR TANGAN",
+  shuffle:"ACAK TANGAN", target2:"TARGET" };
 function cardLabel(card){
   var name = KIND_ID[card.kind] || card.value;
   if(card.kind==="wildnum") return "Wild " + card.value;
@@ -990,10 +1015,15 @@ function cardEl(card, big){
   var d = document.createElement("div");
   d.className = "card " + (big ? "big " : "") + (card.color ? "c-"+card.color : "c-wild");
   var f = faceText(card);
-  var corner = card.kind==="wild" ? "★" : f;
-  var small = f.length > 2 ? " small" : "";
-  d.innerHTML = '<span class="oval"></span><span class="corner tl">'+esc(corner)+'</span>'+
-                '<span class="face'+small+'">'+esc(f)+'</span><span class="corner br">'+esc(corner)+'</span>';
+  var corner = f;
+  var size = f.length >= 4 ? " xsmall" : (f.length === 3 ? " small" : "");
+  var tag = KIND_TAG[card.kind];
+  d.innerHTML = '<span class="oval"></span>' +
+                (card.color ? "" : '<span class="wheel"></span>') +
+                '<span class="corner tl">'+esc(corner)+'</span>'+
+                '<span class="face'+size+'">'+esc(f)+'</span>'+
+                '<span class="corner br">'+esc(corner)+'</span>' +
+                (tag ? '<span class="tag">'+esc(tag)+'</span>' : "");
   d.setAttribute("aria-label", cardLabel(card));
   return d;
 }
@@ -1021,7 +1051,7 @@ function hostInit(mode){
     scores:[0], round:0, starter:0,
     deck:[], hands:[], discard:[], currentColor:null, dir:1, turn:0, turnSeq:0,
     side:"light", pendingDraw:0, eliminated:[],
-    drawn:null, pendingUno:null, unoTimer:null, skipTimer:null, busyUntil:0, paceTimer:null, botTimer:null,
+    drawn:null, pendingUno:null, pendingRoulette:null, unoTimer:null, skipTimer:null, busyUntil:0, paceTimer:null, botTimer:null,
     status:"Room dibuat. Nunggu teman masuk…",
     eventSeq:0, event:null, roundEnd:null, lastEmoteAt:{}
   };
@@ -1126,6 +1156,9 @@ function hostScheduleSkip(){
   H.skipTimer = setTimeout(function(){
     if(!H || H.phase!=="playing" || H.turnSeq!==seq || H.turn!==who) return;
     if(H.players[who].connected) return;
+    if(H.pendingRoulette && H.pendingRoulette.player===who){
+      hostResolveRoulette(pick(LIGHT_COLORS)); return;
+    }
     /* offline turn: take any pending stack, then pass — game never stalls */
     var tookStack = H.pendingDraw;
     if(H.pendingDraw>0){ hostDrawCards(who, H.pendingDraw); H.pendingDraw = 0; }
@@ -1196,6 +1229,7 @@ function hostStartRound(){
   H.roundEnd = null;
   H.side = "light";
   H.pendingDraw = 0;
+  H.pendingRoulette = null;
   H.eliminated = H.players.map(function(){ return false; });
   H.deck = buildDeck(H.mode);
   var handSize = MODES[H.mode].hand;
@@ -1245,7 +1279,13 @@ function hostPlayableIds(idx){
   var top = hostTop();
   return H.hands[idx].filter(function(card){
     var f = faceOf(card, H.side);
-    if(H.pendingDraw>0) return !!DRAW_KINDS[f.kind];
+    if(H.pendingRoulette) return false;
+    if(H.pendingDraw>0){
+      /* stacking No Mercy: cuma kartu + yang sama/lebih besar
+         dari kartu + terakhir (yang lagi di atas buangan) */
+      var minStack = top ? (DRAW_KINDS[top.kind]||0) : 0;
+      return !!DRAW_KINDS[f.kind] && DRAW_KINDS[f.kind] >= minStack;
+    }
     if(H.drawn && (H.drawn.player!==idx || H.drawn.cardId!==card.id)) return false;
     return isPlayable(f, top, H.currentColor);
   }).map(function(c){ return c.id; });
@@ -1367,7 +1407,7 @@ function botChooseAction(idx){
        ngerugiin diri sendiri (tukar/oper pas tangan lagi sedikit). */
     if(playable.length){
       var dc = H.hands[idx].filter(function(c){ return c.id===playable[0]; })[0];
-      if(dc && botCardScore(idx,dc) > -20)
+      if(dc && (H.mode==="nomercy" || botCardScore(idx,dc) > -20))
         return { type:"play", cardId:dc.id, color:botColorChoice(idx,dc.id) };
     }
     return { type:"pass" };
@@ -1408,7 +1448,12 @@ function hostMaybeBot(){
   if(H.botTimer) return;
   var paceLeft = Math.max(0, (H.busyUntil||0) - Date.now());
   var actor = -1, action = null, delay = 0;
-  if(H.pendingUno){
+  if(H.pendingRoulette && H.players[H.pendingRoulette.player] &&
+     H.players[H.pendingRoulette.player].isBot){
+    actor = H.pendingRoulette.player;
+    action = { type:"rouletteColor", color:botColorChoice(actor, null) };
+    delay = paceLeft + 700 + Math.random()*700;
+  } else if(H.pendingUno){
     var target = H.pendingUno.player;
     if(H.players[target] && H.players[target].isBot){
       actor = target; action = { type:"uno" };
@@ -1432,6 +1477,12 @@ function hostMaybeBot(){
     if(!H) return;
     H.botTimer = null;
     if(mode!=="host" || H.phase!=="playing") return;
+    if(action && action.type==="rouletteColor"){
+      if(!H.pendingRoulette || H.pendingRoulette.player!==actor){ hostMaybeBot(); return; }
+      hostApplyAction(actor, action);
+      hostMaybeBot();
+      return;
+    }
     if(action && action.type==="uno"){
       if(!H.pendingUno || H.pendingUno.player!==unoTarget) { hostMaybeBot(); return; }
       hostApplyAction(actor, action);
@@ -1445,6 +1496,24 @@ function hostMaybeBot(){
   }, delay);
 }
 
+/* Wild Roulette Warna (No Mercy): KORBAN yang pilih warna, lalu
+   ambil kartu satu-satu sampai dapat warna itu (wild nggak
+   dihitung), simpan semua, gilirannya lewat. */
+function hostResolveRoulette(color){
+  if(!H || !H.pendingRoulette) return;
+  var victim = H.pendingRoulette.player;
+  H.pendingRoulette = null;
+  H.currentColor = color;
+  var drew = hostDrawUntilColor(victim, color);
+  H.status = "🎡 Roulette! " + H.players[victim].name + " pilih " + COLOR_ID[color] +
+             ", ambil terus sampai dapat — total " + drew + " kartu!";
+  hostEvent("penalty", victim, null, drew);
+  var w = hostCheckElimination();
+  if(w>=0){ hostEndRound(w); return; }
+  hostSetTurn(hostNext(victim,1));
+  hostPace(multiDrawPaceMs(drew));
+  broadcast();
+}
 function hostApplyAction(idx, action){
   if(!H || !action || !H.players[idx]) return;
   var me = H.players[idx];
@@ -1462,7 +1531,7 @@ function hostApplyAction(idx, action){
   if(action.type==="backLobby"){
     if(H.phase!=="roundEnd" && H.phase!=="matchEnd") return;
     H.phase = "lobby"; H.roundEnd = null; H.discard = []; H.currentColor = null;
-    H.pendingDraw = 0; H.drawn = null; H.pendingUno = null;
+    H.pendingDraw = 0; H.drawn = null; H.pendingUno = null; H.pendingRoulette = null;
     H.hands = H.players.map(function(){ return []; });
     H.eliminated = H.players.map(function(){ return false; });
     H.status = "Balik ke lobby — atur pemain, bot & mode, lalu mulai lagi.";
@@ -1490,6 +1559,14 @@ function hostApplyAction(idx, action){
   if(H.phase!=="playing" || !hostAlive(idx)) return;
   if(hostPacing()) return; // jeda antar aksi: semua sempat lihat kartu terakhir
 
+  if(action.type==="rouletteColor"){
+    if(!H.pendingRoulette || H.pendingRoulette.player!==idx) return;
+    if(LIGHT_COLORS.indexOf(action.color)<0) return;
+    hostResolveRoulette(action.color);
+    return;
+  }
+  if(H.pendingRoulette) return; // nunggu korban roulette pilih warna
+
   if(action.type==="play"){
     if(H.turn!==idx) return;
     var hand = H.hands[idx];
@@ -1499,17 +1576,18 @@ function hostApplyAction(idx, action){
     var f = faceOf(card, H.side);
     if(hostPlayableIds(idx).indexOf(card.id) < 0) return;
     var palette = paletteFor(H.mode, H.side);
-    if(!f.color && palette.indexOf(action.color)<0) return;
+    var isRoulette = H.mode==="nomercy" && f.kind==="roulette";
+    if(!f.color && !isRoulette && palette.indexOf(action.color)<0) return;
     hand.splice(ci,1);
     H.drawn = null;
     H.discard.push(card);
-    H.currentColor = f.color || action.color;
+    if(!isRoulette) H.currentColor = f.color || action.color;
 
     var n = H.players.length;
     var victim = hostNext(idx,1);
     var advance = 1;
     var msg = me.name + " main " + cardLabel(f) +
-              (!f.color ? " → " + COLOR_ID[H.currentColor] : "") + ".";
+              (!f.color && !isRoulette ? " → " + COLOR_ID[H.currentColor] : "") + ".";
     var stacking = H.mode==="nomercy" && DRAW_KINDS[f.kind];
     var victimDraws = 0;
 
@@ -1556,7 +1634,13 @@ function hostApplyAction(idx, action){
         if(hostAlive(i)) H.hands[hostNext(i,1)] = old[i];
       });
       msg += " Kartu 0! Semua oper tangan searah panah 🔁";
-    } else if(f.kind==="drawcolor" || f.kind==="roulette"){
+    } else if(f.kind==="roulette"){
+      /* korban yang pilih warna — giliran pindah ke korban buat
+         milih, baru dia ambil sampai dapat warna pilihannya */
+      H.pendingRoulette = { player:victim, from:idx };
+      msg += " 🎡 " + H.players[victim].name + ", pilih warna! Terus ambil kartu sampai dapat warna itu.";
+      advance = 1;
+    } else if(f.kind==="drawcolor"){
       var drew = hostDrawUntilColor(victim, H.currentColor);
       victimDraws = drew;
       msg += " " + H.players[victim].name + " ambil terus sampai dapat " +
@@ -1606,6 +1690,33 @@ function hostApplyAction(idx, action){
       return;
     }
     if(H.drawn) return;
+    if(H.mode==="nomercy"){
+      /* resmi No Mercy: ambil terus sampai dapat kartu yang bisa
+         dimainkan, lalu kartu itu wajib dimainkan */
+      var drewN = 0, gotCard = null;
+      while(drewN < 40){
+        var cN = hostDrawCards(idx,1)[0];
+        if(!cN) break;
+        drewN++;
+        if(isPlayable(faceOf(cN,H.side), hostTop(), H.currentColor)){ gotCard = cN; break; }
+      }
+      var wN = hostCheckElimination();
+      if(wN>=0){ hostEvent("draw", idx, null, drewN); hostEndRound(wN); return; }
+      if(gotCard){
+        H.drawn = { player:idx, cardId:gotCard.id };
+        H.status = me.name + " ambil " + drewN + " kartu sampai dapat yang cocok — wajib dimainkan!";
+        hostEvent("draw", idx, null, drewN);
+        hostPace(multiDrawPaceMs(drewN));
+        broadcast();
+      } else {
+        H.status = me.name + " ambil kartu, dek habis. Lewat.";
+        hostEvent("draw", idx, null, drewN);
+        hostSetTurn(hostNext(idx,1));
+        hostPace(multiDrawPaceMs(drewN));
+        broadcast();
+      }
+      return;
+    }
     var got = hostDrawCards(idx,1)[0];
     var gf = got ? faceOf(got,H.side) : null;
     if(got && isPlayable(gf, hostTop(), H.currentColor)){
@@ -1627,6 +1738,7 @@ function hostApplyAction(idx, action){
   }
 
   if(action.type==="pass"){
+    if(H.mode==="nomercy") return; // kartu hasil ambil wajib dimainkan
     if(H.turn!==idx || !H.drawn || H.drawn.player!==idx) return;
     H.drawn = null;
     H.status = me.name + " lewat. Simpan kartunya buat nanti 🤫";
@@ -1658,6 +1770,7 @@ function viewFor(i){
     myHand:H.hands[i] ? H.hands[i].map(function(c){ return displayCard(c,H.side); }) : [],
     drawnCardId:(H.drawn && H.drawn.player===i) ? H.drawn.cardId : null,
     pendingUno:H.pendingUno ? { player:H.pendingUno.player } : null,
+    pendingRoulette:H.pendingRoulette ? H.pendingRoulette.player : -1,
     status:H.status, event:H.event, roundEnd:H.roundEnd,
     paceMs:hostPacing() ? Math.max(0, H.busyUntil - Date.now()) : 0
   };
@@ -2422,6 +2535,8 @@ function sanitizeView(v){
   v.drawnCardId = v.drawnCardId==null ? null : cleanInt(v.drawnCardId, 0, 100000);
   v.pendingUno = (v.pendingUno && typeof v.pendingUno==="object")
     ? { player:cleanInt(v.pendingUno.player, 0, 3) } : null;
+  v.pendingRoulette = (typeof v.pendingRoulette==="number" && v.pendingRoulette>=0)
+    ? cleanInt(v.pendingRoulette, 0, 3) : -1;
   v.status = String(v.status||"").slice(0,300);
   if(v.event && typeof v.event==="object"){
     var types = ["play","hit","draw","pass","uno","catch","penalty","emote","join","leave","deal","win","skip","mode"];
@@ -2465,7 +2580,7 @@ function applyView(v){
   if(v.paceMs > 0){
     paceTimer = setTimeout(function(){
       paceUntil = 0;
-      if(view){ renderPiles(view); renderHand(); }
+      if(view){ renderPiles(view); renderHand(); maybeRoulettePrompt(); }
     }, v.paceMs + 40);
   }
   if(mode==="guest") saveSession("guest");
@@ -2548,9 +2663,13 @@ function renderAll(){
   statusEl.title = view.status || "";
   if(view.phase==="playing"){
     var curP = view.players[view.turn];
-    statusEl.textContent = view.turn===view.myIndex
-      ? "Giliranmu · warna " + (COLOR_ID[view.currentColor] || "—")
-      : curP.name + " sedang mikir…";
+    statusEl.textContent = view.pendingRoulette>=0
+      ? (view.pendingRoulette===view.myIndex
+          ? "🎡 Roulette kena kamu — pilih warna!"
+          : "🎡 " + view.players[view.pendingRoulette].name + " lagi pilih warna roulette…")
+      : view.turn===view.myIndex
+        ? "Giliranmu · warna " + (COLOR_ID[view.currentColor] || "—")
+        : curP.name + " sedang mikir…";
   } else if(view.phase==="roundEnd" || view.phase==="matchEnd"){
     statusEl.textContent = view.players[view.roundEnd ? view.roundEnd.winner : 0].name + " menang!";
   } else statusEl.textContent = view.status || "";
@@ -2560,6 +2679,7 @@ function renderAll(){
     '</span><span class="me-meta"><span>'+esc(me.name)+'</span><small>'+me.count+' kartu</small></span>';
   renderHand();
   renderUnoButton();
+  maybeRoulettePrompt();
 }
 function renderLobby(){
   $("roomCodeBig").textContent = roomCode;
@@ -2766,8 +2886,8 @@ function renderHand(){
     });
   }
 
-  $("passBtn").classList.toggle("show", !!(myTurn() && view.drawnCardId!==null && !pendingAction && !isPacing()));
-  $("tarikBtn").disabled = !(myTurn() && !pendingAction && !isPacing() && (view.drawnCardId===null || view.pendingDraw>0));
+  $("passBtn").classList.toggle("show", !!(myTurn() && view.mode!=="nomercy" && view.drawnCardId!==null && !pendingAction && !isPacing()));
+  $("tarikBtn").disabled = !(myTurn() && view.pendingRoulette<0 && !pendingAction && !isPacing() && (view.drawnCardId===null || view.pendingDraw>0));
   var hint = "";
   if(view.phase==="lobby") hint = "";
   else if(view.phase!=="playing") hint = "";
@@ -2778,12 +2898,19 @@ function renderHand(){
     hint = cur.isBot ? "Giliran " + cur.name + ", bot lagi mikir… 🤖"
       : cur.connected ? "Giliran " + cur.name + "…" : cur.name + " offline, gilirannya bakal dilewati…";
   }
+  else if(view.pendingRoulette>=0) hint = view.pendingRoulette===view.myIndex
+      ? "🎡 Pilih warna — kamu ambil kartu terus sampai dapat warna itu!"
+      : "🎡 Nunggu " + view.players[view.pendingRoulette].name + " pilih warna roulette…";
   else if(view.pendingDraw>0) hint = anyPlayable
-      ? "Kena tumpukan +" + view.pendingDraw + "! Tumpuk balik kartu +, atau tap AMBIL buat ambil semuanya."
-      : "Kena tumpukan +" + view.pendingDraw + " dan nggak punya kartu + — tap AMBIL, ambil semuanya 😱";
-  else if(view.drawnCardId!==null) hint = "Kartu barusan bisa dimainkan — tap kartunya, atau lewat aja.";
+      ? "Kena tumpukan +" + view.pendingDraw + "! Tumpuk balik kartu + yang sama/lebih besar, atau tap AMBIL buat ambil semuanya."
+      : "Kena tumpukan +" + view.pendingDraw + " dan nggak punya kartu + yang cukup besar — tap AMBIL, ambil semuanya 😱";
+  else if(view.drawnCardId!==null) hint = view.mode==="nomercy"
+      ? "Kartu hasil ambil wajib dimainkan — tap kartunya!"
+      : "Kartu barusan bisa dimainkan — tap kartunya, atau lewat aja.";
   else if(anyPlayable) hint = "Giliranmu! Kartu menyala bisa dimainkan.";
-  else hint = "Nggak ada yang cocok — tap tumpukan AMBIL.";
+  else hint = view.mode==="nomercy"
+      ? "Nggak ada yang cocok — tap AMBIL, ambil terus sampai dapat yang cocok."
+      : "Nggak ada yang cocok — tap tumpukan AMBIL.";
   $("hint").textContent = hint;
 }
 window.addEventListener("resize", function(){ if(view) renderHand(); });
@@ -3249,35 +3376,63 @@ $("copyCodeBtn").addEventListener("click", function(){ copyCode(this); });
 $("roomChip").addEventListener("click", function(){ copyCode(this); });
 
 var pendingWildCardId = null;
+var roulettePromptFor = -1;
+function showColorPicker(title, sub, palette, onPick, canCancel){
+  $("colorTitle").textContent = title;
+  $("colorSub").textContent = sub;
+  $("cancelWildBtn").style.display = canCancel ? "" : "none";
+  var grid = $("colorGrid");
+  grid.innerHTML = "";
+  palette.forEach(function(c){
+    var b = document.createElement("button");
+    b.className = "color-pick";
+    b.style.background = COLOR_HEX[c];
+    b.textContent = COLOR_ID[c].toUpperCase();
+    b.addEventListener("click", function(){
+      $("colorOverlay").classList.remove("show");
+      onPick(c);
+    });
+    grid.appendChild(b);
+  });
+  $("colorOverlay").classList.add("show");
+}
+/* Korban Wild Roulette Warna yang pilih warna (aturan resmi). */
+function maybeRoulettePrompt(){
+  if(!view || view.phase!=="playing" || view.pendingRoulette!==view.myIndex){
+    roulettePromptFor = -1;
+    return;
+  }
+  if(isPacing() || pendingAction) return;
+  if(roulettePromptFor===view.pendingRoulette &&
+     $("colorOverlay").classList.contains("show")) return;
+  roulettePromptFor = view.pendingRoulette;
+  showColorPicker("🎡 Roulette kena kamu!",
+    "Pilih warna — kamu ambil kartu satu-satu sampai dapat warna itu, lalu giliranmu lewat.",
+    LIGHT_COLORS,
+    function(c){ roulettePromptFor = -1; sendAction({ type:"rouletteColor", color:c }); },
+    false);
+}
 function onCardTap(card){
   if(!myTurn() || pendingAction || isPacing()) return;
+  if(view.pendingRoulette>=0) return;
+  if(view.mode==="nomercy" && card.kind==="roulette"){
+    sendAction({ type:"play", cardId:card.id }); // korban yang pilih warna
+    return;
+  }
   if(!card.color){
     pendingWildCardId = card.id;
-    var palette = paletteFor(view.mode, view.side);
-    $("colorTitle").textContent =
-      (card.kind==="drawcolor" || card.kind==="roulette")
-        ? "Ambil sampai warna apa? 🎨" : "Pilih warna 🎨";
-    $("colorSub").textContent =
-      (card.kind==="drawcolor" || card.kind==="roulette")
+    showColorPicker(
+      card.kind==="drawcolor" ? "Ambil sampai warna apa? 🎨" : "Pilih warna 🎨",
+      card.kind==="drawcolor"
         ? "Lawan ambil kartu terus sampai dapat warna ini."
-        : cardLabel(card) + " dimainkan — warna apa yang lanjut?";
-    var grid = $("colorGrid");
-    grid.innerHTML = "";
-    palette.forEach(function(c){
-      var b = document.createElement("button");
-      b.className = "color-pick";
-      b.style.background = COLOR_HEX[c];
-      b.textContent = COLOR_ID[c].toUpperCase();
-      b.addEventListener("click", function(){
-        $("colorOverlay").classList.remove("show");
+        : cardLabel(card) + " dimainkan — warna apa yang lanjut?",
+      paletteFor(view.mode, view.side),
+      function(c){
         if(pendingWildCardId!==null){
           sendAction({ type:"play", cardId:pendingWildCardId, color:c });
           pendingWildCardId = null;
         }
-      });
-      grid.appendChild(b);
-    });
-    $("colorOverlay").classList.add("show");
+      }, true);
     return;
   }
   sendAction({ type:"play", cardId:card.id });
